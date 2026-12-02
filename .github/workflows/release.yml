@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 기존 태그에 에셋을 붙일 때 (예 v1.4.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+# 태그 푸시는 태그별로, 수동 실행은 기본 브랜치에서 직렬화합니다.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  assets:
+    name: attach minified bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 태그와 package.json 버전이 다르면 잘못된 산출물을 올리지 않도록 중단합니다.
+      - name: Verify tag matches package version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          case "$TAG" in
+            v*) ;;
+            *)
+              echo "::error::v로 시작하는 태그가 필요합니다: $TAG"
+              exit 1
+              ;;
+          esac
+
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::태그($TAG)와 package.json 버전(v$version)이 다릅니다."
+            exit 1
+          fi
+
+      - name: Run check and build
+        run: npm run check
+
+      - name: Create release when missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag \
+              --title "FullScroll ${TAG#v}" \
+              --generate-notes
+          fi
+
+      - name: Upload minified assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$TAG" \
+            dist/fullscroll.min.js \
+            dist/fullscroll.min.css \
+            --clobber
+
+          {
+            echo "### Release assets"
+            echo
+            gh release view "$TAG" --json assets \
+              --jq '.assets[] | "- `\(.name)` — \(.size) bytes"'
+          } >> "$GITHUB_STEP_SUMMARY"

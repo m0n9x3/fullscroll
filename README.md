@@ -18,6 +18,8 @@ npm install @fullscroll/core swiper
 
 Swiper는 peer 의존성이며 FullScroll 번들에 포함되지 않습니다. 브라우저에서 직접 불러올 때는 Swiper CSS, FullScroll CSS, Swiper JS, FullScroll JS 순서로 넣습니다.
 
+`fullscroll.min.js`와 `fullscroll.min.css`는 [Releases](https://github.com/m0n9x3/fullscroll/releases/latest)의 릴리즈 에셋에서도 바로 내려받을 수 있습니다.
+
 ```html
 <link rel="stylesheet" href="/swiper/swiper-bundle.min.css">
 <link rel="stylesheet" href="/fullscroll/dist/fullscroll.min.css">
