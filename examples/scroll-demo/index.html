@@ -13,8 +13,9 @@
         min-height: 100vh;
         min-height: 100dvh;
         overflow-y: auto;
-        padding: calc(52px + clamp(28px, 6vh, 56px)) clamp(20px, 6vw, 88px) clamp(60px, 12vh, 120px);
-        background: var(--paper);
+        padding: calc(56px + clamp(28px, 6vh, 56px)) clamp(20px, 6vw, 88px) clamp(60px, 12vh, 120px);
+        background: var(--light);
+        color: var(--ink);
         overscroll-behavior: contain;
       }
 
@@ -23,18 +24,30 @@
         margin: 0 auto;
       }
 
+      .article-sheet .slate {
+        border-top-color: var(--light-rule);
+        color: #6a6559;
+      }
+
+      .article-sheet .slate span:first-child {
+        color: var(--light-accent);
+      }
+
       .article-sheet h1 {
         margin-top: clamp(24px, 5vh, 48px);
+        color: var(--ink);
         font-size: clamp(38px, 5.6vw, 76px);
       }
 
       .article-sheet h2 {
-        margin-top: clamp(28px, 5vh, 48px);
+        margin-top: clamp(32px, 6vh, 54px);
+        color: var(--ink);
         font-size: clamp(26px, 3.4vw, 40px);
       }
 
       .article-sheet p {
         margin: 0 0 22px;
+        color: #4f4b42;
         font-size: 17px;
         line-height: 1.8;
       }
@@ -42,21 +55,22 @@
       .article-sheet .end {
         margin-top: 40px;
         padding-top: 20px;
-        border-top: 1px solid var(--rule-strong);
+        border-top: 1px solid var(--light-rule);
+        color: var(--ink);
         font-weight: 500;
       }
     </style>
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">내부 스크롤</span>
-      <span class="demo-bar__hint">끝까지 읽고 새 입력을 해야 다음 화면으로 갑니다</span>
+      <span class="rail__title">내부 스크롤</span>
+      <span class="rail__hint">끝까지 읽고 새 입력을 해야 다음 화면으로 갑니다</span>
     </header>
 
     <main fs>
-      <section class="sheet">
-        <p class="route"><strong>01</strong> 시작</p>
+      <section class="screen">
+        <p class="slate"><span>SCENE 01</span><span>시작</span></p>
         <div class="copy">
           <h1>긴 글은<br>먼저 읽습니다</h1>
           <p class="lead">다음 화면은 안쪽이 스크롤됩니다. 내용을 끝까지 읽은 뒤 새 입력을 하면 다음 화면으로 넘어갑니다.</p>
@@ -69,7 +83,7 @@
 
       <section class="article-sheet" fs-scroll fs-scroll-reset aria-label="내부 스크롤이 있는 글">
         <div class="article-sheet__inner">
-          <p class="route"><strong>02</strong> fs-scroll</p>
+          <p class="slate"><span>SCENE 02</span><span>fs-scroll</span></p>
           <h1>내용을 읽는 동안<br>화면은 넘어가지 않습니다</h1>
           <p>FullScroll은 입력이 일어난 위치에서 가장 가까운 fs-scroll 영역을 찾습니다. 그 영역이 아직 움직일 수 있으면 브라우저의 기본 스크롤을 그대로 둡니다.</p>
           <p>휠, 터치, 펜 입력이 실제로 이 영역을 움직이는 동안에는 다음 화면으로 넘기지 않습니다. 읽는 도중에 화면이 사라지지 않습니다.</p>
@@ -83,8 +97,8 @@
         </div>
       </section>
 
-      <section class="sheet sheet--ink">
-        <p class="route"><strong>03</strong> 다음 화면</p>
+      <section class="screen screen--raise">
+        <p class="slate"><span>SCENE 03</span><span>다음 화면</span></p>
         <div class="copy">
           <h2>새 입력에서만<br>넘어왔습니다</h2>
           <p class="lead">글을 읽는 동안에는 경로가 바뀌지 않았습니다. 스크롤과 화면 이동이 서로의 입력을 빼앗지 않습니다.</p>

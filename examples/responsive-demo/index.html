@@ -9,10 +9,10 @@
     <link rel="stylesheet" href="../demo-kit.css">
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">반응형 전환</span>
-      <span class="demo-bar__hint">창 너비를 720px 이하로 줄여 보세요</span>
+      <span class="rail__title">반응형 전환</span>
+      <span class="rail__hint">창 너비를 720px 이하로 줄여 보세요</span>
     </header>
 
     <div class="toolbar" fs-ignore>
@@ -20,8 +20,8 @@
     </div>
 
     <main fs>
-      <section class="sheet">
-        <p class="route"><strong>01</strong> 넓은 화면</p>
+      <section class="screen">
+        <p class="slate"><span>SCENE 01</span><span>넓은 화면</span></p>
         <div class="copy">
           <h1>넓으면 한 장씩,<br>좁으면 문서로</h1>
           <p class="lead">breakpoint: 720을 넘기면 FullScroll이 이동을 맡습니다. 그보다 좁으면 원래 문서 흐름으로 돌아갑니다.</p>
@@ -32,19 +32,19 @@
         </div>
       </section>
 
-      <section class="sheet sheet--ink">
-        <p class="route"><strong>02</strong> 좁은 화면</p>
+      <section class="screen screen--raise">
+        <p class="slate"><span>SCENE 02</span><span>좁은 화면</span></p>
         <div class="copy">
           <h2>작은 화면에서는<br>세로로 쌓입니다</h2>
           <p class="lead">창을 줄이면 이 화면들이 일반 문서처럼 이어집니다. 스크롤과 링크가 브라우저 기본 동작으로 돌아갑니다.</p>
         </div>
       </section>
 
-      <section class="sheet sheet--paper2">
-        <p class="route"><strong>03</strong> 다시 넓히면</p>
+      <section class="screen screen--light">
+        <p class="slate"><span>SCENE 03</span><span>다시 넓히면</span></p>
         <div class="copy">
           <h2>설정을 다시<br>계산합니다</h2>
-          <p class="lead">창을 넓히면 FullScroll 모드로 돌아옵니다. 위 상태 줄의 값도 함께 바뀝니다.</p>
+          <p class="lead">창을 넓히면 FullScroll 모드로 돌아옵니다. 아래 상태 줄의 값도 함께 바뀝니다.</p>
         </div>
       </section>
     </main>

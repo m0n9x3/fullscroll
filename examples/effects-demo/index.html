@@ -8,24 +8,22 @@
     <link rel="stylesheet" href="../../dist/fullscroll.css">
     <link rel="stylesheet" href="../demo-kit.css">
     <style>
-      /* 좁은 화면에서도 일곱 개가 한 줄에 들어가도록 줄입니다. */
-      @media (max-width: 860px) {
-        .sheet {
-          padding-top: calc(52px + 62px);
-        }
+      .screen {
+        padding-top: calc(56px + 88px);
+      }
 
-        .segmented a {
-          padding: 9px 7px;
-          font-size: 10px;
+      @media (max-width: 900px) {
+        .screen {
+          padding-top: calc(56px + 108px);
         }
       }
     </style>
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">전환 효과</span>
-      <span class="demo-bar__hint">효과를 고르면 이 화면에 바로 적용됩니다</span>
+      <span class="rail__title">전환 효과</span>
+      <span class="rail__hint">효과를 고르면 이 화면에 바로 적용됩니다</span>
     </header>
 
     <nav class="segmented" fs-ignore aria-label="전환 효과 선택">
@@ -39,8 +37,8 @@
     </nav>
 
     <main fs>
-      <section class="sheet">
-        <p class="route"><strong>01</strong> 세로 전환</p>
+      <section class="screen">
+        <p class="slate"><span>SCENE 01</span><span>세로 전환</span></p>
         <div class="copy">
           <h1>같은 이동,<br>다른 전환</h1>
           <p class="lead">fs-effect 값만 바꿉니다. 경로 순서와 입력 규칙은 그대로입니다.</p>
@@ -51,34 +49,36 @@
         </div>
       </section>
 
-      <section class="sheet sheet--ink">
-        <p class="route"><strong>02</strong> 세로 전환</p>
+      <section class="screen screen--raise">
+        <p class="slate"><span>SCENE 02</span><span>세로 전환</span></p>
         <div class="copy">
+          <p class="cue">CUE · fs-effect</p>
           <h2>세로에도<br>같은 효과가 걸립니다</h2>
           <p class="lead">위쪽에서 효과를 바꾸면 다음 이동부터 새 효과로 넘어갑니다. 지금 값은 <code id="effect-name">slide</code>입니다.</p>
+          <p class="note">효과가 길어질수록 전환 시간도 길어집니다. 이 데모는 speed를 1200ms로 두었습니다.</p>
         </div>
       </section>
 
       <section fs-horizon aria-label="가로 전환 그룹">
-        <article class="sheet sheet--accent">
-          <p class="route"><strong>03</strong> 가로 1 / 3</p>
+        <article class="screen screen--amber">
+          <p class="slate"><span>SCENE 03</span><span>가로 1 / 3</span></p>
           <div class="copy">
             <h2>가로에서는<br>좌우로 넘어갑니다</h2>
             <p class="lead">같은 fs-effect 값이 가로 전환에도 적용됩니다.</p>
           </div>
         </article>
-        <article class="sheet sheet--paper2">
-          <p class="route"><strong>04</strong> 가로 2 / 3</p>
+        <article class="screen screen--light">
+          <p class="slate"><span>SCENE 04</span><span>가로 2 / 3</span></p>
           <div class="copy">
-            <h2>일곱 가지 값</h2>
-            <p class="lead">slide, fade, blur, creative, depth, layers, zoom 중에서 고릅니다.</p>
+            <p class="cue">CUE · 일곱 가지 값</p>
+            <h2>slide, fade, blur,<br>creative, depth, layers, zoom</h2>
             <pre><code>&lt;main fs fs-effect="depth"&gt;
   &lt;section fs-horizon fs-effect="fade"&gt;…&lt;/section&gt;
 &lt;/main&gt;</code></pre>
           </div>
         </article>
-        <article class="sheet sheet--ink">
-          <p class="route"><strong>05</strong> 가로 3 / 3</p>
+        <article class="screen screen--raise">
+          <p class="slate"><span>SCENE 05</span><span>가로 3 / 3</span></p>
           <div class="copy">
             <h2>효과는<br>이동 계약을 바꾸지 않습니다</h2>
             <p class="lead">속도와 전환만 다르고, 화면 순서와 키 입력은 같습니다.</p>

@@ -9,10 +9,10 @@
     <link rel="stylesheet" href="../demo-kit.css">
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">선언형 컨트롤</span>
-      <span class="demo-bar__hint">아래 도구 모음이 화면과 연결되어 있습니다</span>
+      <span class="rail__title">선언형 컨트롤</span>
+      <span class="rail__hint">아래 도구 모음이 화면과 연결되어 있습니다</span>
     </header>
 
     <nav class="toolbar" fs-ignore aria-label="데모 이동">
@@ -24,33 +24,34 @@
     </nav>
 
     <main fs>
-      <section class="sheet" fs-anchor="start">
-        <p class="route"><strong>01</strong> 첫 화면</p>
+      <section class="screen" fs-anchor="start">
+        <p class="slate"><span>SCENE 01</span><span>첫 화면</span></p>
         <div class="copy">
+          <p class="cue">CUE · fs-prev / fs-next</p>
           <h1>버튼에 속성 하나면<br>연결됩니다</h1>
-          <p class="lead">fs-prev와 fs-next를 붙이면 클릭 이동과 비활성 상태를 FullScroll이 처리합니다.</p>
+          <p class="lead">fs-prev와 fs-next를 붙이면 클릭 이동과 처음·끝 비활성 상태를 FullScroll이 처리합니다.</p>
           <pre><code>&lt;button fs-prev&gt;이전&lt;/button&gt;
-&lt;button fs-next&gt;다음&lt;/button&gt;
-
-new FullScroll('[fs]', { Swiper });</code></pre>
-          <p class="note">지금이 첫 화면이라 이전 버튼이 비활성입니다. 다음 버튼을 눌러 보세요.</p>
+&lt;button fs-next&gt;다음&lt;/button&gt;</code></pre>
+          <p class="note">지금은 첫 화면이라 이전 버튼이 비활성입니다. 다음 버튼을 눌러 보세요.</p>
         </div>
       </section>
 
-      <section class="sheet sheet--ink" fs-anchor="middle">
-        <p class="route"><strong>02</strong> 중간 화면</p>
+      <section class="screen screen--raise" fs-anchor="middle">
+        <p class="slate"><span>SCENE 02</span><span>중간 화면</span></p>
         <div class="copy">
+          <p class="cue">CUE · fs-current / fs-total / fs-progress</p>
           <h2>현재 위치는<br>output이 받습니다</h2>
-          <p class="lead">fs-current, fs-total, fs-progress 값이 경로를 바꿀 때마다 갱신됩니다. 아래 도구 모음의 숫자와 막대가 그 값입니다.</p>
+          <p class="lead">세 값이 경로를 바꿀 때마다 갱신됩니다. 아래 도구 모음의 숫자와 막대가 그 값입니다.</p>
           <pre><code>&lt;output fs-current&gt;&lt;/output&gt;
 &lt;output fs-total&gt;&lt;/output&gt;
 &lt;progress fs-progress&gt;&lt;/progress&gt;</code></pre>
         </div>
       </section>
 
-      <section class="sheet sheet--paper2" fs-anchor="finish">
-        <p class="route"><strong>03</strong> 마지막 화면</p>
+      <section class="screen screen--amber" fs-anchor="finish">
+        <p class="slate"><span>SCENE 03</span><span>마지막 화면</span></p>
         <div class="copy">
+          <p class="cue">CUE · fs-move</p>
           <h2>특정 화면으로<br>바로 가기</h2>
           <p class="lead">fs-move에 앵커를 적으면 그 화면으로 이동합니다. 도구 모음의 마지막 화면 링크가 이 속성을 씁니다.</p>
           <pre><code>&lt;a href="#finish" fs-move&gt;마지막 화면&lt;/a&gt;</code></pre>

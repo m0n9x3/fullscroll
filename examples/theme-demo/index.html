@@ -9,28 +9,34 @@
     <link rel="stylesheet" href="../demo-kit.css">
     <style>
       #demo-header[fs-theme='dark'] {
-        border-bottom-color: var(--rule-ink);
-        background: var(--ink);
-        color: var(--paper);
+        border-bottom-color: var(--rule);
+        background: var(--room-2);
+        color: var(--text);
       }
 
       #demo-header[fs-theme='light'] {
-        border-bottom-color: var(--rule);
-        background: var(--paper);
+        border-bottom-color: var(--light-rule);
+        background: var(--light);
         color: var(--ink);
+      }
+
+      #demo-header[fs-theme='light'] a,
+      #demo-header[fs-theme='light'] .rail__title,
+      #demo-header[fs-theme='light'] .rail__hint {
+        color: inherit;
       }
     </style>
   </head>
   <body>
-    <header class="demo-bar" id="demo-header" fs-theme="dark" fs-ignore>
+    <header class="rail" id="demo-header" fs-theme="dark" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">헤더 테마</span>
-      <span class="demo-bar__hint">이 바의 색이 섹션 값을 따라갑니다</span>
+      <span class="rail__title">헤더 테마</span>
+      <span class="rail__hint">이 바의 색이 섹션 값을 따라갑니다</span>
     </header>
 
     <main fs>
-      <section class="sheet sheet--ink" fs-theme="dark">
-        <p class="route"><strong>01</strong> 어두운 화면</p>
+      <section class="screen" fs-theme="dark">
+        <p class="slate"><span>SCENE 01</span><span>어두운 화면</span></p>
         <div class="copy">
           <h1>섹션의 색을<br>헤더가 따라갑니다</h1>
           <p class="lead">이 화면의 fs-theme 값이 위쪽 바에 그대로 적용됩니다. 별도 이벤트 코드는 필요 없습니다.</p>
@@ -43,24 +49,24 @@ new FullScroll('[fs]', {
         </div>
       </section>
 
-      <section class="sheet" fs-theme="light">
-        <p class="route"><strong>02</strong> 밝은 화면</p>
+      <section class="screen screen--light" fs-theme="light">
+        <p class="slate"><span>SCENE 02</span><span>밝은 화면</span></p>
         <div class="copy">
           <h2>값이 바뀌면<br>헤더도 바뀝니다</h2>
-          <p class="lead">light 값이 적용되어 위쪽 바가 종이색으로 돌아왔습니다. 헤더는 고정되어 있어도 색만 갱신됩니다.</p>
+          <p class="lead">light 값이 적용되어 위쪽 바가 밝은 색으로 돌아왔습니다. 헤더는 고정되어 있어도 색만 갱신됩니다.</p>
         </div>
       </section>
 
       <section fs-horizon aria-label="테마가 다른 가로 카드">
-        <article class="sheet sheet--accent" fs-theme="dark">
-          <p class="route"><strong>03</strong> 가로 1 / 2</p>
+        <article class="screen screen--amber" fs-theme="dark">
+          <p class="slate"><span>SCENE 03</span><span>가로 1 / 2</span></p>
           <div class="copy">
             <h2>가로 카드에도<br>같은 선언을 씁니다</h2>
             <p class="lead">카드마다 fs-theme 값을 다르게 두면 카드를 넘길 때 헤더 색도 함께 바뀝니다.</p>
           </div>
         </article>
-        <article class="sheet sheet--paper2" fs-theme="light">
-          <p class="route"><strong>04</strong> 가로 2 / 2</p>
+        <article class="screen screen--light" fs-theme="light">
+          <p class="slate"><span>SCENE 04</span><span>가로 2 / 2</span></p>
           <div class="copy">
             <h2>밝은 카드에서는<br>밝은 헤더</h2>
             <p class="lead">지금 위쪽 바는 다시 밝은 상태입니다.</p>

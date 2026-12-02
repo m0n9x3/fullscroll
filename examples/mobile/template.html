@@ -7,20 +7,29 @@
     <!-- FULLSCROLL_MOBILE_CSS -->
     <style>
       :root {
-        color-scheme: light;
+        color-scheme: dark;
         font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-        --paper: #f2f0e9;
-        --paper-2: #e7e4da;
-        --ink: #15171b;
-        --muted: #656a61;
-        --rule: #d1cdc0;
-        --accent: #1e3fd0;
-        --fs-dot-size: 3px;
+        --room: #0b0c0e;
+        --room-2: #121417;
+        --room-3: #181b1f;
+        --text: #ece9e1;
+        --muted: #a8a49c;
+        --dim: #8b8e86;
+        --rule: #2a2e34;
+        --rule-strong: #3d424a;
+        --amber: #f0b545;
+        --amber-ink: #1b1205;
+        --light: #ece9e1;
+        --ink: #15120d;
+        --light-muted: #585449;
+        --light-rule: #c6c1b5;
+        --accent: var(--amber);
+        --fs-dot-size: 2px;
         --fs-dot-gap: 7px;
-        --fs-dot-target: 24px;
-        --fs-dot-color: #b7b3a6;
-        --fs-dot-active-color: var(--ink);
-        --fs-dot-outline: var(--accent);
+        --fs-dot-target: 26px;
+        --fs-dot-color: #4d5158;
+        --fs-dot-active-color: var(--amber);
+        --fs-dot-outline: var(--amber);
       }
 
       * {
@@ -33,12 +42,17 @@
       }
 
       body {
-        color: var(--ink);
-        background: var(--paper);
+        color: var(--text);
+        background: var(--room);
         font-size: 16px;
         line-height: 1.7;
         word-break: keep-all;
         -webkit-font-smoothing: antialiased;
+      }
+
+      ::selection {
+        background: var(--amber);
+        color: var(--amber-ink);
       }
 
       .demo-status {
@@ -51,12 +65,12 @@
         align-items: center;
         justify-content: space-between;
         height: 52px;
-        padding: 0 22px;
+        padding: 0 max(22px, calc((100vw - 430px) / 2));
         border-bottom: 1px solid var(--rule);
-        background: var(--paper);
+        background: var(--room-2);
         font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
         font-size: 11px;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
       }
 
       .demo-status strong {
@@ -80,29 +94,49 @@
         min-height: 58px;
         padding: 8px 18px max(8px, env(safe-area-inset-bottom));
         border-top: 1px solid var(--rule);
-        background: var(--paper);
+        background: var(--room-2);
       }
 
       .demo-controls button {
-        min-height: 36px;
-        padding: 6px 12px;
-        border: 1px solid var(--ink);
+        min-height: 38px;
+        padding: 6px 14px;
+        border: 1px solid var(--rule-strong);
         border-radius: 0;
         background: transparent;
-        color: var(--ink);
+        color: var(--text);
         font: inherit;
         font-size: 13px;
       }
 
+      .demo-controls button:hover:not(:disabled) {
+        border-color: var(--amber);
+        background: var(--amber);
+        color: var(--amber-ink);
+      }
+
       .demo-controls button:disabled {
-        opacity: 0.3;
+        opacity: 0.34;
       }
 
       .demo-controls progress {
         flex: 1;
         height: 3px;
         border: 0;
-        accent-color: var(--ink);
+        appearance: none;
+        background: var(--rule);
+        accent-color: var(--amber);
+      }
+
+      .demo-controls progress::-webkit-progress-bar {
+        background: var(--rule);
+      }
+
+      .demo-controls progress::-webkit-progress-value {
+        background: var(--amber);
+      }
+
+      .demo-controls progress::-moz-progress-bar {
+        background: var(--amber);
       }
 
       .mobile-panel {
@@ -114,23 +148,32 @@
         justify-content: space-between;
         gap: 30px;
         overflow: hidden;
-        padding: calc(52px + 34px) 24px calc(58px + 44px);
-        background: var(--paper);
+        padding: calc(52px + 34px) 24px calc(58px + 46px);
+        background: var(--room);
+        color: var(--text);
       }
 
       .route {
         margin: 0;
         padding-top: 10px;
-        border-top: 1px solid currentColor;
-        color: var(--muted);
+        border-top: 1px solid var(--rule);
+        color: var(--dim);
         font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
         font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+
+      .route b {
+        margin-right: 10px;
+        color: var(--accent);
+        font-weight: 400;
       }
 
       h1,
       h2 {
         max-width: 12ch;
         margin: 0;
+        color: inherit;
         font-size: clamp(38px, 11vw, 54px);
         font-weight: 600;
         line-height: 1;
@@ -160,7 +203,7 @@
       }
 
       .keys dt {
-        min-width: 52px;
+        min-width: 62px;
         color: var(--accent);
       }
 
@@ -170,39 +213,48 @@
       }
 
       .ink-panel {
-        --muted: #a6a89f;
-        --rule: rgb(242 240 233 / 18%);
-        --accent: #9db1ff;
-        color: #f0ede4;
-        background: var(--ink);
+        background: var(--room-3);
       }
 
       .accent-panel {
-        --muted: rgb(255 255 255 / 74%);
-        --rule: rgb(255 255 255 / 28%);
-        --accent: #fff;
-        color: #fff;
-        background: var(--accent);
+        --muted: #4d3810;
+        --dim: #5c4413;
+        --rule: #c9922c;
+        --accent: var(--amber-ink);
+        color: var(--amber-ink);
+        background: var(--amber);
+        color-scheme: light;
       }
 
       .paper2-panel {
-        background: var(--paper-2);
+        --text: var(--ink);
+        --muted: var(--light-muted);
+        --dim: #6a6559;
+        --rule: var(--light-rule);
+        --accent: #7a4d00;
+        color: var(--ink);
+        background: var(--light);
+        color-scheme: light;
       }
 
       .reading-panel {
         justify-content: flex-start;
         overflow-y: auto;
+        padding-bottom: calc(58px + 96px);
+        background: var(--room-2);
       }
 
       .reading-card {
         margin-top: 14px;
         padding: 18px 20px;
         border: 1px solid var(--rule);
-        background: var(--paper);
+        background: var(--room-3);
+        color: var(--text);
       }
 
       .reading-card strong {
         display: block;
+        color: var(--text);
         font-size: 17px;
         font-weight: 600;
       }
@@ -215,19 +267,14 @@
       }
 
       .reading-card.is-last {
-        border-color: var(--paper);
+        border-color: var(--rule-strong);
         background: transparent;
-      }
-
-      .reading-card.is-last strong,
-      .reading-card.is-last p {
-        color: inherit;
       }
 
       #restart {
         display: inline-flex;
         align-items: center;
-        min-height: 42px;
+        min-height: 44px;
         margin-top: 28px;
         padding: 8px 16px;
         border: 1px solid currentColor;
@@ -237,19 +284,44 @@
       }
 
       #restart:hover {
-        background: var(--paper);
-        color: var(--ink);
+        border-color: var(--amber);
+        background: var(--amber);
+        color: var(--amber-ink);
+      }
+
+      .accent-panel #restart:hover {
+        border-color: var(--amber-ink);
+        background: var(--amber-ink);
+        color: var(--light);
       }
 
       .fs-nav {
-        padding: 9px 10px;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 9px;
         border: 1px solid var(--rule);
-        background: var(--paper);
+        background: var(--room-2);
+      }
+
+      .fs-nav::before {
+        color: var(--dim);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+
+      .fs-nav-horizon::before {
+        content: '카드';
+      }
+
+      .fs-nav-vertical::before {
+        content: '화면';
       }
 
       .fs-nav-vertical {
         top: auto;
-        right: 22px;
+        right: 16px;
         bottom: calc(58px + 16px);
         flex-direction: row;
         transform: none;
@@ -260,22 +332,9 @@
         gap: 6px;
       }
 
-      .fs-nav::before {
-        align-self: center;
-        color: var(--muted);
-        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-        font-size: 10px;
-        line-height: 1;
-        content: '화면';
-      }
-
-      .fs-nav-horizon::before {
-        content: '카드';
-      }
-
       .fs-dot {
         width: 16px;
-        height: 3px;
+        height: 2px;
         margin: 0;
         padding: 0;
         border: 0;
@@ -283,6 +342,10 @@
         background: var(--fs-dot-color);
         cursor: pointer;
         appearance: none;
+      }
+
+      .fs-dot:hover {
+        background: var(--text);
       }
 
       .fs-dot[aria-current='true'] {
@@ -307,6 +370,11 @@
         }
       }
 
+      /* 내부 스크롤 화면에서는 고정 점이 글을 가리지 않게 숨깁니다. */
+      [fs-view='reading'] .fs-nav-vertical {
+        display: none;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         [fs] .swiper-wrapper {
           transition-duration: 0ms !important;
@@ -329,21 +397,21 @@
     <main fs>
       <section id="opening" fs-horizon fs-anchor="opening" aria-label="오프닝 가로 카드">
         <article class="mobile-panel">
-          <p class="route">01 세로로 시작</p>
+          <p class="route"><b>01</b>세로로 시작</p>
           <div>
             <h1>밀면 한 장씩<br>넘어갑니다</h1>
             <p class="description">화면을 위로 밀어 다음 장으로 이동하세요.</p>
           </div>
         </article>
         <article class="mobile-panel ink-panel">
-          <p class="route">02 가로 1 / 3</p>
+          <p class="route"><b>02</b>가로 1 / 3</p>
           <div>
             <h2>가로 구간에서는<br>옆으로 넘어갑니다</h2>
             <p class="description">세로로 밀어도 가로 카드는 좌우로 이동합니다. 방향과 경로를 FullScroll이 나눠 처리합니다.</p>
           </div>
         </article>
         <article class="mobile-panel accent-panel">
-          <p class="route">03 가로 3 / 3</p>
+          <p class="route"><b>03</b>가로 3 / 3</p>
           <div>
             <h2>가로가 끝나면<br>다시 세로로</h2>
             <p class="description">이 카드 다음은 세로 화면입니다.</p>
@@ -352,7 +420,7 @@
       </section>
 
       <section fs-anchor="vertical" class="mobile-panel paper2-panel">
-        <p class="route">04 세로 화면</p>
+        <p class="route"><b>04</b>세로 화면</p>
         <div>
           <h2>가로와 세로는<br>한 경로입니다</h2>
           <dl class="keys">
@@ -363,8 +431,8 @@
         </div>
       </section>
 
-      <section fs-anchor="reading" fs-scroll fs-scroll-reset class="mobile-panel reading-panel ink-panel">
-        <p class="route">05 내부 스크롤</p>
+      <section fs-anchor="reading" fs-scroll fs-scroll-reset class="mobile-panel reading-panel">
+        <p class="route"><b>05</b>내부 스크롤</p>
         <div>
           <h2>긴 글은<br>안쪽에서 먼저</h2>
           <p class="description">아래 글을 스크롤해 보세요. 끝에 도착한 뒤 새로 밀어야 다음 화면으로 넘어갑니다.</p>
@@ -376,6 +444,10 @@
             <strong>맨 위와 맨 아래에서만</strong>
             <p>경계에 닿았을 때 다음 화면 또는 이전 화면으로 제어권을 넘깁니다.</p>
           </div>
+          <div class="reading-card">
+            <strong>스크롤과 이동은 순서가 있습니다</strong>
+            <p>이 영역이 먼저 움직이고, 경계에 닿은 뒤에만 페이지가 다음 경로로 넘어갑니다.</p>
+          </div>
           <div class="reading-card is-last">
             <strong>한 번 더 밀어 보세요</strong>
             <p>이 글이 끝입니다. 새 제스처에서 마지막 가로 그룹으로 이동합니다.</p>
@@ -385,21 +457,21 @@
 
       <section fs-horizon fs-anchor="ending" aria-label="엔딩 가로 카드">
         <article class="mobile-panel accent-panel">
-          <p class="route">06 가로 1 / 3</p>
+          <p class="route"><b>06</b>가로 1 / 3</p>
           <div>
             <h2>세로 다음에<br>다시 가로</h2>
             <p class="description">구조가 바뀌어도 입력 방식은 같습니다.</p>
           </div>
         </article>
         <article class="mobile-panel paper2-panel">
-          <p class="route">07 가로 2 / 3</p>
+          <p class="route"><b>07</b>가로 2 / 3</p>
           <div>
             <h2>입력은 달라도<br>순서는 하나</h2>
             <p class="description">터치, 휠, 키보드가 모두 같은 순서로 이동합니다.</p>
           </div>
         </article>
         <article class="mobile-panel ink-panel">
-          <p class="route">08 가로 3 / 3</p>
+          <p class="route"><b>08</b>가로 3 / 3</p>
           <div>
             <h2>모바일 동작<br>데모 끝</h2>
             <p class="description">처음 화면으로 돌아가 다시 확인할 수 있습니다.</p>

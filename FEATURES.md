@@ -1,116 +1,374 @@
-# FullScroll 1.4.0 기능 체크리스트
+# FullScroll 1.4.0 레퍼런스
 
-이 문서는 `npm run check`를 통과한 소스, 실제 Swiper 통합 테스트, 타입 검사와 배포 산출물을 기준으로 합니다.
+이 문서는 `npm run check`가 검사하는 소스, 실제 Swiper 14 통합 테스트, 타입 검사, 배포 산출물을 기준으로 합니다. 설치와 최소 마크업만 필요하면 [README](README.md)를 먼저 봅니다.
 
-## 마크업과 경로
+## 1. 경로 모델
 
-- [x] `[fs]` 루트 초기화 및 같은 루트의 중복 초기화 방지
-- [x] 루트 직계 `section`과 비 `section`의 `[fs-page]` 예외 인식
-- [x] `[fs-horizon]` 직계 요소를 가로 슬라이드로 자동 인식
-- [x] 직계 `[fs-overlay]`를 route·history·가로 점에서 제외되는 공용 레이어로 유지
-- [x] 복수 overlay와 refresh·destroy 원래 작성 순서 복원
-- [x] 가로 → 세로 → 가로를 하나의 평면 경로로 계산
-- [x] 2단계 이상 가로 중첩 거부
-- [x] 중복 `[fs-anchor]` 경고 및 잘못된 히스토리 기록 방지
-- [x] 인코딩된 `/` 포함 앵커 왕복과 잘못된 슬라이드 접미사 거부
-- [x] `[fs-flow]` 세로 자연 높이 예외
-- [x] `[fs-flow="footer"]` 전용 stage를 통한 자연 높이 하단 정렬, 직전 화면 복원, 일반 세로 effect 유지
-- [x] 가로 직계 `[fs-flow]` 슬라이드만 자연 너비 처리
-- [x] `[fs-flow="prev,next"]` 경로별 고정 동반 슬라이드 뷰
-- [x] `observeFlow` ResizeObserver 기반 자연 크기 자동 갱신(100ms 스로틀)과 `layout` 이벤트
-- [x] 동반 뷰 슬라이드의 포커스 접근성 유지
-- [x] `[fs-horizon-only]`의 세로 경로 통과와 좌우 전용 이동
-- [x] `[fs-horizon-first]`의 첫 슬라이드 재진입
+FullScroll은 세로 페이지와 가로 슬라이드를 하나의 평면 경로로 계산합니다. API 인덱스는 0부터, 화면에 표시하는 번호는 1부터입니다.
 
-## 입력과 안정화
+```text
+page 0        page 1                 page 2
+section  ─→  horizon [0] [1] [2]  ─→  section
+             slide 0  1   2
+```
 
-- [x] 휠 누적 임계값과 한 제스처당 한 경로 이동
-- [x] 키보드 위·아래·좌·우·PageUp·PageDown·Space·Home·End 이동
-- [x] 폼 요소와 `[fs-ignore]` 입력 제외
-- [x] 터치·펜 주 이동축 판정과 최소 이동거리
-- [x] iOS 탄성 스크롤 값을 실제 범위로 보정
-- [x] 연속 `popstate`·`hashchange`에서 마지막 위치 적용
-- [x] bfcache `pageshow`, 화면 회전, 동적 뷰포트 재동기화
-- [x] 비활성 페이지와 가로 슬라이드의 `inert` 포커스 차단
+- 루트 직계 `section`은 페이지 한 장입니다. `section`이 아닌 요소는 `[fs-page]`가 있을 때만 페이지가 됩니다.
+- `[fs-horizon]`의 직계 요소 자식 중 `[fs-overlay]`가 아닌 것이 가로 슬라이드입니다. 최소 두 개가 필요합니다.
+- 가로 그룹의 마지막 슬라이드 다음 입력은 다음 세로 페이지로 이어집니다. 역방향도 같습니다.
+- `[fs-anchor]`는 해시와 `moveTo()`의 이름입니다. `anchor/2`는 해당 가로 그룹의 세 번째 슬라이드입니다.
+- 1.4.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.
 
-## 선언형 퍼블리셔 컨트롤
+## 2. 화면 선언
 
-- [x] `[fs-prev]`, `[fs-next]` 자동 연결과 처음·끝 비활성화
-- [x] `[fs-move]`의 `href` 또는 속성값으로 앵커 이동
-- [x] `/`가 포함된 정확한 `[fs-move]` 앵커 우선 해석
-- [x] `[fs-current]`, `[fs-total]` 평면 경로 번호 동기화
-- [x] `[fs-progress]`의 `<progress>` 값 및 `--fs-progress` 동기화
-- [x] 현재 `[fs-move]`에 `aria-current="page"` 표시
-- [x] 반응형 모드에서 단계 버튼 비활성화 및 앵커 기본 동작 유지
-- [x] `refresh()` 컨트롤 재탐색
-- [x] `destroy()` 후 외부 컨트롤의 원래 속성과 자식 노드 복원(런타임 중 작성자가 바꾼 `role`·`aria-*`, `max`·`value`, `disabled`는 유지)
+| 선언 | 동작 | 주의 |
+| --- | --- | --- |
+| `[fs]` | FullScroll 루트 | 페이지당 하나. 중복 초기화는 무시됩니다. |
+| 루트 직계 `section` | 세로 페이지 | 별도 클래스가 필요 없습니다. |
+| `[fs-page]` | `section`이 아닌 세로 페이지 | 태그를 바꿀 수 없는 예외에만. |
+| `[fs-horizon]` | 가로 카드 묶음 | 직계 요소 자식이 슬라이드. 최소 2개. |
+| `[fs-overlay]` | 가로 그룹의 공용 레이어 | `[fs-horizon]`의 직계 자식일 때만 의미가 있습니다. route, `slideIndex`, 히스토리, 가로 점에서 제외됩니다. |
+| `[fs-horizon-only]` | 세로 입력이 가로 그룹을 건너뜀 | 좌우 입력으로만 카드를 이동합니다. |
+| `[fs-horizon-first]` | 다른 세로 페이지에서 재진입 시 첫 카드 | 마지막으로 보던 카드 위치를 무시합니다. |
+| `[fs-flow]` | 자연 높이 또는 자연 너비 | 일반 세로 페이지는 자연 높이, 가로 직계 슬라이드는 자연 너비. |
+| `[fs-flow="footer"]` | 마지막 페이지를 전용 footer stage로 | 일반 페이지의 `[fs-effect]`는 유지되고 footer 진입·이탈만 slide입니다. |
+| `[fs-flow="prev,next"]` | 가로 동반 뷰 | 진입·이탈 방향의 인접 슬라이드를 함께 보여 줍니다. 값이 없으면 자연 크기만 적용됩니다. |
+| `[fs-step="n"]` | 같은 영역에서 n단계 진행 | 단계는 URL과 히스토리에 남지 않습니다. |
+| `[fs-step-reentry]` | 단계 재진입 상태 | `preserve`(기본), `first`, `last`. |
+| `[fs-effect]` | 전환 효과 | 루트 또는 `[fs-horizon]`에 지정. `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`. |
+| `[fs-theme]` | 현재 화면의 테마 이름 | `themeTarget` 요소에 같은 속성으로 반영됩니다. |
+| `[fs-video]` | 활성 경로에서만 미디어 재생 | HTML `video`, Vimeo, YouTube iframe. 이탈 시 일시정지. |
+| `[fs-scroll]` | 내부 스크롤 영역 | 스크롤이 끝난 뒤 새 입력에서 페이지가 이동합니다. |
+| `[fs-scroll-reset]` | 영역을 떠날 때 스크롤 위치 초기화 | 한 번 읽고 지나가는 글에 사용합니다. |
+| `[fs-ignore]` | 입력 예외 영역 | 휠·터치·키보드 이동을 가로채지 않습니다. |
+| `[fs-anchor="name"]` | 해시와 API 이름 | 페이지와 가로 슬라이드 모두에 사용할 수 있습니다. |
 
-## 긴 페이지와 내부 스크롤
+`[fs-horizon]` 안에 다시 `[fs-horizon]`을 넣는 중첩은 지원하지 않습니다.
 
-- [x] 중첩 요소와 페이지 자체의 `[fs-scroll]`
-- [x] CSS `overflow-y: auto|scroll` 중첩 영역 자동 판별
-- [x] 자식 경계에서 스크롤 가능한 부모 영역 우선
-- [x] 내부 스크롤을 움직인 현재 제스처에서는 페이지 고정
-- [x] 전체 경계에서 새 제스처로만 다음·이전 경로 이동
-- [x] 스크롤 위치 기본 유지
-- [x] `[fs-scroll-reset]` 영역을 떠날 때 위치 초기화
-- [x] 네이티브 모바일 관성과 스크롤바 드래그를 FullScroll 제스처에서 제외
-- [x] `--fs-viewport-offset-top`, `--fs-viewport-offset-bottom` 뷰포트 보정
+## 3. 가로 공용 레이어
 
-## 상태, URL과 API
+카드마다 반복하지 않을 제목, 링크, 화살표는 `[fs-horizon]`의 직계 자식에 `[fs-overlay]`로 한 번만 작성합니다.
 
-- [x] `[fs-active]`, `[fs-view]`, `[fs-moving]`, `[fs-direction]` 상태
-- [x] 선택형 세로·가로 점 내비게이션과 `aria-current`
-- [x] 앵커 해시 읽기·기록·뒤로 가기
-- [x] `next()`, `prev()`, `moveTo()`, `enable()`, `disable()`, `refresh()`, `destroy()`
-- [x] 현재 route와 전체 공개 `routes`를 포함하는 `state`, `FullScroll.get()`, `FullScroll.version`
-- [x] `ready`, `beforechange`, `transitionstart`, `transitioncancel`, `change`, `responsive`, `resize`, `layout`, `refresh`, `destroy` 이벤트
+```html
+<section fs-horizon fs-horizon-only fs-anchor="premium">
+  <header fs-overlay class="premium-ui">
+    <h2>공용 헤더</h2>
+    <button type="button" data-premium-prev>이전</button>
+    <button type="button" data-premium-next>다음</button>
+  </header>
 
-## 화면 연출과 활성 상태
+  <article>카드 1</article>
+  <article>카드 2</article>
+  <article>카드 3</article>
+</section>
+```
 
-- [x] `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom` 전환 효과
-- [x] 세로 전환에 맞춘 creative·depth·layers의 Y축 구성
-- [x] Flow 영역에서 자연 크기를 보존하는 slide 효과 고정
-- [x] `[fs-theme]`와 `themeTarget`의 테마 자동 동기화 및 원래 테마 복원
-- [x] `[fs-step]`의 같은 경로 내 단계 진행과 `fs-step-current` 상태
-- [x] `[fs-video]`의 활성 경로 재생·이탈 일시정지
-- [x] YouTube iframe의 `enablejsapi=1`·`origin` 자동 보정, 재로드 완료 대기 후 명령 전송, 원래 `src` 복원
-- [x] 선택적 `@fullscroll/core/gsap` 콘텐츠 연출 어댑터
-- [x] 애니메이션 배열별 선택자·초기화 방식·생명주기 시작 시점 설정
-- [x] CSS 또는 GSAP이 소유하는 초기 표시 상태와 `playCurrent()` 수동 첫 진입
-- [x] 애니메이션 그룹별 `always`, `once`, `preserve` 재진입 정책
-- [x] GSAP context 정리와 `prefers-reduced-motion` duration 보정
+- overlay는 가로 wrapper 밖에서 현재 세로 페이지에 유지됩니다. 여러 개를 둘 수 있습니다.
+- `refresh()`와 `destroy()` 뒤에도 overlay와 슬라이드의 원래 작성 순서가 복원됩니다.
+- overlay에는 `[fs-ignore]`가 자동으로 붙지 않습니다. 링크와 버튼은 그대로 동작하고, 입력을 넘기지 않을 영역에만 `[fs-ignore]`를 명시합니다.
+- 기본 CSS는 활성 런타임에서만 `position: absolute`와 `z-index: 10`을 제공합니다. 위치와 크기는 작성자 CSS로 정합니다. 생성되는 `.fs-nav-horizon`은 `z-index: 20`입니다.
+- 사이트별 화살표는 새 속성 없이 `moveTo(anchor, slideIndex)`로 연결합니다.
+- overlay는 독립 route나 GSAP scene이 아닙니다. GSAP은 각 실제 슬라이드 내부만 처리합니다.
 
-## 반응형, 복원과 배포
+## 4. 이동 규칙
 
-- [x] breakpoint 이하 일반 세로 문서 전환 및 재진입
-- [x] `prefers-reduced-motion` 즉시 전환
-- [x] `destroy()` 후 원본 DOM 순서와 작성자 속성 복원(FullScroll이 쓴 값만 되돌리고 작성자 변경은 유지)
-- [x] ESM, IIFE, minified JavaScript·CSS와 TypeScript 선언
-- [x] Swiper를 포함하지 않는 라이브러리 배포물
-- [x] 실제 Swiper 패키지 통합 테스트
-- [x] TypeScript 소비 코드 컴파일 검사
-- [x] 배포 파일 존재·버전·크기 제한 자동 검사
-- [x] 새 모듈을 자동 포함하는 전체 JavaScript 구문 검사
-- [x] 반응형 데스크톱 데모와 완전 독립형 모바일 데모
+### 입력
 
-## 1.4.0에서 제공하지 않음
+- 휠·트랙패드: 누적값이 `wheelThreshold`를 넘으면 한 칸만 이동하고, `wheelIdle` 동안 제스처를 잠급니다.
+- 키보드: `ArrowDown`, `PageDown`, `Space`는 다음, `ArrowUp`, `PageUp`, `Shift+Space`는 이전입니다. `Home`과 `End`는 처음과 끝으로 이동합니다.
+- 가로 방향키: 현재 가로 그룹 안에서만 `ArrowLeft`, `ArrowRight`가 동작합니다.
+- 터치·펜: 더 큰 이동축과 `touchThreshold`로 한 칸을 판정합니다. iOS 탄성 스크롤 값은 실제 범위로 보정합니다.
+- 폼 요소와 `[fs-ignore]` 안에서는 키보드·포인터 이동을 가로채지 않습니다.
+- 스크롤 가능한 `textarea`와 `overflow-y: auto|scroll` 영역은 내부 스크롤을 우선합니다.
+- 연속 `popstate`·`hashchange`는 마지막 위치를 적용하고, bfcache `pageshow`, 화면 회전, 동적 뷰포트 변경에서 다시 동기화합니다.
+
+### 가로 예외
+
+- `[fs-horizon-only]`에서 위·아래 입력, 세로 터치, `next()`·`prev()`는 가로 슬라이드를 건너뛰고 앞뒤 세로 페이지로 이동합니다. 좌우 입력만 그룹 안을 움직입니다.
+- `[fs-horizon-first]`는 다른 세로 페이지에서 그룹으로 들어올 때 항상 첫 슬라이드를 표시합니다.
+- 두 선언은 함께 쓸 수 있습니다.
+
+### 자연 크기
+
+- `[fs-flow]`가 없는 페이지와 슬라이드는 화면 크기를 유지합니다.
+- 루트 직계 `[fs-flow]` 페이지는 내용 높이를 사용합니다. 인접 콘텐츠가 같은 화면에 보일 수 있습니다.
+- `[fs-horizon]`의 직계 `[fs-flow]` 슬라이드만 자연 너비가 됩니다.
+- `[fs-flow="prev,next"]`는 경로별 동반 뷰를 만듭니다. 예를 들어 2번 슬라이드에서 정방향은 `2 | 3`, 역방향은 `1 | 2`입니다. 해시, 경로 번호, `fs-active`, 접근성 상태는 원래 슬라이드 단위로 유지됩니다.
+- `observeFlow`가 `ResizeObserver`로 자연 크기 변화를 감지하고 100ms 스로틀로 그리드를 갱신합니다. 이때 `fullscroll:layout` 이벤트가 발생합니다. 자동 갱신을 끄려면 `observeFlow: false`를 넘기고 직접 `refresh()`를 호출합니다.
+- `[fs-flow="footer"]`는 `[fs]`의 마지막 세로 페이지에서만 유효합니다.
+
+### 내부 스크롤
+
+- 입력 위치에서 가장 가까운 `[fs-scroll]` 또는 CSS 스크롤 영역을 찾습니다.
+- 그 영역이 움직일 공간을 가진 동안에는 페이지를 넘기지 않습니다.
+- 경계에 닿은 뒤 새 제스처에서만 다음 또는 이전 화면으로 이동합니다.
+- 스크롤 위치는 기본적으로 유지됩니다. `[fs-scroll-reset]`을 붙인 영역은 떠날 때 처음으로 돌아갑니다.
+- 네이티브 모바일 관성 스크롤과 스크롤바 드래그는 FullScroll 제스처에서 제외됩니다.
+
+### 단계
+
+- `[fs-step="3"]`은 같은 화면에서 1 → 2 → 3단계를 먼저 진행합니다. 마지막 단계 뒤 다음 입력에서 다음 경로로 이동합니다.
+- 현재 단계는 대상 요소의 `fs-step-current="1"`처럼 반영됩니다.
+- 기본 재진입 정책은 `stepReentry: 'preserve'`입니다. 섹션별 예외는 `fs-step-reentry="first|last"`로 지정합니다.
+- 단계 변경은 `fullscroll:beforestepchange`와 `fullscroll:stepchange`로 관찰할 수 있습니다. `beforestepchange`는 취소할 수 있습니다.
+
+### 반응형
+
+- `breakpoint` 이하에서 Swiper를 제거하고 원본 콘텐츠를 세로 문서로 표시합니다.
+- 현재 위치에 가까운 콘텐츠를 유지하고, 다시 넓어지면 FullScroll을 재구성합니다.
+- 반응형 문서 모드에서 `[fs-move]` 링크는 가로채지 않습니다. JavaScript 실패 시에도 이동하려면 대상 `id`를 `fs-anchor`와 같은 값으로 둡니다.
+- `prefers-reduced-motion: reduce`에서는 전환 시간이 0이 됩니다.
+
+## 5. 선언형 컨트롤
+
+| 선언 | 동작 |
+| --- | --- |
+| `[fs-prev]` | 이전 경로. 첫 화면과 반응형 모드에서 비활성. |
+| `[fs-next]` | 다음 경로. 마지막 화면과 반응형 모드에서 비활성. |
+| `[fs-move]` | 같은 요소의 `href` 또는 속성값 `anchor/slide`로 이동. |
+| `[fs-current]` | 현재 평면 경로 번호를 1부터 표시. |
+| `[fs-total]` | 전체 경로 수. |
+| `[fs-progress]` | `<progress>`면 `value`·`max`, 그 밖의 요소면 `--fs-progress`를 갱신. |
+
+- 컨트롤은 `[fs]` 안팎 어디에 있어도 됩니다.
+- 현재 화면에 해당하는 `[fs-move]`에는 `aria-current="page"`가 붙습니다.
+- `refresh()`는 새 컨트롤을 다시 찾습니다.
+- `destroy()`는 FullScroll이 쓴 속성과 자식 노드를 되돌립니다. 런타임 중 작성자가 바꾼 `role`, `aria-*`, `max`, `value`, `disabled`는 유지합니다.
+
+## 6. 옵션
+
+```js
+new FullScroll('[fs]', {
+  speed: 1200,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  breakpoint: 720,
+  wheelThreshold: 40,
+  wheelIdle: 160,
+  touchThreshold: 44,
+  dots: false,
+  history: true,
+  effect: 'slide',
+  labels: { page: 'Page {index} of {total}' },
+  Swiper,
+  verticalSwiper: {},
+  horizontalSwiper: {}
+});
+```
+
+| 옵션 | 기본값 | 설명 |
+| --- | ---: | --- |
+| `speed` | `1200` | Swiper 전환 시간(ms). |
+| `easing` | `cubic-bezier(0.22, 1, 0.36, 1)` | 전체 슬라이드 전환 타이밍 함수. |
+| `breakpoint` | `0` | 이 너비 이하에서 일반 세로 문서로. `0`은 사용 안 함. |
+| `wheelThreshold` | `40` | 한 번의 이동으로 인정할 휠 누적값. |
+| `wheelIdle` | `160` | 휠 제스처 종료 판정 대기(ms). |
+| `touchThreshold` | `44` | 터치 이동 최소 거리(px). |
+| `dots` | `false` | 세로·가로 점 내비게이션 생성. |
+| `history` | `true` | `fs-anchor`가 있을 때 URL 해시 기록. |
+| `observeFlow` | `true` | 자연 크기 변화 감지와 자동 갱신(100ms 스로틀). |
+| `effect` | `'slide'` | 루트와 별도 지정 없는 가로 그룹의 전환 효과. |
+| `stepReentry` | `'preserve'` | 단계 재진입 정책. `preserve`, `first`, `last`. |
+| `themeTarget` | `null` | 현재 `[fs-theme]`을 반영할 외부 요소 선택자. |
+| `labels` | 영어 문구 | 점·슬라이드 `aria-label` 템플릿. `{index}`, `{total}`. |
+| `Swiper` | 전역 `Swiper` | 모듈 환경에서 넘기는 Swiper 생성자. |
+| `verticalSwiper` | `{}` | 세로 Swiper에 추가할 옵션. |
+| `horizontalSwiper` | `{}` | 모든 가로 Swiper에 추가할 옵션. |
+
+이동 정책을 깨지 않도록 `direction`, `initialSlide`, `allowTouchMove`, `mousewheel`, `keyboard`는 FullScroll 값이 최종 적용됩니다.
+
+## 7. API
+
+```js
+await fullscroll.next();
+await fullscroll.prev();
+await fullscroll.moveTo('intro', 2); // intro의 세 번째 가로 슬라이드
+await fullscroll.moveTo(1);          // 두 번째 세로 페이지
+
+fullscroll.disable();
+fullscroll.enable();
+fullscroll.refresh();
+fullscroll.destroy();
+
+console.log(fullscroll.state);
+console.log(FullScroll.get('[fs]'));
+console.log(FullScroll.version);
+```
+
+| API | 설명 |
+| --- | --- |
+| `next()` · `prev()` | 다음 또는 이전 경로로 이동하고 완료를 기다립니다. |
+| `moveTo(anchor, slide)` | 앵커 문자열 또는 페이지 인덱스로 이동합니다. 두 번째 값으로 가로 슬라이드를 지정합니다. |
+| `enable()` · `disable()` | 입력 이동을 켜거나 끕니다. |
+| `refresh()` | DOM 변경 뒤 경로와 컨트롤을 다시 탐색합니다. |
+| `destroy()` | 래퍼와 이벤트를 정리하고 원래 마크업으로 되돌립니다. |
+| `state` | 현재 경로, `routes`, 이동 중 여부, 반응형 모드를 읽습니다. |
+| `FullScroll.get(selector)` | 루트에 연결된 인스턴스를 반환합니다. |
+| `FullScroll.version` | 버전 문자열. |
+
+`state.routes`는 현재 인식한 전체 세로·가로 공개 route 목록입니다. `refresh()` 뒤에는 추가·제거된 route가 반영된 새 읽기 전용 배열을 반환합니다. `state.current`는 현재 route이며, 최상위 세로 페이지에서는 `slideIndex`가 `null`입니다.
+
+## 8. 상태와 이벤트
+
+현재 경로에는 `[fs-active]`가 붙습니다. 가로 페이지라면 페이지와 현재 가로 슬라이드에 함께 붙습니다. 루트에는 필요에 따라 `[fs-view="intro/2"]`, `[fs-moving]`, `[fs-direction="next"]`, `[fs-responsive]`가 반영됩니다.
+
+```css
+[fs] section > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: 500ms ease;
+}
+
+[fs] section[fs-active] > * {
+  opacity: 1;
+  transform: none;
+}
+```
+
+이벤트는 `[fs]` 루트에서 버블링합니다.
+
+```js
+root.addEventListener('fullscroll:beforechange', (event) => {
+  // 폼 검증 등으로 이동을 막으려면 취소합니다.
+  // event.preventDefault();
+});
+
+root.addEventListener('fullscroll:change', (event) => {
+  console.log(event.detail.origin, event.detail.destination);
+});
+```
+
+지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:layout`, `fullscroll:refresh`, `fullscroll:destroy`.
+
+`responsive`와 `refresh`의 `detail.current`에는 현재 공개 경로가 포함됩니다.
+
+## 9. 테마, 영상, GSAP
+
+### 테마
+
+`themeTarget`에 헤더나 퀵 메뉴 선택자를 지정하면 현재 섹션의 `[fs-theme]` 값이 대상 요소의 `fs-theme` 속성으로 반영됩니다. 테마가 없는 섹션에서는 대상의 초기 값으로 돌아갑니다.
+
+```js
+new FullScroll('[fs]', { themeTarget: '#header, .quick' });
+```
+
+```css
+#header[fs-theme="dark"] { color: #fff; }
+#header[fs-theme="light"] { color: #111; }
+```
+
+### 영상
+
+`[fs-video]`는 활성 경로의 HTML `video`와 Vimeo·YouTube iframe에 재생을 요청하고, 경로를 떠나면 일시정지합니다. 브라우저 정책상 `muted`와 `playsinline`을 권장합니다.
+
+YouTube iframe은 `enablejsapi=1`이 없으면 `postMessage` 명령을 무시합니다. FullScroll은 런타임을 만들 때 `[fs-video]` 안의 YouTube iframe `src`에 `enablejsapi=1`과 현재 페이지 `origin`을 채우고, 플레이어 재로드가 끝난 뒤 명령을 보냅니다. `destroy()`, `disable()`, 반응형 전환에서는 원래 `src`로 복원합니다. 재로드를 피하려면 마크업에 직접 파라미터를 적습니다.
+
+### GSAP
+
+이동은 계속 Swiper가 담당하고, GSAP은 route 안쪽 콘텐츠만 연출합니다. GSAP은 본체 번들에 포함되지 않습니다.
+
+```js
+import FullScroll from '@fullscroll/core';
+import { createGsapScenes } from '@fullscroll/core/gsap';
+import { gsap } from 'gsap';
+
+const fullscroll = new FullScroll('[fs]', { Swiper });
+const scenes = createGsapScenes(fullscroll, {
+  gsap,
+  animations: [{
+    selector: '[data-gsap]',
+    prepare: 'gsap',
+    from: { autoAlpha: 0, y: 28 },
+    to: { autoAlpha: 1, y: 0, duration: 0.6 },
+    at: { initial: 'manual', enter: 'change', leave: 'transitionstart' },
+    reentry: 'always'
+  }]
+});
+
+scenes.playCurrent();
+```
+
+- 각 애니메이션 그룹은 `prepare`, `at.initial`, `at.enter`, `at.leave`를 선택합니다.
+- `reentry`는 `always`, `once`, `preserve`입니다.
+- `transitioncancel`에서는 origin과 취소된 destination의 직전 진행 상태를 복구합니다.
+- `refresh()`, 반응형 전환, `destroy()`에서 GSAP context를 정리합니다.
+- `prefers-reduced-motion`에서는 duration이 보정됩니다.
+
+## 10. 접근성과 복원
+
+- 활성 페이지와 현재 가로 슬라이드를 제외한 경로에 런타임 동안 `inert`가 적용됩니다.
+- 작성자가 원래 지정한 `inert`는 유지되고 `destroy()` 후 원래 상태로 돌아갑니다.
+- 동반 뷰로 함께 보이는 슬라이드는 `inert`에서 제외됩니다.
+- 점 내비게이션은 보이는 크기(`--fs-dot-size`)와 별도로 `--fs-dot-target`(기본 24px)만큼 클릭·터치 영역을 확보합니다.
+- 점의 화면 낭독기 문구는 `labels`로 사이트 언어에 맞춥니다.
+- 한 손가락 이동은 FullScroll이 처리하고, 두 손가락 확대는 브라우저에 맡깁니다(`touch-action: pinch-zoom`). 핀치 중에는 페이지가 이동하지 않습니다.
+- `destroy()`는 생성한 래퍼, 클래스, 내비게이션, 상태 속성을 제거하고 원본 DOM 순서를 복원합니다.
+- 고정 헤더와 하단 바는 `--fs-viewport-offset-top`, `--fs-viewport-offset-bottom`으로 보정합니다.
+
+## 11. 검증된 동작
+
+`npm run check`와 실제 Swiper 통합 테스트가 확인하는 범위입니다.
+
+### 경로와 마크업
+
+- 같은 루트의 중복 초기화 방지, 루트 직계 `section`과 `[fs-page]` 예외 인식.
+- `[fs-horizon]` 직계 슬라이드 자동 인식, 직계 `[fs-overlay]` 제외, 복수 overlay와 원래 순서 복원.
+- 세로 → 가로 → 세로를 하나의 평면 경로로 계산, 2단계 이상 가로 중첩 거부.
+- 중복 `[fs-anchor]` 경고와 잘못된 히스토리 기록 방지, 인코딩된 `/` 앵커 왕복.
+- `[fs-flow]` 자연 높이·자연 너비, `fs-flow="footer"` 전용 stage, `fs-flow="prev,next"` 경로별 동반 뷰.
+- `[fs-horizon-only]`의 세로 통과와 `[fs-horizon-first]`의 첫 슬라이드 재진입.
+- `observeFlow`의 ResizeObserver 갱신과 `fullscroll:layout` 이벤트.
+
+### 입력과 안정화
+
+- 휠 누적 임계값과 한 제스처당 한 경로 이동, 키보드 전체 키, 폼·`[fs-ignore]` 제외.
+- 터치·펜 주 이동축 판정, iOS 탄성 스크롤 보정, 연속 위치 이벤트의 마지막 값 적용.
+- bfcache `pageshow`, 화면 회전, 동적 뷰포트 재동기화.
+- 비활성 페이지와 가로 슬라이드의 `inert` 포커스 차단.
+- 중첩 스크롤과 페이지 스크롤의 경계 판정, 스크롤 위치 유지와 reset, 뷰포트 오프셋.
+
+### 컨트롤과 상태
+
+- `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]` 동기화.
+- 처음·끝·반응형 상태의 자동 비활성화, 현재 `[fs-move]`의 `aria-current="page"`.
+- `refresh()` 컨트롤 재탐색, `destroy()` 원상복구와 작성자 런타임 변경 유지.
+- `[fs-active]`, `[fs-view]`, `[fs-moving]`, `[fs-direction]`, 선택형 점 내비게이션.
+- `state`, `state.routes`, `FullScroll.get()`, `FullScroll.version`.
+
+### 연출과 배포
+
+- `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom` 전환. 세로에서도 Y축 구성이 맞습니다.
+- `[fs-step]` 단계와 `fs-step-current`, `[fs-theme]`·`themeTarget`, `[fs-video]` 재생·정지와 YouTube `src` 복원.
+- GSAP 어댑터의 초기화 방식, 시작 시점, 세 재진입 정책, context 정리, reduced-motion 보정.
+- ESM, IIFE, minified JavaScript·CSS, TypeScript 선언, Swiper를 포함하지 않는 배포물.
+- 실제 Swiper 패키지 통합 테스트, TypeScript 소비 코드 컴파일, 배포 파일 존재·버전·크기 검사.
+
+## 12. 1.4.0 범위 밖
 
 - 여러 FullScroll 루트
-- 가로 그룹의 다단 중첩
+- 2단계 이상 가로 중첩
 - 외부에서 생성한 Swiper 인스턴스 연결
 - 페이지 이동 잠금 API
 - 무한 루프와 자동재생
 - MutationObserver 자동 갱신
 - fullPage.js API 호환 계층
 
-## 자연 크기 동작 규칙
+## 13. 데모 대응
 
-- `[fs-flow]`가 없는 페이지와 슬라이드는 기존처럼 화면 크기를 유지합니다.
-- 루트 직계 `[fs-flow]` 페이지는 자연 높이를 사용합니다.
-- `[fs-horizon]`의 직계 `[fs-flow]` 슬라이드만 자연 너비를 사용합니다.
-- 자연 크기 슬라이드는 인접 콘텐츠가 같은 화면에 보일 수 있습니다.
-- `fs-flow="prev,next"`는 가로 그룹의 바로 인접한 슬라이드를 경로별 동반 뷰로 지정합니다.
-- 시각적으로 함께 보이는 슬라이드도 원래 경로와 해시를 유지하며, 현재 뷰에 포함된 슬라이드는 `inert`에서 제외합니다.
+| 기능 | 데모 |
+| --- | --- |
+| `section`, `fs-horizon` | [기본 구조](examples/basic-demo/index.html) |
+| 선언형 컨트롤 | [컨트롤](examples/controls-demo/index.html) |
+| `fs-effect` | [전환 효과](examples/effects-demo/index.html) |
+| `fs-flow`, footer | [자연 크기](examples/flow-demo/index.html) |
+| `fs-overlay` | [공용 레이어](examples/overlay-demo/index.html) |
+| `fs-horizon-only` | [가로 건너뛰기](examples/horizon-only-demo/index.html) |
+| `fs-horizon-first` | [첫 카드 재진입](examples/horizon-first-demo/index.html) |
+| 두 가로 옵션 비교 | [가로 이동 옵션](examples/horizon-options-demo/index.html) |
+| `fs-scroll` | [내부 스크롤](examples/scroll-demo/index.html) |
+| `fs-step`, `fs-video` | [한 화면의 단계](examples/steps-demo/index.html) |
+| `fs-theme` | [헤더 테마](examples/theme-demo/index.html) |
+| `fs-video` 단독 | [영상 재생](examples/video-demo/index.html) |
+| GSAP | [GSAP 연출](examples/gsap-demo/index.html) |
+| `breakpoint` | [반응형](examples/responsive-demo/index.html) |
+| 단일 파일 | [모바일](examples/mobile/index.html) |
 
-이후 범위는 `ROADMAP.md`의 승격 기준을 만족할 때만 확장합니다.
+이후 범위는 [ROADMAP.md](ROADMAP.md)의 승격 기준을 만족할 때만 확장합니다.

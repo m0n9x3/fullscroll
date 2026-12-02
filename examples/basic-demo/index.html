@@ -9,16 +9,17 @@
     <link rel="stylesheet" href="../demo-kit.css">
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">기본 구조</span>
-      <span class="demo-bar__hint">↑↓ 세로 · ←→ 가로</span>
+      <span class="rail__title">기본 구조</span>
+      <span class="rail__hint">↑↓ 세로 · ←→ 가로</span>
     </header>
 
     <main fs>
-      <section class="sheet" fs-anchor="vertical">
-        <p class="route"><strong>01</strong> 세로 화면</p>
+      <section class="screen" fs-anchor="vertical">
+        <p class="slate"><span>SCENE 01</span><span>세로 화면</span></p>
         <div class="copy">
+          <p class="cue">CUE · section</p>
           <h1>화면 하나에<br>section 하나</h1>
           <p class="lead">일반 section은 화면 한 장입니다. 아래로 내리면 다음 section으로 넘어갑니다.</p>
           <dl class="keys">
@@ -29,10 +30,11 @@
       </section>
 
       <section fs-horizon aria-label="가로 카드 세 장">
-        <article class="sheet sheet--ink">
-          <p class="route"><strong>02</strong> 가로 1 / 3</p>
+        <article class="screen screen--raise">
+          <p class="slate"><span>SCENE 02</span><span>가로 1 / 3</span></p>
           <div class="copy">
-            <h2>fs-horizon을 붙이면<br>안쪽이 가로 카드가 됩니다</h2>
+            <p class="cue">CUE · fs-horizon</p>
+            <h2>안쪽 article이<br>가로 카드가 됩니다</h2>
             <p class="lead">section의 직계 article 세 개가 왼쪽에서 오른쪽으로 이어집니다.</p>
             <pre><code>&lt;section fs-horizon&gt;
   &lt;article&gt;카드 1&lt;/article&gt;
@@ -42,8 +44,8 @@
           </div>
         </article>
 
-        <article class="sheet sheet--accent">
-          <p class="route"><strong>03</strong> 가로 2 / 3</p>
+        <article class="screen screen--amber">
+          <p class="slate"><span>SCENE 03</span><span>가로 2 / 3</span></p>
           <div class="copy">
             <h2>Swiper 래퍼는<br>직접 만들지 않습니다</h2>
             <p class="lead">작성자는 article만 씁니다. 슬라이드 클래스와 이동은 FullScroll이 맡습니다.</p>
@@ -54,8 +56,8 @@
           </div>
         </article>
 
-        <article class="sheet sheet--paper2">
-          <p class="route"><strong>04</strong> 가로 3 / 3</p>
+        <article class="screen screen--light">
+          <p class="slate"><span>SCENE 04</span><span>가로 3 / 3</span></p>
           <div class="copy">
             <h2>마지막 카드에서<br>아래로 내리면 세로로</h2>
             <p class="lead">가로 그룹의 끝을 지나면 다음 section이 이어집니다. 반대 방향도 같습니다.</p>
@@ -63,11 +65,11 @@
         </article>
       </section>
 
-      <section class="sheet sheet--ink" fs-anchor="outro">
-        <p class="route"><strong>05</strong> 세로 화면</p>
+      <section class="screen screen--raise" fs-anchor="outro">
+        <p class="slate"><span>SCENE 05</span><span>세로 화면</span></p>
         <div class="copy">
           <h2>가로와 세로는<br>한 경로로 이어집니다</h2>
-          <p class="lead">위로 올라가면 역순으로 돌아옵니다. 화면 오른쪽 막대가 지금 위치를 보여줍니다.</p>
+          <p class="lead">위로 올라가면 역순으로 돌아옵니다. 오른쪽 틱이 지금 위치를 보여줍니다.</p>
         </div>
       </section>
     </main>

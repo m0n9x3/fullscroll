@@ -14,14 +14,19 @@
         align-items: center;
         justify-content: center;
         padding: clamp(26px, 6vw, 58px) clamp(20px, 6vw, 88px);
-        background: var(--paper-2);
+        background: var(--room-3);
       }
 
       .natural__card {
-        width: min(100%, 620px);
-        padding: clamp(24px, 3vw, 36px);
+        width: min(100%, 640px);
+        padding: clamp(24px, 3vw, 38px);
         border: 1px solid var(--rule-strong);
-        background: var(--paper);
+        background: var(--room-2);
+      }
+
+      .natural__card .slate {
+        border-top: 0;
+        padding-top: 0;
       }
 
       .natural__card h2 {
@@ -29,10 +34,11 @@
       }
 
       .natural__card p:last-child {
-        margin: 14px 0 0;
+        max-width: 48ch;
+        margin: 16px 0 0;
         color: var(--muted);
         font-size: 15px;
-        line-height: 1.65;
+        line-height: 1.7;
       }
 
       .slide-sheet {
@@ -47,9 +53,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 44px 24px;
-        background: var(--ink);
-        color: #f0ede4;
+        padding: 46px 24px;
+        background: var(--room);
+        color: var(--text);
       }
 
       .footer-flow h2 {
@@ -58,17 +64,18 @@
       }
 
       .footer-flow p {
+        max-width: 52ch;
         margin: 10px 0 0;
-        color: #a6a89f;
+        color: var(--muted);
         font-size: 15px;
       }
     </style>
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">자연 크기 화면</span>
-      <span class="demo-bar__hint">점선 테두리 카드가 fs-flow 화면입니다</span>
+      <span class="rail__title">자연 크기 화면</span>
+      <span class="rail__hint">테두리 카드가 fs-flow 화면입니다</span>
     </header>
 
     <nav class="toolbar" fs-ignore aria-label="데모 이동">
@@ -76,8 +83,8 @@
     </nav>
 
     <main fs>
-      <section class="sheet sheet--ink">
-        <p class="route"><strong>01</strong> 기본 세로 화면</p>
+      <section class="screen screen--raise">
+        <p class="slate"><span>SCENE 01</span><span>기본 세로 화면</span></p>
         <div class="copy">
           <h1>기본은<br>한 화면입니다</h1>
           <p class="lead">다음 화면부터는 내용 높이만큼만 차지하는 예외를 확인합니다.</p>
@@ -86,14 +93,14 @@
 
       <section fs-flow class="natural">
         <div class="natural__card">
-          <p class="route"><strong>02</strong> 자연 높이 세로 화면</p>
+          <p class="slate"><span>SCENE 02</span><span>자연 높이 세로 화면</span></p>
           <h2>내용만큼만<br>차지합니다</h2>
           <p>fs-flow를 붙인 화면은 100vh를 채우지 않습니다. 뒤 화면과 함께 보이고, 다음 입력에서 넘어갑니다.</p>
         </div>
       </section>
 
-      <section class="sheet">
-        <p class="route"><strong>03</strong> 다음 세로 화면</p>
+      <section class="screen">
+        <p class="slate"><span>SCENE 03</span><span>다음 세로 화면</span></p>
         <div class="copy">
           <h2>앞 화면과<br>이어져 보입니다</h2>
           <p class="lead">자연 높이 화면은 독립된 한 장이 아니라, 앞뒤 흐름에 붙는 짧은 구간입니다.</p>
@@ -101,8 +108,8 @@
       </section>
 
       <section fs-horizon aria-label="가로 자연 크기 카드">
-        <article class="slide-sheet sheet sheet--ink">
-          <p class="route"><strong>04</strong> 가로 1 / 5</p>
+        <article class="slide-sheet screen screen--raise">
+          <p class="slate"><span>SCENE 04</span><span>가로 1 / 5</span></p>
           <div class="copy">
             <h2>가로에서는<br>나란히 보입니다</h2>
             <p class="lead">다음 카드에 fs-flow="prev,next"가 붙어 있어 두 카드가 한 화면에 함께 나옵니다.</p>
@@ -111,22 +118,22 @@
 
         <article fs-flow="prev,next" class="natural">
           <div class="natural__card">
-            <p class="route"><strong>05</strong> 자연 너비 카드</p>
+            <p class="slate"><span>SCENE 05</span><span>자연 너비 카드</span></p>
             <h2>앞 카드와<br>함께 보입니다</h2>
             <p>항상 1번 카드와 짝을 이룹니다. 좌우로 움직여도 이 조합은 유지됩니다.</p>
           </div>
         </article>
 
-        <article class="slide-sheet sheet sheet--accent">
-          <p class="route"><strong>06</strong> 가로 3 / 5</p>
+        <article class="slide-sheet screen screen--amber">
+          <p class="slate"><span>SCENE 06</span><span>가로 3 / 5</span></p>
           <div class="copy">
             <h2>전체 너비<br>카드로 돌아왔습니다</h2>
             <p class="lead">자연 크기 카드는 필요한 구간에만 붙입니다.</p>
           </div>
         </article>
 
-        <article class="slide-sheet sheet sheet--paper2">
-          <p class="route"><strong>07</strong> 가로 4 / 5</p>
+        <article class="slide-sheet screen screen--light">
+          <p class="slate"><span>SCENE 07</span><span>가로 4 / 5</span></p>
           <div class="copy">
             <h2>다음 카드는<br>자연 너비입니다</h2>
             <p class="lead">이번에는 5번 카드에 fs-flow="next"만 붙어 있습니다.</p>
@@ -135,9 +142,9 @@
 
         <article fs-flow="next" class="natural">
           <div class="natural__card">
-            <p class="route"><strong>08</strong> 자연 너비 카드</p>
+            <p class="slate"><span>SCENE 08</span><span>자연 너비 카드</span></p>
             <h2>다음 카드만<br>함께 보입니다</h2>
-            <p>4번 카드에서 들어오면 6번 카드와 나란히 표시됩니다.</p>
+            <p>4번 카드에서 들어오면 이 카드가 나란히 표시됩니다.</p>
           </div>
         </article>
       </section>

@@ -10,9 +10,9 @@
     <style>
       .step-cards {
         display: grid;
+        max-width: 620px;
         gap: 8px;
         margin-top: 26px;
-        max-width: 620px;
       }
 
       .step-cards div {
@@ -20,28 +20,39 @@
         gap: 16px;
         padding: 14px 16px;
         border: 1px solid var(--rule);
-        background: rgb(255 255 255 / 6%);
+        background: var(--room-3);
         font-size: 15px;
         line-height: 1.55;
       }
 
       .step-cards span {
         flex: 0 0 32px;
-        color: var(--accent);
+        color: var(--amber);
         font-family: var(--font-mono);
         font-size: 12px;
+      }
+
+      .step-cards p {
+        margin: 0;
+        color: var(--muted);
       }
 
       .gallery-card {
         justify-content: flex-end;
       }
+
+      .toolbar a[aria-current='true'] {
+        padding: 2px 6px;
+        background: var(--amber);
+        color: var(--amber-ink);
+      }
     </style>
   </head>
   <body>
-    <header class="demo-bar" fs-ignore>
+    <header class="rail" fs-ignore>
       <a href="../docs/">전체 데모</a>
-      <span class="demo-bar__title">GSAP 콘텐츠 연출</span>
-      <span class="demo-bar__hint">이동은 Swiper, 장면은 GSAP</span>
+      <span class="rail__title">GSAP 콘텐츠 연출</span>
+      <span class="rail__hint">이동은 Swiper, 장면은 GSAP</span>
     </header>
 
     <nav class="toolbar" fs-ignore aria-label="GSAP 재진입 정책">
@@ -54,8 +65,8 @@
     </nav>
 
     <main fs>
-      <section class="sheet" fs-anchor="intro">
-        <p class="route"><strong>01</strong> 시작</p>
+      <section class="screen" fs-anchor="intro">
+        <p class="slate"><span>SCENE 01</span><span>시작</span></p>
         <div class="copy">
           <h1>이동은 그대로,<br>장면만 연출합니다</h1>
           <p class="lead" data-gsap>페이지 이동은 FullScroll이 맡고, 화면 안의 요소 등장과 퇴장만 GSAP으로 연결합니다. 아래 막대에서 재진입 정책을 바꿔 보세요.</p>
@@ -67,8 +78,8 @@
         </div>
       </section>
 
-      <section class="sheet sheet--ink" fs-anchor="story" fs-step="3" fs-step-reentry="preserve">
-        <p class="route"><strong>02</strong> 한 화면 · 장면 3개</p>
+      <section class="screen screen--raise" fs-anchor="story" fs-step="3" fs-step-reentry="preserve">
+        <p class="slate"><span>SCENE 02</span><span>한 화면 · 장면 3개</span></p>
         <div class="copy">
           <h2 data-gsap>같은 화면에서<br>내용이 이어집니다</h2>
           <div class="step-cards">
@@ -80,22 +91,22 @@
       </section>
 
       <section fs-horizon fs-anchor="gallery" aria-label="가로 GSAP 장면">
-        <article class="sheet sheet--accent gallery-card">
-          <p class="route"><strong>03</strong> 가로 1 / 3</p>
+        <article class="screen screen--amber gallery-card">
+          <p class="slate"><span>SCENE 03</span><span>가로 1 / 3</span></p>
           <div class="copy">
             <h2 data-gsap>가로 슬라이드도<br>같은 방식입니다</h2>
             <p class="lead" data-gsap>슬라이드가 활성일 때 그 안의 요소만 연출합니다.</p>
           </div>
         </article>
-        <article class="sheet sheet--ink gallery-card">
-          <p class="route"><strong>04</strong> 가로 2 / 3</p>
+        <article class="screen screen--raise gallery-card">
+          <p class="slate"><span>SCENE 04</span><span>가로 2 / 3</span></p>
           <div class="copy">
             <h2 data-gsap>슬라이드 내부만<br>움직입니다</h2>
             <p class="lead" data-gsap>컨테이너 이동과 콘텐츠 연출이 서로의 타이밍을 빼앗지 않습니다.</p>
           </div>
         </article>
-        <article class="sheet sheet--paper2 gallery-card">
-          <p class="route"><strong>05</strong> 가로 3 / 3</p>
+        <article class="screen gallery-card">
+          <p class="slate"><span>SCENE 05</span><span>가로 3 / 3</span></p>
           <div class="copy">
             <h2 data-gsap>스와이프와<br>충돌하지 않습니다</h2>
             <p class="lead" data-gsap>연출은 이동이 끝난 시점을 기준으로 실행됩니다.</p>
@@ -103,8 +114,8 @@
         </article>
       </section>
 
-      <section class="sheet" fs-anchor="outro">
-        <p class="route"><strong>06</strong> 정리</p>
+      <section class="screen screen--light" fs-anchor="outro">
+        <p class="slate"><span>SCENE 06</span><span>정리</span></p>
         <div class="copy">
           <h2 data-gsap>refresh와 destroy에서도<br>장면을 정리합니다</h2>
           <p class="lead" data-gsap>GSAP은 선택 사항입니다. FullScroll 배포 번들에는 포함되지 않고, 이 데모에서만 따로 불러옵니다.</p>
