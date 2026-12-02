@@ -176,7 +176,7 @@ new FullScroll('[fs]', {
 | `verticalSwiper` | `{}` | 세로 Swiper에 추가할 옵션. |
 | `horizontalSwiper` | `{}` | 모든 가로 Swiper에 추가할 옵션. |
 
-이동 정책을 깨지 않도록 `direction`, `initialSlide`, `speed`, `slidesPerView`, `slidesPerGroup`, `allowTouchMove`, `simulateTouch`, `nested`, `mousewheel`, `keyboard`, `observer`, `observeParents`, 효과 관련 옵션은 FullScroll 값이 최종 적용됩니다.
+이동 정책을 깨지 않도록 `direction`, `initialSlide`, `speed`, `slidesPerView`, `allowTouchMove`, `simulateTouch`, `mousewheel`, `keyboard`, `observer`, `observeParents`, 효과 관련 옵션은 FullScroll 값이 최종 적용됩니다. `[fs-flow]` 축에는 `slidesPerGroup: 1`이, 가로 그룹 Swiper에는 `nested: true`가 함께 적용됩니다.
 
 ## 7. API
 
