@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 
 const limits = new Map([
   // 48KB: the author-attribute preserving restore added ~2KB (src/dom.js) and the
@@ -42,4 +42,24 @@ for (const name of ['.', './gsap']) {
 
 if (!esm.includes(`var VERSION = "${packageJson.version}"`)) {
   throw new Error('package.json 버전과 배포 JavaScript 버전이 일치하지 않습니다.');
+}
+
+// GitHub Pages는 node_modules를 제공하지 않으므로, 데모는 저장소에 포함한 Swiper만 참조해야 합니다.
+await stat('examples/vendor/swiper/swiper-bundle.min.js');
+await stat('examples/vendor/swiper/swiper-bundle.min.css');
+
+const demoFiles = ['examples/index.html'];
+for (const entry of await readdir('examples', { withFileTypes: true })) {
+  if (entry.isDirectory() && entry.name !== 'mobile') {
+    demoFiles.push(`examples/${entry.name}/index.html`);
+  }
+}
+
+for (const file of demoFiles) {
+  const html = await readFile(file, 'utf8').catch(() => '');
+  if (html.includes('node_modules/swiper')) {
+    throw new Error(
+      `${file}이 node_modules의 Swiper를 참조합니다. examples/vendor/swiper를 사용하세요.`,
+    );
+  }
 }
