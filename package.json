@@ -26,6 +26,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "FEATURES.md",
     "ROADMAP.md",
     "AI_GUIDE.md",
@@ -38,6 +39,7 @@
     "check:types": "tsc -p tsconfig.types.json",
     "check:dist": "node scripts/check-build.mjs",
     "check": "node scripts/check-source.mjs && vitest run && npm run build && npm run check:types && npm run check:dist",
+    "prepublishOnly": "npm run check",
     "test:browser": "playwright test"
   },
   "peerDependencies": {
