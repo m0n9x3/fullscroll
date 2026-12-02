@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FullScroll input lab</title>
+    <link rel="stylesheet" href="../../examples/vendor/swiper/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="../../dist/fullscroll.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f8fafc;
+      }
+
+      [fs] section {
+        display: grid;
+        place-content: center;
+        text-align: center;
+      }
+
+      [fs] #lab-scroll {
+        display: block;
+        place-content: normal;
+      }
+
+      #lab-scroll-body {
+        height: 300vh;
+        padding: 24px;
+        box-sizing: border-box;
+        background: linear-gradient(#e2e8f0, #f8fafc);
+      }
+
+      #lab-panel {
+        position: fixed;
+        inset: 12px 12px auto auto;
+        z-index: 10;
+        width: min(360px, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        overflow: auto;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.96);
+        font-size: 12px;
+        line-height: 1.5;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      }
+
+      #lab-panel h2 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+
+      #lab-panel label {
+        display: grid;
+        gap: 2px;
+        margin-bottom: 6px;
+      }
+
+      #lab-panel select,
+      #lab-panel input,
+      #lab-panel button {
+        font: inherit;
+        padding: 3px 6px;
+      }
+
+      #lab-panel button {
+        margin: 2px 4px 2px 0;
+        cursor: pointer;
+      }
+
+      #lab-json {
+        width: 100%;
+        min-height: 96px;
+        margin-top: 8px;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        box-sizing: border-box;
+      }
+
+      #lab-status {
+        margin-top: 6px;
+        color: #475569;
+      }
+    </style>
+    <script src="../../examples/vendor/swiper/swiper-bundle.min.js"></script>
+  </head>
+  <body>
+    <aside id="lab-panel">
+      <h2>Input lab</h2>
+      <label>
+        시나리오
+        <select id="lab-scenario">
+          <option value="W1">W1 짧은 휠 1틱</option>
+          <option value="W2">W2 빠른 연속 휠</option>
+          <option value="W3">W3 휠 방향 전환</option>
+          <option value="W4">W4 트랙패드 관성 1회</option>
+          <option value="W5">W5 트랙패드 가로 스와이프</option>
+          <option value="T1">T1 44px 미만 스와이프</option>
+          <option value="T2">T2 세로 스와이프 1회</option>
+          <option value="T3">T3 가로 스와이프</option>
+          <option value="T4">T4 핀치 줌</option>
+          <option value="K1">K1 Arrow/Page/Space/Home/End</option>
+          <option value="S1">S1 내부 스크롤 중간→끝→다음</option>
+          <option value="R1">R1 회전·리사이즈 후 위치 유지</option>
+        </select>
+      </label>
+      <label>
+        입력 장치
+        <select id="lab-device">
+          <option>마우스 휠</option>
+          <option>트랙패드</option>
+          <option>터치</option>
+          <option>키보드</option>
+        </select>
+      </label>
+      <label>
+        비고
+        <input id="lab-notes" type="text" placeholder="기대와 다르게 동작한 지점" />
+      </label>
+      <div>
+        <button id="lab-reset" type="button">카운터 초기화</button>
+        <button id="lab-copy" type="button">JSON 복사</button>
+      </div>
+      <textarea id="lab-json" readonly aria-label="측정 JSON"></textarea>
+      <div id="lab-status" role="status" aria-live="polite"></div>
+    </aside>
+
+    <main fs>
+      <section fs-anchor="one"><h1>One</h1></section>
+      <section fs-anchor="two"><h1>Two</h1></section>
+      <section id="lab-scroll" fs-anchor="scroll" fs-scroll>
+        <div id="lab-scroll-body"><h2>Scrollable page</h2></div>
+      </section>
+      <section fs-anchor="four"><h1>Four</h1></section>
+    </main>
+
+    <script>
+      window.__lab = {
+        startedAt: new Date().toISOString(),
+        scenario: 'W1',
+        device: '마우스 휠',
+        notes: '',
+        route: null,
+        moves: [],
+        wheel: { count: 0, lastDeltaY: 0, lastDeltaMode: 0 },
+        key: { count: 0, lastKey: '' },
+        touch: { count: 0, lastDeltaY: 0 },
+        pointer: { count: 0 },
+      };
+    </script>
+
+    <script type="module">
+      import FullScroll from '../../dist/fullscroll.esm.js';
+
+      const lab = window.__lab;
+      const json = document.getElementById('lab-json');
+      const status = document.getElementById('lab-status');
+      const scenario = document.getElementById('lab-scenario');
+      const device = document.getElementById('lab-device');
+      const notes = document.getElementById('lab-notes');
+
+      let touchStartY = null;
+
+      function payload() {
+        return {
+          ...lab,
+          scenario: scenario.value,
+          device: device.value,
+          notes: notes.value,
+          userAgent: navigator.userAgent,
+          viewport: { width: window.innerWidth, height: window.innerHeight, dpr: devicePixelRatio },
+          currentView: window.fullscroll?.state?.active
+            ? document.querySelector('[fs]').getAttribute('fs-view')
+            : null,
+        };
+      }
+
+      function render() {
+        json.value = JSON.stringify(payload(), null, 2);
+      }
+
+      window.addEventListener(
+        'wheel',
+        (event) => {
+          lab.wheel.count += 1;
+          lab.wheel.lastDeltaY = Math.round(event.deltaY);
+          lab.wheel.lastDeltaMode = event.deltaMode;
+          render();
+        },
+        { capture: true, passive: true },
+      );
+
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Home', 'End'].includes(event.key)) {
+            return;
+          }
+          lab.key.count += 1;
+          lab.key.lastKey = event.key;
+          render();
+        },
+        { capture: true },
+      );
+
+      window.addEventListener(
+        'touchstart',
+        (event) => {
+          lab.touch.count += 1;
+          touchStartY = event.touches[0]?.clientY ?? null;
+          render();
+        },
+        { capture: true, passive: true },
+      );
+
+      window.addEventListener(
+        'touchmove',
+        (event) => {
+          const y = event.touches[0]?.clientY;
+          if (touchStartY !== null && y !== undefined) {
+            lab.touch.lastDeltaY = Math.round(y - touchStartY);
+          }
+          render();
+        },
+        { capture: true, passive: true },
+      );
+
+      window.addEventListener(
+        'touchend',
+        () => {
+          touchStartY = null;
+          render();
+        },
+        { capture: true, passive: true },
+      );
+
+      window.addEventListener(
+        'pointerdown',
+        () => {
+          lab.pointer.count += 1;
+          render();
+        },
+        { capture: true, passive: true },
+      );
+
+      document.getElementById('lab-reset').addEventListener('click', () => {
+        lab.startedAt = new Date().toISOString();
+        lab.moves = [];
+        lab.wheel = { count: 0, lastDeltaY: 0, lastDeltaMode: 0 };
+        lab.key = { count: 0, lastKey: '' };
+        lab.touch = { count: 0, lastDeltaY: 0 };
+        lab.pointer = { count: 0 };
+        status.textContent = '카운터를 초기화했습니다.';
+        render();
+      });
+
+      document.getElementById('lab-copy').addEventListener('click', async () => {
+        render();
+        try {
+          await navigator.clipboard.writeText(json.value);
+          status.textContent = 'JSON을 클립보드에 복사했습니다.';
+        } catch {
+          json.select();
+          status.textContent = '복사 권한이 없어 JSON을 선택했습니다. 직접 복사해 주세요.';
+        }
+      });
+
+      for (const element of [scenario, device, notes]) {
+        element.addEventListener('input', render);
+      }
+
+      window.addEventListener('load', () => {
+        if (typeof window.Swiper !== 'function') {
+          status.textContent = 'Swiper를 불러오지 못했습니다.';
+          return;
+        }
+
+        window.fullscroll = new FullScroll('[fs]', {
+          Swiper: window.Swiper,
+          speed: 200,
+          wheelIdle: 200,
+          history: false,
+        });
+
+        document.querySelector('[fs]').addEventListener('fullscroll:change', (event) => {
+          const { current, origin } = event.detail;
+          lab.moves.push({
+            from: origin?.anchor ?? null,
+            to: current?.anchor ?? null,
+            at: new Date().toISOString(),
+          });
+          lab.route = current?.anchor ?? null;
+          render();
+        });
+
+        render();
+      });
+    </script>
+  </body>
+</html>

@@ -255,6 +255,19 @@ test('keeps focus out of inert routes and restores it after destroy', async ({ p
   expect(restored.inertCount).toBe(0);
 });
 
+test('removes transitions when reduced motion is preferred', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openFixture(page);
+
+  const durations = await page.locator('.fs-vertical-wrapper').evaluate((element) =>
+    getComputedStyle(element)
+      .transitionDuration.split(',')
+      .map((value) => Number.parseFloat(value)),
+  );
+
+  expect(durations.every((value) => value === 0)).toBe(true);
+});
+
 test('skips the inert route in tab order after moving', async ({ page }) => {
   await openFixture(page);
 

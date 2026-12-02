@@ -1,4 +1,5 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 
 const limits = new Map([
   // 48KB: the author-attribute preserving restore added ~2KB (src/dom.js) and the
@@ -9,10 +10,26 @@ const limits = new Map([
   ['examples/mobile/index.html', 400 * 1024],
 ]);
 
+const rows = [];
 for (const [file, maximum] of limits) {
   const details = await stat(file);
-  if (details.size > maximum) {
-    throw new Error(`${file} 크기가 제한을 넘었습니다: ${details.size} > ${maximum}`);
+  const gzip = gzipSync(await readFile(file)).length;
+  rows.push({ file, size: details.size, maximum, gzip });
+}
+
+// PR 본문에 남길 수 있도록 raw 한도와 gzip 참고값을 함께 출력합니다.
+console.log('배포물 크기 (raw / 한도 / gzip)');
+for (const { file, size, maximum, gzip } of rows) {
+  const headroom = maximum - size;
+  console.log(
+    `${file.padEnd(32)} ${String(size).padStart(7)}B / ${String(maximum).padStart(7)}B` +
+      ` · 여유 ${String(headroom).padStart(6)}B · gzip ${String(gzip).padStart(6)}B`,
+  );
+}
+
+for (const { file, size, maximum } of rows) {
+  if (size > maximum) {
+    throw new Error(`${file} 크기가 제한을 넘었습니다: ${size} > ${maximum}`);
   }
 }
 

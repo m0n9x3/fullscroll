@@ -135,6 +135,89 @@ describe('FullScroll 1.4.0', () => {
     globalThis.Swiper = previousSwiper;
   });
 
+  it('applies FullScroll values over consumer Swiper options', () => {
+    const root = mount(`
+      <main fs>
+        <section fs-horizon fs-anchor="h"><article>A</article><article>B</article></section>
+        <section fs-anchor="after">After</section>
+      </main>
+    `);
+    create(root, {
+      speed: 20,
+      verticalSwiper: {
+        direction: 'horizontal',
+        initialSlide: 1,
+        speed: 3000,
+        slidesPerView: 2,
+        allowTouchMove: true,
+        simulateTouch: true,
+        mousewheel: true,
+        keyboard: true,
+        observer: true,
+        observeParents: true,
+      },
+      horizontalSwiper: {
+        direction: 'vertical',
+        initialSlide: 1,
+        speed: 3000,
+        slidesPerView: 2,
+        allowTouchMove: true,
+        simulateTouch: true,
+        nested: false,
+        mousewheel: true,
+        keyboard: true,
+        observer: true,
+        observeParents: true,
+      },
+    });
+    const [horizonSwiper, rootSwiper] = FakeSwiper.instances;
+
+    expect(rootSwiper.options).toMatchObject({
+      direction: 'vertical',
+      initialSlide: 0,
+      speed: 20,
+      slidesPerView: 1,
+      allowTouchMove: false,
+      simulateTouch: false,
+      mousewheel: false,
+      keyboard: false,
+      observer: false,
+      observeParents: false,
+    });
+    expect(horizonSwiper.options).toMatchObject({
+      direction: 'horizontal',
+      initialSlide: 0,
+      speed: 20,
+      slidesPerView: 1,
+      allowTouchMove: false,
+      simulateTouch: false,
+      nested: true,
+      mousewheel: false,
+      keyboard: false,
+      observer: false,
+      observeParents: false,
+    });
+  });
+
+  it('lets a flow axis keep natural sizing at one slide per group', () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="flow" fs-flow>Flow</section>
+        <section fs-anchor="after">After</section>
+      </main>
+    `);
+    create(root, {
+      speed: 20,
+      verticalSwiper: { slidesPerView: 3, slidesPerGroup: 3 },
+    });
+
+    expect(FakeSwiper.instances[0].options).toMatchObject({
+      slidesPerView: 'auto',
+      slidesPerGroup: 1,
+      slidesPerGroupAuto: false,
+    });
+  });
+
   it('rolls back DOM and registry state when runtime construction fails', () => {
     const root = mount();
     const originalMarkup = root.innerHTML;
@@ -1695,6 +1778,121 @@ describe('FullScroll 1.4.0', () => {
     expect(instance.state.active).toBe(true);
     expect(instance.state.currentIndex).toBe(1);
     expect(root.querySelector(':scope > .fs-vertical-wrapper')).not.toBeNull();
+  });
+
+  it('stops wheel, keyboard, and control input while disabled', async () => {
+    document.body.innerHTML = `
+      <button fs-prev>Previous</button>
+      <button fs-next>Next</button>
+      <main fs>
+        <section fs-anchor="one">One</section>
+        <section fs-anchor="two">Two</section>
+        <section fs-anchor="three">Three</section>
+      </main>
+    `;
+    const root = document.querySelector('[fs]');
+    const instance = create(root, { wheelThreshold: 20, wheelIdle: 100 });
+    const previous = document.querySelector('[fs-prev]');
+    const next = document.querySelector('[fs-next]');
+    await instance.moveTo(1);
+
+    instance.disable();
+
+    // 해체 뒤에는 입력 리스너가 없으므로 이벤트를 소비하지도, 경로를 바꾸지도 않는다.
+    const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 80 });
+    root.dispatchEvent(wheel);
+    await Promise.resolve();
+    expect(wheel.defaultPrevented).toBe(false);
+    expect(instance.state.currentIndex).toBe(1);
+
+    const key = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    root.dispatchEvent(key);
+    expect(key.defaultPrevented).toBe(false);
+    expect(instance.state.currentIndex).toBe(1);
+
+    // 컨트롤도 비활성 상태로 동기화되고 클릭이 경로를 바꾸지 않는다.
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(true);
+    next.click();
+    await Promise.resolve();
+    expect(instance.state.currentIndex).toBe(1);
+  });
+
+  it('keeps the route and reattaches input and controls after enable', async () => {
+    document.body.innerHTML = `
+      <button fs-prev>Previous</button>
+      <button fs-next>Next</button>
+      <main fs>
+        <section fs-anchor="one">One</section>
+        <section fs-anchor="two">Two</section>
+        <section fs-anchor="three">Three</section>
+        <section fs-anchor="four">Four</section>
+      </main>
+    `;
+    const root = document.querySelector('[fs]');
+    const instance = create(root, { dots: true, wheelThreshold: 20, wheelIdle: 100 });
+    const previous = document.querySelector('[fs-prev]');
+    const next = document.querySelector('[fs-next]');
+    await instance.moveTo(1);
+    const view = root.getAttribute('fs-view');
+    const dots = root.querySelectorAll('.fs-nav-vertical .fs-dot').length;
+
+    instance.disable();
+    expect(root.hasAttribute('fs-disabled')).toBe(true);
+    expect(root.querySelector('.fs-vertical-wrapper')).toBeNull();
+    expect(root.querySelectorAll('.fs-nav-vertical')).toHaveLength(0);
+
+    instance.enable();
+    expect(root.hasAttribute('fs-disabled')).toBe(false);
+    expect(instance.state.active).toBe(true);
+    expect(instance.state.currentIndex).toBe(1);
+    expect(root.getAttribute('fs-view')).toBe(view);
+    expect(root.querySelectorAll(':scope > .fs-vertical-wrapper')).toHaveLength(1);
+    expect(root.querySelectorAll('.fs-nav-vertical')).toHaveLength(1);
+    expect(root.querySelectorAll('.fs-nav-vertical .fs-dot')).toHaveLength(dots);
+    expect(previous.disabled).toBe(false);
+    expect(next.disabled).toBe(false);
+
+    // 재구성한 컨트롤과 휠 입력이 같은 인스턴스에서 다시 동작한다.
+    next.click();
+    await vi.waitFor(() => expect(instance.state.currentIndex).toBe(2));
+
+    root.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 80 }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(instance.state.currentIndex).toBe(3);
+  });
+
+  it('treats repeated disable and enable calls as no-ops', async () => {
+    const root = mount();
+    const instance = create(root, { dots: true });
+    await instance.moveTo(1);
+
+    instance.disable();
+    const disabledMarkup = root.innerHTML;
+    const disabledNodes = root.querySelectorAll('*').length;
+
+    instance.disable();
+    expect(root.hasAttribute('fs-disabled')).toBe(true);
+    expect(instance.state.active).toBe(false);
+    expect(root.innerHTML).toBe(disabledMarkup);
+    expect(root.querySelectorAll('*')).toHaveLength(disabledNodes);
+
+    instance.enable();
+    const enabledMarkup = root.innerHTML;
+    const enabledNodes = root.querySelectorAll('*').length;
+
+    instance.enable();
+    expect(root.hasAttribute('fs-disabled')).toBe(false);
+    expect(instance.state.active).toBe(true);
+    expect(root.innerHTML).toBe(enabledMarkup);
+    expect(root.querySelectorAll('*')).toHaveLength(enabledNodes);
+    expect(root.querySelectorAll(':scope > .fs-vertical-wrapper')).toHaveLength(1);
+    expect(root.querySelectorAll('.fs-nav-vertical')).toHaveLength(1);
   });
 
   it('does not finish a transition after destroy invalidates the runtime', async () => {
