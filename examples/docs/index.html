@@ -532,10 +532,10 @@ new FullScroll('[fs]', {
             <tr><td>[fs-page]</td><td>section이 아닌 세로 화면</td><td>태그를 바꿀 수 없는 footer·article 예외에만.</td><td data-label="데모"><a href="../flow-demo/">04</a></td></tr>
             <tr><td>[fs-horizon]</td><td>가로 카드 묶음</td><td>직계 요소 자식 중 overlay가 아닌 것이 슬라이드. 최소 두 개.</td><td data-label="데모"><a href="../basic-demo/">01</a></td></tr>
             <tr><td>[fs-overlay]</td><td>가로 그룹의 공용 레이어</td><td>카드마다 반복하지 않을 제목·링크·화살표. 경로와 점 개수에서 제외.</td><td data-label="데모"><a href="../overlay-demo/">05</a></td></tr>
-            <tr><td>[fs-anchor]</td><td>해시와 moveTo의 이름</td><td>URL로 공유하거나 특정 화면으로 바로 갈 때.</td><td data-label="데모"><a href="../controls-demo/">02</a></td></tr>
+            <tr><td>[fs-anchor]</td><td>해시와 moveTo의 이름</td><td>URL로 공유하거나 특정 화면으로 바로 갈 때. 세로 페이지에만 붙입니다.</td><td data-label="데모"><a href="../controls-demo/">02</a></td></tr>
             <tr><td>[fs-flow]</td><td>자연 높이·자연 너비</td><td>짧은 안내, footer, 옆 카드와 붙는 가로 슬라이드.</td><td data-label="데모"><a href="../flow-demo/">04</a></td></tr>
             <tr><td>[fs-flow="footer"]</td><td>전용 footer stage</td><td>마지막 세로 페이지에서만. 일반 페이지의 fs-effect는 유지.</td><td data-label="데모"><a href="../flow-demo/">04</a></td></tr>
-            <tr><td>[fs-flow="prev,next"]</td><td>경로별 동반 카드</td><td>가로 카드 두 장을 한 화면에 붙여 보여 줄 때.</td><td data-label="데모"><a href="../flow-demo/">04</a></td></tr>
+            <tr><td>[fs-flow="prev,next"]</td><td>경로별 동반 카드</td><td>가로 카드 두 장을 한 화면에 붙여 보여 줄 때. 값은 진입 쪽, 이탈 쪽 순서.</td><td data-label="데모"><a href="../flow-demo/">04</a></td></tr>
             <tr><td>[fs-scroll]</td><td>먼저 읽는 스크롤 영역</td><td>긴 소개·약관. 안쪽이 끝난 뒤 새 입력에서 페이지 이동.</td><td data-label="데모"><a href="../scroll-demo/">09</a></td></tr>
             <tr><td>[fs-scroll-reset]</td><td>떠날 때 위치 초기화</td><td>한 번 읽고 지나가는 글에만.</td><td data-label="데모"><a href="../scroll-demo/">09</a></td></tr>
             <tr><td>[fs-ignore]</td><td>입력 예외 영역</td><td>지도, 캔버스, 폼, 에디터, 고정 도구 모음.</td><td data-label="데모"><a href="../basic-demo/">01</a></td></tr>
@@ -556,11 +556,11 @@ new FullScroll('[fs]', {
           <tbody>
             <tr><td>[fs-horizon-only]</td><td>세로 입력이 가로 그룹을 건너뜀</td><td>가로 카드가 선택 사항이고 세로 흐름을 짧게 둘 때.</td><td data-label="데모"><a href="../horizon-only-demo/">06</a></td></tr>
             <tr><td>[fs-horizon-first]</td><td>재진입 시 첫 카드</td><td>첫 카드가 항상 그룹의 입구 역할을 할 때.</td><td data-label="데모"><a href="../horizon-first-demo/">07</a></td></tr>
-            <tr><td>[fs-effect]</td><td>전환 효과</td><td>slide, fade, blur, creative, depth, layers, zoom. 루트 또는 가로 그룹에.</td><td data-label="데모"><a href="../effects-demo/">03</a></td></tr>
+            <tr><td>[fs-effect]</td><td>전환 효과</td><td>slide, fade, blur, creative, depth, layers, zoom. 루트 또는 가로 그룹에. fs-flow가 있는 축은 slide 고정(footer 제외).</td><td data-label="데모"><a href="../effects-demo/">03</a></td></tr>
             <tr><td>[fs-step="n"]</td><td>한 화면 안의 n단계</td><td>같은 화면에서 설명을 쌓아 보여 줄 때. 단계는 URL에 남지 않음.</td><td data-label="데모"><a href="../steps-demo/">10</a></td></tr>
             <tr><td>[fs-step-reentry]</td><td>단계 재진입 상태</td><td>preserve, first, last. 기본값은 preserve.</td><td data-label="데모"><a href="../steps-demo/">10</a></td></tr>
             <tr><td>[fs-theme]</td><td>현재 화면의 테마 이름</td><td>themeTarget과 함께 고정 헤더 색을 바꿀 때.</td><td data-label="데모"><a href="../theme-demo/">11</a></td></tr>
-            <tr><td>[fs-video]</td><td>활성일 때만 재생</td><td>video, Vimeo, YouTube iframe. muted·playsinline 권장.</td><td data-label="데모"><a href="../video-demo/">12</a></td></tr>
+            <tr><td>[fs-video]</td><td>활성일 때만 재생</td><td>video, Vimeo, YouTube iframe. 페이지·슬라이드 요소에 직접. muted·playsinline 권장.</td><td data-label="데모"><a href="../video-demo/">12</a></td></tr>
           </tbody>
         </table>
       </section>
@@ -577,18 +577,18 @@ new FullScroll('[fs]', {
               <caption>선언형 컨트롤 속성</caption>
               <thead><tr><th scope="col">CUE</th><th scope="col">동작</th></tr></thead>
               <tbody>
-                <tr><td>[fs-prev]</td><td>이전 경로. 첫 화면에서 비활성.</td></tr>
-                <tr><td>[fs-next]</td><td>다음 경로. 마지막 화면에서 비활성.</td></tr>
+                <tr><td>[fs-prev]</td><td>이전 경로. 첫 화면·반응형·disable()에서 비활성.</td></tr>
+                <tr><td>[fs-next]</td><td>다음 경로. 마지막 화면·반응형·disable()에서 비활성.</td></tr>
                 <tr><td>[fs-move]</td><td>href 또는 속성값의 앵커로 이동.</td></tr>
                 <tr><td>[fs-current]</td><td>현재 평면 경로 번호.</td></tr>
                 <tr><td>[fs-total]</td><td>전체 경로 수.</td></tr>
-                <tr><td>[fs-progress]</td><td>progress 값과 --fs-progress 동기화.</td></tr>
+                <tr><td>[fs-progress]</td><td>--fs-progress, aria-valuenow, progress 값 동기화.</td></tr>
               </tbody>
             </table>
           </div>
           <div class="docs-block">
             <h3>주의</h3>
-            <p>현재 화면의 fs-move에는 aria-current="page"가 붙습니다. 반응형 문서 모드에서는 단계 버튼이 비활성화되고 앵커 기본 동작은 유지됩니다.</p>
+            <p>현재 화면의 fs-move에는 aria-current="page"가 붙습니다. 반응형 문서 모드와 disable() 상태에서는 이전·다음 버튼이 비활성화되고 앵커 기본 동작은 유지됩니다.</p>
             <p>refresh()는 새 컨트롤을 다시 찾습니다. destroy()는 FullScroll이 쓴 속성과 자식 노드만 되돌리고, 런타임 중 작성자가 바꾼 role·aria-*·max·value·disabled는 그대로 둡니다.</p>
           </div>
         </div>
@@ -597,7 +597,7 @@ new FullScroll('[fs]', {
       <section class="docs-section" id="options">
         <div class="section-head">
           <h2>옵션</h2>
-          <p>이동 정책을 깨지 않도록 direction, initialSlide, allowTouchMove, mousewheel, keyboard는 FullScroll 값이 최종 적용됩니다.</p>
+          <p>이동 정책을 깨지 않도록 direction, initialSlide, allowTouchMove, mousewheel, keyboard는 FullScroll 값이 최종 적용됩니다. 여기에는 자주 바꾸는 값만 두고, 나머지 옵션과 값 검증은 기능 레퍼런스의 옵션 절에 있습니다.</p>
         </div>
         <table class="cue-table">
           <caption>FullScroll 옵션</caption>
@@ -606,19 +606,12 @@ new FullScroll('[fs]', {
             <tr><td>speed</td><td>1200</td><td>Swiper 전환 시간(ms).</td></tr>
             <tr><td>easing</td><td>cubic-bezier(0.22, 1, 0.36, 1)</td><td>전체 슬라이드 전환 타이밍 함수.</td></tr>
             <tr><td>breakpoint</td><td>0</td><td>이 너비 이하에서 일반 세로 문서로. 0은 사용 안 함.</td></tr>
-            <tr><td>wheelThreshold</td><td>40</td><td>한 번의 이동으로 인정할 휠 누적값.</td></tr>
-            <tr><td>wheelIdle</td><td>160</td><td>휠 제스처가 끝났다고 판단하는 대기(ms).</td></tr>
-            <tr><td>touchThreshold</td><td>44</td><td>터치 이동 최소 거리(px).</td></tr>
             <tr><td>dots</td><td>false</td><td>세로·가로 점 내비게이션 생성.</td></tr>
             <tr><td>history</td><td>true</td><td>fs-anchor가 있을 때 URL 해시 기록.</td></tr>
-            <tr><td>observeFlow</td><td>true</td><td>자연 크기 변화를 ResizeObserver로 감지해 갱신(100ms 스로틀).</td></tr>
+            <tr><td>observeFlow</td><td>true</td><td>자연 크기 변화를 ResizeObserver로 감지해 갱신.</td></tr>
             <tr><td>effect</td><td>slide</td><td>루트와 별도 지정 없는 가로 그룹의 전환 효과.</td></tr>
-            <tr><td>stepReentry</td><td>preserve</td><td>단계 페이지 재진입 정책. preserve, first, last.</td></tr>
             <tr><td>themeTarget</td><td>null</td><td>현재 fs-theme을 반영할 외부 요소 선택자.</td></tr>
-            <tr><td>labels</td><td>영어 문구</td><td>점·슬라이드 aria-label 템플릿. {index}, {total}.</td></tr>
-            <tr><td>Swiper</td><td>전역 Swiper</td><td>모듈 환경에서 넘길 Swiper 생성자.</td></tr>
-            <tr><td>verticalSwiper</td><td>{}</td><td>세로 Swiper에 추가할 옵션.</td></tr>
-            <tr><td>horizontalSwiper</td><td>{}</td><td>모든 가로 Swiper에 추가할 옵션.</td></tr>
+            <tr><td>labels</td><td>영어 문구</td><td>navigation·page·horizonNavigation·horizonPage 템플릿. {index}, {total}.</td></tr>
           </tbody>
         </table>
       </section>
@@ -636,9 +629,9 @@ new FullScroll('[fs]', {
               <thead><tr><th scope="col">API</th><th scope="col">설명</th></tr></thead>
               <tbody>
                 <tr><td>next() · prev()</td><td>다음 또는 이전 경로로 이동하고 완료를 기다립니다.</td></tr>
-                <tr><td>moveTo(anchor, slide)</td><td>앵커·인덱스로 이동. 두 번째 값으로 가로 카드 지정.</td></tr>
-                <tr><td>state</td><td>현재 경로, routes, 이동 중 여부, 반응형 모드.</td></tr>
-                <tr><td>enable() · disable()</td><td>이동을 켜거나 끕니다.</td></tr>
+                <tr><td>moveTo(anchor, slide)</td><td>앵커 또는 페이지 인덱스로 이동. slide는 그 페이지의 가로 카드 인덱스(기본 0).</td></tr>
+                <tr><td>state</td><td>version, active, responsive, moving, currentIndex, total, currentStep, totalSteps, current, routes.</td></tr>
+                <tr><td>enable() · disable()</td><td>disable()은 런타임을 해체해 일반 문서로, enable()은 현재 위치에서 다시 구성합니다.</td></tr>
                 <tr><td>refresh()</td><td>DOM 변경 뒤 경로·컨트롤을 다시 탐색합니다.</td></tr>
                 <tr><td>destroy()</td><td>래퍼와 이벤트를 정리하고 원래 마크업으로.</td></tr>
                 <tr><td>FullScroll.get()</td><td>루트에 연결된 인스턴스.</td></tr>

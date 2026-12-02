@@ -12,8 +12,10 @@ FullScroll을 다른 사이트에 적용하거나 코어를 수정하는 AI 작�
 - 일반 세로 페이지는 루트 직계 `section`입니다. 다른 태그일 때만 `[fs-page]`를 씁니다.
 - 가로 슬라이드는 `[fs-horizon]`의 직계 요소 자식 중 `[fs-overlay]`가 아닌 요소입니다. 슬라이드마다 클래스나 속성을 추가하지 않습니다.
 - 반복하지 않을 가로 공용 UI에만 직계 `[fs-overlay]`를 씁니다. 별칭이나 중첩 horizon 대체 규칙을 만들지 않습니다.
+- `[fs-anchor]`는 세로 페이지에만 붙입니다. 가로 슬라이드는 `anchor/2`처럼 페이지 앵커와 번호로 가리킵니다.
 - 예외가 필요한 곳에만 `[fs-scroll]`, `[fs-scroll-reset]`, `[fs-ignore]`, `[fs-anchor]`를 붙입니다. 마지막 자연 높이 footer에는 `[fs-flow="footer"]`를 씁니다.
 - `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. footer와 맞닿는 이동만 slide입니다.
+- 그 밖의 `[fs-flow]`가 있는 축은 크기 계산이 달라져 `[fs-effect]`가 `slide`로 고정됩니다. 세로에 flow 페이지가 있으면 세로 전체, flow 슬라이드가 있으면 그 가로 그룹만 해당합니다.
 - `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout`이 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하고 별도 JavaScript 연결을 만들지 않습니다.
 - 1.4.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.
@@ -99,11 +101,13 @@ const pageFlow = new FullScroll('[fs]', {
 
 - `fullscroll.js`: 전체 생명주기와 Swiper 이동 순서 조정
 - `runtime.js`: Swiper DOM·인스턴스 생성과 원상복구
+- `effects.js`: `[fs-effect]` 이름 검증과 축별 Swiper 효과 옵션
 - `input.js`: 휠·키보드·포인터·터치 입력 상태와 리스너
 - `location.js`: 해시 읽기·기록과 브라우저 위치 이벤트 직렬화
 - `responsive.js`: breakpoint와 뷰포트 기준 경로 선택
 - `transitions.js`: Swiper 전환 완료와 안전 타임아웃
 - `flow.js`: 자연 크기 동반 뷰와 Swiper 위치 계산
+- `geometry.js`: 자연 크기 관찰과 100ms 스로틀
 - `config.js`: 버전, 기본 옵션, 입력 예외 선택자
 - `dom.js`: DOM 탐색과 작성자 속성 복원
 - `controls.js`: 선언형 컨트롤 탐색, 상태 동기화, 원상복구
@@ -114,6 +118,7 @@ const pageFlow = new FullScroll('[fs]', {
 - `navigation.js`: 점 내비게이션 생성과 활성 상태
 - `media.js`: video·YouTube·Vimeo 상태 동기화
 - `gsap.js`: 선택적 GSAP 콘텐츠 연출
+- `browser.js`: IIFE 배포물의 전역 `FullScroll` 노출
 
 새 기능을 추가할 때 이미 분리된 책임을 `fullscroll.js`에 다시 구현하지 않습니다. 공개 기능을 바꾸면 `FEATURES.md`, README, 타입 선언, 테스트를 함께 갱신합니다.
 

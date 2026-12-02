@@ -79,7 +79,7 @@ new FullScroll('[fs]', {
 <a href="#intro/2" fs-move>인트로 두 번째 카드</a>
 ```
 
-처음과 끝, 반응형 문서 모드에서 버튼 상태는 자동으로 바뀝니다. `[fs-current]`와 `[fs-total]`은 1부터, `moveTo()`의 인덱스는 0부터 시작합니다.
+처음과 끝, 반응형 문서 모드, `disable()` 상태에서 버튼 상태는 자동으로 바뀝니다. `[fs-current]`와 `[fs-total]`은 1부터, `moveTo()`의 페이지·슬라이드 인덱스는 0부터 시작합니다.
 
 ## 동작 감각
 
@@ -88,6 +88,7 @@ new FullScroll('[fs]', {
 - 터치와 펜은 더 큰 이동축을 기준으로 한 칸 이동합니다.
 - 폼 요소, `[fs-ignore]`, 스크롤 가능한 영역 안에서는 입력을 가로채지 않습니다.
 - `breakpoint` 이하에서는 Swiper를 걷어내고 일반 세로 문서로 표시합니다.
+- `[fs-flow]`가 있는 축은 전환 효과가 `slide`로 고정됩니다(footer 제외).
 - `prefers-reduced-motion`에서는 전환 시간이 0이 됩니다.
 - JavaScript가 실행되지 않아도 모든 콘텐츠는 세로로 읽힙니다.
 
