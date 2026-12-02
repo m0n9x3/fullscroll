@@ -41,6 +41,17 @@ jobs:
       - name: Run check
         run: npm run check
 
+      # 빌드가 커밋된 산출물을 바꿨다면 오래된 dist가 커밋된 것입니다. 한 버전에서만 검사합니다.
+      - name: Check committed build output is up to date
+        if: matrix.node == 20
+        run: |
+          changed=$(git status --porcelain -- dist examples/mobile/index.html)
+          if [ -n "$changed" ]; then
+            echo "::error::커밋된 dist 또는 examples/mobile/index.html이 소스와 일치하지 않습니다. npm run build 결과를 커밋하세요."
+            printf '%s\n' "$changed"
+            exit 1
+          fi
+
   browser:
     name: browser (node ${{ matrix.node }})
     runs-on: ubuntu-latest
