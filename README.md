@@ -200,7 +200,9 @@ document.querySelector('[data-premium-next]').addEventListener('click', () => {
 </main>
 ```
 
-`fs-flow="prev,next"`의 첫 번째 값은 Flow 슬라이드 자체의 뷰, 두 번째 값은 이탈 방향의 인접 슬라이드 뷰를 지정합니다. 예를 들어 `fs-flow="prev,next"`인 2번 슬라이드는 항상 `1 | 2`, 다음 3번 슬라이드는 항상 `2 | 3`으로 보입니다. 정방향·역방향·해시 진입·API 이동 모두 같은 경로 뷰를 사용합니다. 슬라이드를 새 그룹으로 합치지 않으므로 URL 해시, 경로 번호, `fs-active`와 접근성 상태는 원래 슬라이드 단위로 유지됩니다. 자연 크기 콘텐츠가 바뀐 뒤에는 `refresh()`를 호출해 Swiper의 크기를 다시 계산합니다.
+`fs-flow="prev,next"`의 첫 번째 값은 Flow 슬라이드 자체의 뷰, 두 번째 값은 이탈 방향의 인접 슬라이드 뷰를 지정합니다. 예를 들어 `fs-flow="prev,next"`인 2번 슬라이드는 항상 `1 | 2`, 다음 3번 슬라이드는 항상 `2 | 3`으로 보입니다. 정방향·역방향·해시 진입·API 이동 모두 같은 경로 뷰를 사용합니다. 슬라이드를 새 그룹으로 합치지 않으므로 URL 해시, 경로 번호, `fs-active`와 접근성 상태는 원래 슬라이드 단위로 유지됩니다. `fs-flow` 요소의 크기가 바뀌면 `observeFlow`가 `ResizeObserver`로 감지해 Swiper 그리드와 현재 위치를 자동으로 다시 계산합니다. 이미지·웹폰트·동적 콘텐츠가 늦게 로드되어도 페이지가 잘리지 않으며, route는 그대로 유지되고 `fullscroll:layout` 이벤트가 발생합니다. 갱신은 100ms 스로틀로 합쳐집니다.
+
+자동 갱신을 원하지 않으면 `observeFlow: false`를 전달합니다. 이때는 자연 크기 콘텐츠가 바뀐 뒤 `refresh()`를 직접 호출해야 합니다.
 
 ### 헤더 테마
 
@@ -381,6 +383,7 @@ new FullScroll('[fs]', {
 | `touchThreshold` | `44` | 터치 이동 최소 거리(px) |
 | `dots` | `false` | 세로·가로 점 내비게이션 생성 여부 |
 | `history` | `true` | `fs-anchor`가 있을 때 URL 해시 기록 여부 |
+| `observeFlow` | `true` | `[fs-flow]` 요소의 자연 크기 변화를 감지해 그리드를 자동 갱신 (100ms 스로틀) |
 | `effect` | `'slide'` | 루트 및 별도 지정 없는 가로 그룹의 전환 효과 |
 | `stepReentry` | `'preserve'` | 단계 페이지 재진입 시 `preserve`, `first`, `last` 정책 |
 | `themeTarget` | `null` | 현재 `[fs-theme]`를 함께 반영할 외부 요소 선택자 |
@@ -430,7 +433,7 @@ root.addEventListener('fullscroll:change', (event) => {
 });
 ```
 
-지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:refresh`, `fullscroll:destroy`.
+지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:layout`, `fullscroll:refresh`, `fullscroll:destroy`.
 
 GSAP 연동은 각 애니메이션 그룹의 `at.enter`와 `at.leave`에 따라 `transitionstart` 또는 `change`에서 실행합니다. `transitioncancel`에서는 origin과 취소된 destination의 직전 진행 상태를 복구합니다. `responsive`와 `refresh`의 `detail.current`에는 현재 공개 경로가 포함됩니다.
 

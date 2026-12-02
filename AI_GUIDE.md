@@ -14,6 +14,7 @@
 - 반복하지 않을 가로 공용 UI에만 직계 `[fs-overlay]`를 사용합니다. 별칭이나 중첩 horizon 대체 규칙을 만들지 않습니다.
 - 예외가 필요한 곳에만 `[fs-scroll]`, `[fs-scroll-reset]`, `[fs-ignore]`, `[fs-anchor]`를 붙입니다. 마지막 자연 높이 footer에는 `[fs-flow="footer"]`를 사용합니다.
 - `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. footer와 맞닿는 이동만 slide입니다.
+- `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 감지해 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout` 이벤트가 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하며 별도 JavaScript 연결을 만들지 않습니다.
 - 1.3.0은 한 페이지당 FullScroll 루트 하나, 가로 중첩 한 단계만 지원합니다.
 - 이전 라이브러리 또는 구버전 API를 위한 호환 계층을 추가하지 않습니다.

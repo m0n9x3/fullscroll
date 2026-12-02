@@ -1,0 +1,51 @@
+# 변경 기록
+
+FullScroll의 소비자 체감 변경을 정리합니다. 1.3.0은 저장소에 버전 태그가 없어 1.0.0 이후 커밋을 기준으로 묶었습니다.
+
+## [Unreleased]
+
+### Added
+
+- `observeFlow` 옵션(기본 `true`): `[fs-flow]` 요소의 자연 크기 변화를 `ResizeObserver`로 감지해 Swiper 그리드와 현재 route 위치를 자동으로 다시 계산합니다. 이미지·웹폰트·동적 콘텐츠 때문에 페이지 높이가 바뀌어도 수동 `refresh()` 없이 잘리지 않습니다. 갱신은 100ms 스로틀로 합쳐지고 최대 10회/초입니다.
+- `fullscroll:layout` 이벤트: 자동 기하 갱신 시 `{ reason, current }`를 전달합니다. route는 바뀌지 않습니다.
+- `observeFlow: false`로 자동 갱신을 끄면 기존처럼 `refresh()`를 직접 호출합니다.
+
+### Changed
+
+- README·FEATURES·AI_GUIDE에 `observeFlow`와 `layout` 이벤트 계약을 추가했습니다.
+
+## [1.3.0]
+
+### Added
+
+- YouTube `[fs-video]` 지원 강화: iframe `src`에 `enablejsapi=1`과 페이지 `origin`을 자동으로 보정하고, 재로드가 끝날 때까지 재생·일시정지 명령을 보관한 뒤 전송합니다. teardown·`disable()`·반응형 전환 시 원래 `src`로 복원합니다.
+- CommonJS 소비 지원: `require('@fullscroll/core')`와 `require('@fullscroll/core/gsap')`가 동작하며, `exports`의 `require` 조건이 실제 CJS 파일을 가리킵니다.
+- `labels` 옵션: 점 내비게이션과 슬라이드의 `aria-label` 문구를 `{index}`, `{total}` 템플릿으로 지정할 수 있습니다.
+
+### Changed
+
+- **기본 내비게이션 문구가 영어로 바뀌었습니다.** 이전에는 한국어가 하드코딩되어 있었습니다. 한국어 사이트는 `labels`로 문구를 지정해야 합니다.
+- 루트의 `touch-action`이 `none`에서 `pinch-zoom`으로 바뀌어 두 손가락 확대를 허용합니다. 한 손가락 이동은 계속 FullScroll이 처리하고, 멀티터치가 한 손가락 스와이프로 끝나지 않습니다.
+- 점 내비게이션은 보이는 점 크기(10px)를 유지하면서 24px 탭 타겟을 가집니다. 점 크기를 줄이면 `--fs-dot-gap`도 함께 조정해야 합니다.
+- 휠·키보드·터치·히스토리·컨트롤로 시작한 이동이 실패하면 unhandled rejection 대신 `console.warn`과 `false`로 끝납니다. `next()`, `prev()`, `moveTo()` 같은 공개 API는 계속 reject합니다.
+- `destroy()`가 FullScroll이 쓴 속성만 되돌립니다. 런타임 중 작성자가 바꾼 `role`, `aria-*`, `disabled`, `<progress>`의 `max`·`value`, 작성자 클래스와 인라인 스타일은 그대로 남습니다.
+- 키보드 이동은 `[fs]` 루트 밖에서 시작한 이벤트를 무시합니다. 루트 밖 모달·드로어의 키 입력을 가로채지 않습니다.
+
+### Fixed
+
+- `[fs-flow="footer"]`와 함께 쓸 때 세로 `[fs-flow]` 페이지가 화면 높이를 채워 다음 페이지를 가리던 문제를 고쳤습니다. 자연 높이 규칙이 footer stage 구조에서도 적용됩니다.
+- `destroy()`가 작성자가 런타임 중 바꾼 `role`·`aria-*`·`disabled`를 덮어쓰던 문제를 고쳤습니다.
+- 입력에서 시작한 이동 실패가 콘솔에 unhandled rejection으로 남던 문제를 고쳤습니다.
+- 느린 `resize`가 진행 중인 이동을 중간에 정착시켜 런타임 인덱스와 Swiper 위치가 어긋나던 문제를 고쳤습니다.
+- 멀티터치 중 첫 손가락이 떨어질 때 페이지가 넘어가던 문제를 고쳤습니다.
+- YouTube `[fs-video]`가 `postMessage` 명령을 무시하던 문제를 고쳤습니다. `enablejsapi`가 없는 기존 마크업도 자동 보정됩니다.
+
+### 마이그레이션
+
+- 기본 레이블이 영어이므로, 한국어 UI를 유지하려면 `labels`에 `navigation`, `page`, `horizonNavigation`, `horizonPage`를 지정합니다.
+- 이동 실패를 직접 처리하던 코드는 그대로 동작합니다. 공개 API는 계속 reject하고, 입력 경로만 경고로 바뀌었습니다.
+- `destroy()` 뒤 DOM을 다시 확인하세요. 작성자 속성이 이제 유지되므로, 이전 동작(속성 제거)에 의존한 정리 코드가 있다면 직접 제거해야 합니다.
+
+## [1.0.0]
+
+- 첫 공개 릴리스. FullScroll 루트·페이지, `[fs-horizon]` 가로 그룹, `[fs-flow]`, 선언형 컨트롤, 효과, GSAP 어댑터, 반응형 전환을 포함합니다.

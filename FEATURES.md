@@ -17,6 +17,7 @@
 - [x] `[fs-flow="footer"]` 전용 stage를 통한 자연 높이 하단 정렬, 직전 화면 복원, 일반 세로 effect 유지
 - [x] 가로 직계 `[fs-flow]` 슬라이드만 자연 너비 처리
 - [x] `[fs-flow="prev,next"]` 경로별 고정 동반 슬라이드 뷰
+- [x] `observeFlow` ResizeObserver 기반 자연 크기 자동 갱신(100ms 스로틀)과 `layout` 이벤트
 - [x] 동반 뷰 슬라이드의 포커스 접근성 유지
 - [x] `[fs-horizon-only]`의 세로 경로 통과와 좌우 전용 이동
 - [x] `[fs-horizon-first]`의 첫 슬라이드 재진입
@@ -63,7 +64,7 @@
 - [x] 앵커 해시 읽기·기록·뒤로 가기
 - [x] `next()`, `prev()`, `moveTo()`, `enable()`, `disable()`, `refresh()`, `destroy()`
 - [x] 현재 route와 전체 공개 `routes`를 포함하는 `state`, `FullScroll.get()`, `FullScroll.version`
-- [x] `ready`, `beforechange`, `transitionstart`, `transitioncancel`, `change`, `responsive`, `resize`, `refresh`, `destroy` 이벤트
+- [x] `ready`, `beforechange`, `transitionstart`, `transitioncancel`, `change`, `responsive`, `resize`, `layout`, `refresh`, `destroy` 이벤트
 
 ## 화면 연출과 활성 상태
 
