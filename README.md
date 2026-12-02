@@ -1,4 +1,4 @@
-# FullScroll 1.3.0
+# FullScroll 1.4.0
 
 FullScroll은 세로 풀페이지와 가로 슬라이드가 자주 교차하는 사이트를 위한 바닐라 JavaScript 컨트롤러입니다. Swiper를 애니메이션 엔진으로 사용하지만, 작성자가 Swiper용 래퍼나 슬라이드 클래스를 직접 붙일 필요는 없습니다.
 
@@ -94,7 +94,7 @@ const fullscroll = new FullScroll('[fs]', { Swiper });
 
 | 선언 | 의미 |
 | --- | --- |
-| `[fs]` | FullScroll 루트. 1.3.0도 페이지당 한 개만 지원합니다. |
+| `[fs]` | FullScroll 루트. 1.4.0도 페이지당 한 개만 지원합니다. |
 | 루트 바로 아래 `section` | 별도 선언 없이 세로 페이지가 됩니다. |
 | `[fs-page]` | `section`이 아닌 요소를 세로 페이지로 쓸 때만 붙입니다. |
 | `[fs-horizon]` | 해당 페이지의 직계 요소 자식 중 `[fs-overlay]`가 아닌 요소를 가로 슬라이드로 만듭니다. 최소 2개가 필요합니다. |
@@ -114,7 +114,7 @@ const fullscroll = new FullScroll('[fs]', { Swiper });
 | `[fs-anchor="name"]` | URL 해시 및 `moveTo()`에 사용할 선택 앵커입니다. |
 | `[fs-theme="name"]` | 현재 섹션(가로 그룹에서는 슬라이드)의 테마 이름입니다. `themeTarget`에 자동 반영합니다. |
 
-`[fs-horizon]` 내부에 다시 `[fs-horizon]`을 넣는 중첩 구조는 1.3.0에서 지원하지 않습니다.
+`[fs-horizon]` 내부에 다시 `[fs-horizon]`을 넣는 중첩 구조는 1.4.0에서 지원하지 않습니다.
 
 ### 가로 공용 레이어
 
@@ -489,7 +489,7 @@ new FullScroll('[fs]', {
 }
 ```
 
-## 1.3.0 범위 밖
+## 1.4.0 범위 밖
 
 루프, 무한 스크롤, 2단계 이상 가로 중첩, 작성자가 만든 Swiper 인스턴스 전달, 자동재생/특수 효과, MutationObserver 자동 갱신, 여러 FullScroll 루트, fullPage.js API 호환 계층은 제공하지 않습니다.
 

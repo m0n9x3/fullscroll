@@ -1,6 +1,6 @@
 {
   "name": "@fullscroll/core",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Publisher-friendly full-page scrolling powered by an external Swiper runtime.",
   "type": "module",
   "main": "./dist/fullscroll.cjs",

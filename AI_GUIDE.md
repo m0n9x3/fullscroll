@@ -2,7 +2,7 @@
 
 이 문서는 FullScroll을 다른 사이트에 적용하거나 코어를 수정하는 AI 작업자가 따라야 할 계약입니다. 먼저 해당 사이트의 기존 HTML, CSS, JavaScript와 Swiper 버전을 실제 파일에서 확인하십시오.
 
-## 변하지 않는 1.3.0 계약
+## 변하지 않는 1.4.0 계약
 
 - Swiper 14.x는 외부 필수 의존성입니다. FullScroll 번들에 넣지 않습니다.
 - GSAP은 외부 선택 의존성입니다. `@fullscroll/core/gsap` 어댑터에도 GSAP을 번들에 넣지 않습니다.
@@ -16,7 +16,7 @@
 - `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. footer와 맞닿는 이동만 slide입니다.
 - `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 감지해 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout` 이벤트가 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하며 별도 JavaScript 연결을 만들지 않습니다.
-- 1.3.0은 한 페이지당 FullScroll 루트 하나, 가로 중첩 한 단계만 지원합니다.
+- 1.4.0은 한 페이지당 FullScroll 루트 하나, 가로 중첩 한 단계만 지원합니다.
 - 이전 라이브러리 또는 구버전 API를 위한 호환 계층을 추가하지 않습니다.
 
 ## 사이트 적용 순서
