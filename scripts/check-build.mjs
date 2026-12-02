@@ -31,6 +31,14 @@ const [packageJson, esm] = await Promise.all([
   readFile('dist/fullscroll.esm.js', 'utf8'),
 ]);
 
+// CommonJS 소비자는 exports의 require 조건을 타므로, 그 경로가 실제 CJS 파일인지까지 확인합니다.
+for (const name of ['.', './gsap']) {
+  const file = packageJson.exports[name]?.require;
+  if (!file || !(await readFile(file, 'utf8')).includes('module.exports')) {
+    throw new Error(`package.json exports['${name}'].require가 CommonJS 파일을 가리키지 않습니다: ${file}`);
+  }
+}
+
 if (!esm.includes(`var VERSION = "${packageJson.version}"`)) {
   throw new Error('package.json 버전과 배포 JavaScript 버전이 일치하지 않습니다.');
 }

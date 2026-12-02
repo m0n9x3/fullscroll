@@ -6,23 +6,30 @@ const dist = new URL('../dist/', import.meta.url);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
+// import/require 조건이 같은 소스에서 나오도록 ESM·CJS를 한 설정으로 묶어 빌드합니다.
+const libraries = [
+  ['src/index.js', 'dist/fullscroll.esm.js', 'dist/fullscroll.cjs'],
+  ['src/gsap.js', 'dist/gsap.esm.js', 'dist/gsap.cjs'],
+];
+
+const libraryBuilds = libraries.flatMap(([entry, esmOut, cjsOut]) =>
+  [
+    { format: 'esm', outfile: esmOut },
+    { format: 'cjs', outfile: cjsOut },
+  ].map(({ format, outfile }) =>
+    build({
+      entryPoints: [entry],
+      bundle: true,
+      format,
+      outfile,
+      sourcemap: true,
+      target: ['es2020'],
+    }),
+  ),
+);
+
 await Promise.all([
-  build({
-    entryPoints: ['src/index.js'],
-    bundle: true,
-    format: 'esm',
-    outfile: 'dist/fullscroll.esm.js',
-    sourcemap: true,
-    target: ['es2020'],
-  }),
-  build({
-    entryPoints: ['src/gsap.js'],
-    bundle: true,
-    format: 'esm',
-    outfile: 'dist/gsap.esm.js',
-    sourcemap: true,
-    target: ['es2020'],
-  }),
+  ...libraryBuilds,
   build({
     entryPoints: ['src/browser.js'],
     bundle: true,

@@ -69,6 +69,8 @@ import '@fullscroll/core/style.css';
 const fullscroll = new FullScroll('[fs]', { Swiper });
 ```
 
+`exports`에 `import`와 `require` 조건이 모두 있습니다. CommonJS에서는 `const FullScroll = require('@fullscroll/core').default`로 가져옵니다.
+
 ## 선언형 컨트롤
 
 기존 DOM에 `fs-*` 속성만 붙이면 FullScroll이 자동으로 연결합니다. 컨트롤은 `[fs]` 안팎 어디에 있어도 되며 가로·세로를 합친 전체 경로를 기준으로 움직입니다.
