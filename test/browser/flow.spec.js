@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const VIEWPORT = { width: 1024, height: 720 };
 const TOLERANCE = 2;
 
 async function openFlowFixture(page) {
@@ -42,28 +41,33 @@ test('keeps a vertical fs-flow page at its natural height', async ({ page }) => 
   expect(Math.abs(flow.top)).toBeLessThanOrEqual(TOLERANCE);
 
   // 다음 페이지는 자연 높이 바로 뒤에서 시작해 남은 화면에 보인다.
+  const viewport = page.viewportSize();
   const next = await box(page, '#flow-horizon');
   expect(Math.abs(next.top - flow.height)).toBeLessThanOrEqual(TOLERANCE);
-  const visible = Math.min(VIEWPORT.height, next.bottom) - Math.max(0, next.top);
-  expect(visible).toBeGreaterThanOrEqual(VIEWPORT.height - flow.height - TOLERANCE);
+  const visible = Math.min(viewport.height, next.bottom) - Math.max(0, next.top);
+  expect(visible).toBeGreaterThanOrEqual(viewport.height - flow.height - TOLERANCE);
 });
 
 test('keeps a horizon fs-flow slide at its natural width', async ({ page }) => {
+  // 픽스처의 자연 너비(420px)가 뷰포트보다 크면 슬라이드가 화면 폭으로 제한되므로,
+  // 이 계약은 420px 이상 뷰포트에서만 검증한다.
+  test.skip(page.viewportSize().width < 420, '뷰포트가 420px보다 좁습니다.');
   await openFlowFixture(page);
   await moveTo(page, 'horizon');
   await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
 
+  const viewport = page.viewportSize();
   const narrow = await box(page, '#narrow-slide');
   // fs-flow="prev,next"는 "1 | 2" 뷰다: 컴패니언이 왼쪽에 남고 flow 슬라이드가 오른쪽에 붙는다.
   expect(Math.abs(narrow.width - 420)).toBeLessThanOrEqual(TOLERANCE);
-  expect(Math.abs(narrow.left - (VIEWPORT.width - 420))).toBeLessThanOrEqual(TOLERANCE);
+  expect(Math.abs(narrow.left - (viewport.width - 420))).toBeLessThanOrEqual(TOLERANCE);
 
   const wrapper = await box(page, '#flow-horizon > .fs-horizon-wrapper');
-  expect(Math.abs(wrapper.width - VIEWPORT.width)).toBeLessThanOrEqual(TOLERANCE);
+  expect(Math.abs(wrapper.width - viewport.width)).toBeLessThanOrEqual(TOLERANCE);
 
   // 왼쪽 컴패니언은 화면 끝까지 이어지고, 일반 슬라이드는 화면 폭을 유지한다.
   const wide = await box(page, '#wide-slide');
-  expect(Math.abs(wide.width - VIEWPORT.width)).toBeLessThanOrEqual(TOLERANCE);
+  expect(Math.abs(wide.width - viewport.width)).toBeLessThanOrEqual(TOLERANCE);
   expect(Math.abs(wide.left + wide.width - narrow.left)).toBeLessThanOrEqual(TOLERANCE);
 });
 
@@ -71,9 +75,10 @@ test('aligns the footer stage and restores it after leaving', async ({ page }) =
   await openFlowFixture(page);
   await moveTo(page, 'footer');
 
+  const viewport = page.viewportSize();
   const footer = await box(page, '#flow-footer');
   expect(Math.abs(footer.height - 120)).toBeLessThanOrEqual(TOLERANCE);
-  expect(Math.abs(footer.bottom - VIEWPORT.height)).toBeLessThanOrEqual(TOLERANCE);
+  expect(Math.abs(footer.bottom - viewport.height)).toBeLessThanOrEqual(TOLERANCE);
 
   // stage는 footer 높이만큼 위로 당겨져 footer 하단이 뷰포트 하단에 맞는다.
   const stage = await box(page, '.fs-footer-stage');
@@ -84,7 +89,7 @@ test('aligns the footer stage and restores it after leaving', async ({ page }) =
   expect(Math.abs(stageAfter.top)).toBeLessThanOrEqual(TOLERANCE);
 
   const footerAfter = await box(page, '#flow-footer');
-  expect(Math.abs(footerAfter.top - VIEWPORT.height)).toBeLessThanOrEqual(TOLERANCE);
+  expect(Math.abs(footerAfter.top - viewport.height)).toBeLessThanOrEqual(TOLERANCE);
 });
 
 function countUpdates(page) {

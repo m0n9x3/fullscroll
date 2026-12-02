@@ -77,8 +77,18 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # Firefox·WebKit·모바일 뷰포트는 한 Node 버전에서만 돌려 CI 시간을 아낍니다.
+      - name: Install Firefox and WebKit
+        if: matrix.node == 22
+        run: npx playwright install --with-deps firefox webkit
+
       - name: Run browser smoke tests
-        run: npm run test:browser
+        run: |
+          if [ "${{ matrix.node }}" = "22" ]; then
+            npm run test:browser
+          else
+            npm run test:browser -- --project=chromium
+          fi
 
       - name: Upload Playwright artifacts
         if: failure()

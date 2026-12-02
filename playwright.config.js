@@ -11,6 +11,21 @@ export default defineConfig({
     // 터치 제스처 검증을 위해 터치 가능한 컨텍스트로 실행합니다.
     hasTouch: true,
   },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    // Firefox는 터치 이벤트 에뮬레이션을 지원하지 않으므로 데스크톱 입력만 검사합니다.
+    { name: 'firefox', use: { browserName: 'firefox', hasTouch: false } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+    {
+      name: 'mobile-chromium',
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+  ],
   webServer: {
     command: 'node scripts/test-server.mjs',
     url: 'http://127.0.0.1:4173/test/browser/fixture.html',

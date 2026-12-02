@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const VIEWPORT = { width: 1024, height: 720 };
 const TOLERANCE = 1.5;
 const EFFECTS = ['slide', 'fade', 'blur', 'creative', 'depth', 'layers', 'zoom'];
 
@@ -33,12 +32,13 @@ for (const effect of EFFECTS) {
     await page.waitForFunction(() => window.fullscroll?.state?.active === true);
     await expect(page.locator('[fs]')).toHaveAttribute('fs-effect-active', effect);
 
+    const viewport = page.viewportSize();
     await page.evaluate(() => window.fullscroll.moveTo('v2'));
     const vertical = await slideState(page, '#v2');
     expect(Math.abs(vertical.top)).toBeLessThanOrEqual(TOLERANCE);
     expect(Math.abs(vertical.left)).toBeLessThanOrEqual(TOLERANCE);
-    expect(Math.abs(vertical.width - VIEWPORT.width)).toBeLessThanOrEqual(TOLERANCE);
-    expect(Math.abs(vertical.height - VIEWPORT.height)).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs(vertical.width - viewport.width)).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs(vertical.height - viewport.height)).toBeLessThanOrEqual(TOLERANCE);
     expect(vertical.opacity).toBeGreaterThan(0.98);
 
     if (effect === 'blur') {
@@ -53,7 +53,7 @@ for (const effect of EFFECTS) {
     await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
     const horizontal = await slideState(page, '#h2');
     expect(Math.abs(horizontal.left)).toBeLessThanOrEqual(TOLERANCE);
-    expect(Math.abs(horizontal.width - VIEWPORT.width)).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs(horizontal.width - viewport.width)).toBeLessThanOrEqual(TOLERANCE);
     expect(horizontal.opacity).toBeGreaterThan(0.98);
     await expect(page.locator('#horizon')).toHaveAttribute('fs-effect-active', effect);
 

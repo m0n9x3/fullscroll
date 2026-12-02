@@ -10,7 +10,8 @@ async function openFixture(page) {
 test('moves exactly one route per wheel gesture', async ({ page }) => {
   await openFixture(page);
 
-  await page.mouse.move(512, 360);
+  const viewport = page.viewportSize();
+  await page.mouse.move(viewport.width / 2, viewport.height / 2);
   await page.mouse.wheel(0, 160);
   await expect(page.locator('[fs]')).toHaveAttribute('fs-view', 'two');
 
@@ -88,32 +89,36 @@ test('keeps keyboard movement inside the fs root', async ({ page }) => {
   });
 });
 
-test('keeps pinch gestures out of page movement', async ({ page }) => {
+test('keeps pinch gestures out of page movement', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CDP 터치 주입은 Chromium에서만 지원합니다.');
   await openFixture(page);
 
   expect(
     await page.locator('[fs]').evaluate((element) => getComputedStyle(element).touchAction),
   ).toBe('pinch-zoom');
 
+  const { width, height } = page.viewportSize();
+  const left = width * 0.3;
+  const right = width * 0.7;
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
     touchPoints: [
-      { x: 400, y: 300, id: 1 },
-      { x: 700, y: 300, id: 2 },
+      { x: left, y: height * 0.4, id: 1 },
+      { x: right, y: height * 0.4, id: 2 },
     ],
   });
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
     touchPoints: [
-      { x: 400, y: 380, id: 1 },
-      { x: 700, y: 220, id: 2 },
+      { x: left, y: height * 0.5, id: 1 },
+      { x: right, y: height * 0.3, id: 2 },
     ],
   });
   // 핑치 중 첫 손가락만 먼저 떨어져도 페이지가 넘어가면 안 된다.
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchEnd',
-    touchPoints: [{ x: 700, y: 220, id: 2 }],
+    touchPoints: [{ x: right, y: height * 0.3, id: 2 }],
   });
   await page.waitForTimeout(300);
   await expect(page.locator('[fs]')).toHaveAttribute('fs-view', 'one');
@@ -123,17 +128,19 @@ test('keeps pinch gestures out of page movement', async ({ page }) => {
   await expect(page.locator('[fs]')).toHaveAttribute('fs-view', 'one');
 });
 
-test('still moves on a single-finger swipe', async ({ page }) => {
+test('still moves on a single-finger swipe', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CDP 터치 주입은 Chromium에서만 지원합니다.');
   await openFixture(page);
 
+  const { width, height } = page.viewportSize();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
-    touchPoints: [{ x: 512, y: 480, id: 1 }],
+    touchPoints: [{ x: width / 2, y: height * 0.75, id: 1 }],
   });
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
-    touchPoints: [{ x: 512, y: 360, id: 1 }],
+    touchPoints: [{ x: width / 2, y: height * 0.5, id: 1 }],
   });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 

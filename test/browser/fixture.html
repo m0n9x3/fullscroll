@@ -19,6 +19,9 @@
 
       [fs] #page-scroll {
         display: block;
+        /* grid 페이지용 세로 중앙 정렬이 block 스크롤 영역에 남으면
+           넘치는 내용의 위쪽 절반이 도달 불가능해진다(WebKit). */
+        place-content: normal;
       }
 
       #scroll-body {
