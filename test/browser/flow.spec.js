@@ -135,6 +135,11 @@ test('recalculates flow geometry when content grows', async ({ page }) => {
     )
     .toBe(240);
 
+  // 크기 변경과 FullScroll의 100ms 스로틀 갱신은 별개이므로 갱신 완료를 기다립니다.
+  await expect
+    .poll(() => page.evaluate(() => window.__updateCount))
+    .toBeGreaterThan(0);
+
   const next = await box(page, '#flow-horizon');
   expect(Math.abs(next.top - 240)).toBeLessThanOrEqual(TOLERANCE);
   expect(await page.evaluate(() => window.fullscroll.state.current.anchor)).toBe('flow');

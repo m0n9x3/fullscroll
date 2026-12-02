@@ -3,6 +3,12 @@ import { expect, test } from '@playwright/test';
 const TOLERANCE = 1.5;
 const EFFECTS = ['slide', 'fade', 'blur', 'creative', 'depth', 'layers', 'zoom'];
 
+async function expectActiveSlide(page, selector) {
+  const slide = page.locator(selector);
+  await expect(slide).toHaveClass(/swiper-slide-active/);
+  await expect(slide).toHaveCSS('opacity', '1');
+}
+
 function slideState(page, selector) {
   return page.evaluate((target) => {
     const element = document.querySelector(target);
@@ -34,6 +40,7 @@ for (const effect of EFFECTS) {
 
     const viewport = page.viewportSize();
     await page.evaluate(() => window.fullscroll.moveTo('v2'));
+    await expectActiveSlide(page, '#v2');
     const vertical = await slideState(page, '#v2');
     expect(Math.abs(vertical.top)).toBeLessThanOrEqual(TOLERANCE);
     expect(Math.abs(vertical.left)).toBeLessThanOrEqual(TOLERANCE);
@@ -51,6 +58,7 @@ for (const effect of EFFECTS) {
 
     await page.evaluate(() => window.fullscroll.moveTo('h'));
     await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
+    await expectActiveSlide(page, '#h2');
     const horizontal = await slideState(page, '#h2');
     expect(Math.abs(horizontal.left)).toBeLessThanOrEqual(TOLERANCE);
     expect(Math.abs(horizontal.width - viewport.width)).toBeLessThanOrEqual(TOLERANCE);
