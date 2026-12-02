@@ -1319,6 +1319,105 @@ describe('FullScroll 1.3.0', () => {
     expect(controls.outerHTML).toBe(before);
   });
 
+  it('restores author progress max and value on destroy', () => {
+    document.body.innerHTML = `
+      <progress fs-progress max="100" value="40"></progress>
+      <main fs><section>A</section><section>B</section><section>C</section></main>
+    `;
+    const progress = document.querySelector('[fs-progress]');
+    const instance = create(document.querySelector('[fs]'));
+
+    expect(progress.max).toBe(3);
+    expect(progress.value).toBe(1);
+
+    instance.destroy();
+
+    expect(progress.getAttribute('max')).toBe('100');
+    expect(progress.getAttribute('value')).toBe('40');
+    expect(progress.max).toBe(100);
+    expect(progress.value).toBe(40);
+  });
+
+  it('removes progress and role attributes FullScroll added when the author had none', () => {
+    document.body.innerHTML = `
+      <progress fs-progress></progress>
+      <div fs-progress></div>
+      <main fs><section>A</section><section>B</section></main>
+    `;
+    const [progress, meter] = document.querySelectorAll('[fs-progress]');
+    const instance = create(document.querySelector('[fs]'));
+
+    expect(progress.hasAttribute('max')).toBe(true);
+    expect(progress.hasAttribute('value')).toBe(true);
+    expect(meter.getAttribute('role')).toBe('progressbar');
+
+    instance.destroy();
+
+    expect(progress.hasAttribute('max')).toBe(false);
+    expect(progress.hasAttribute('value')).toBe(false);
+    expect(progress.value).toBe(0);
+    expect(meter.hasAttribute('role')).toBe(false);
+    expect(meter.hasAttribute('aria-valuenow')).toBe(false);
+  });
+
+  it('leaves role and aria changes made by the author during the runtime', () => {
+    document.body.innerHTML = `
+      <button fs-prev>Previous</button>
+      <div fs-progress></div>
+      <main fs><section>A</section><section>B</section></main>
+    `;
+    const instance = create(document.querySelector('[fs]'));
+    const previous = document.querySelector('[fs-prev]');
+    const progress = document.querySelector('[fs-progress]');
+    const page = instance.routes[0].page;
+
+    expect(previous.getAttribute('aria-disabled')).toBe('true');
+    expect(progress.getAttribute('role')).toBe('progressbar');
+
+    // 작성자 또는 다른 라이브러리가 런타임 중 접근성 속성을 추가·변경합니다.
+    previous.setAttribute('aria-label', '이전 화면');
+    previous.setAttribute('aria-disabled', 'false');
+    previous.setAttribute('aria-describedby', 'hint');
+    progress.setAttribute('role', 'status');
+    progress.setAttribute('aria-live', 'polite');
+    page.setAttribute('role', 'region');
+    page.setAttribute('aria-label', '첫 화면');
+
+    instance.destroy();
+
+    expect(previous.getAttribute('aria-label')).toBe('이전 화면');
+    expect(previous.getAttribute('aria-disabled')).toBe('false');
+    expect(previous.getAttribute('aria-describedby')).toBe('hint');
+    expect(progress.getAttribute('role')).toBe('status');
+    expect(progress.getAttribute('aria-live')).toBe('polite');
+    expect(progress.hasAttribute('aria-valuenow')).toBe(false);
+    expect(page.getAttribute('role')).toBe('region');
+    expect(page.getAttribute('aria-label')).toBe('첫 화면');
+  });
+
+  it('leaves disabled changes made by the author during the runtime', () => {
+    document.body.innerHTML = `
+      <button fs-prev disabled>Previous</button>
+      <button fs-next>Next</button>
+      <main fs><section>A</section><section>B</section><section>C</section></main>
+    `;
+    const instance = create(document.querySelector('[fs]'));
+    const previous = document.querySelector('[fs-prev]');
+    const next = document.querySelector('[fs-next]');
+
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+
+    // 작성자가 런타임 중 버튼 상태를 직접 바꿉니다.
+    previous.disabled = false;
+    next.disabled = true;
+
+    instance.destroy();
+
+    expect(previous.disabled).toBe(false);
+    expect(next.disabled).toBe(true);
+  });
+
   it('keeps native anchor behavior and disables step controls in responsive mode', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 640 });
     document.body.innerHTML = `

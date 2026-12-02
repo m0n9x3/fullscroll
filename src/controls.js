@@ -25,33 +25,42 @@ function originalAttribute(snapshot, name) {
   return snapshot.attributes.find(([attribute]) => attribute === name)?.[1] ?? null;
 }
 
-function setValueState(element, snapshot, name, value) {
-  if (value !== null) {
-    element.setAttribute(name, value);
-    return;
-  }
-
-  const original = originalAttribute(snapshot, name);
-  if (original === null) element.removeAttribute(name);
-  else element.setAttribute(name, original);
-}
-
 export function createControls({ isActive, resolveRoute, onPrev, onNext, onMove, warn }) {
   const elements = Array.from(document.querySelectorAll(CONTROL_SELECTOR));
   const snapshots = new Map();
   const listeners = [];
+  /** 컨트롤마다 FullScroll이 마지막으로 쓴 속성값. destroy에서 무엇을 되돌릴지 판단합니다. */
+  const writes = new Map();
 
   for (const element of elements) {
     snapshots.set(element, {
       attributes: captureAttributes(element),
       childNodes: Array.from(element.childNodes),
     });
+    writes.set(element, new Map());
   }
 
   const listen = (element, callback) => {
     element.addEventListener('click', callback);
     listeners.push([element, callback]);
   };
+
+  /**
+   * FullScroll이 쓴 값을 기록하고 반영합니다. `null`은 속성을 제거한 상태를 뜻합니다.
+   */
+  function writeAttribute(element, name, value) {
+    writes.get(element)?.set(name, value);
+    if (value === null) {
+      element.removeAttribute(name);
+      return;
+    }
+    element.setAttribute(name, value);
+  }
+
+  /** `null`이면 작성자가 원래 쓰던 값으로 돌아갑니다. */
+  function setValueState(element, snapshot, name, value) {
+    writeAttribute(element, name, value ?? originalAttribute(snapshot, name));
+  }
 
   elements.filter((element) => element.hasAttribute('fs-prev')).forEach((element) => {
     listen(element, (event) => {
@@ -117,10 +126,10 @@ export function createControls({ isActive, resolveRoute, onPrev, onNext, onMove,
         setValueState(element, snapshot, 'aria-valuetext', `${humanIndex} / ${safeTotal}`);
 
         if (element instanceof HTMLProgressElement) {
-          element.max = safeTotal || 1;
-          element.value = humanIndex;
+          writeAttribute(element, 'max', String(safeTotal || 1));
+          writeAttribute(element, 'value', String(humanIndex));
         } else if (!element.hasAttribute('role')) {
-          element.setAttribute('role', 'progressbar');
+          writeAttribute(element, 'role', 'progressbar');
         }
       }
 
@@ -137,7 +146,7 @@ export function createControls({ isActive, resolveRoute, onPrev, onNext, onMove,
 
         setValueState(element, snapshot, 'aria-disabled', unavailable ? 'true' : null);
         if (isDisableable(element)) {
-          element.disabled = unavailable;
+          writeAttribute(element, 'disabled', unavailable ? '' : null);
         }
       }
     }
@@ -153,16 +162,28 @@ export function createControls({ isActive, resolveRoute, onPrev, onNext, onMove,
     }
   }
 
+  /**
+   * FullScroll이 쓴 속성만 되돌립니다. 작성자나 다른 라이브러리가 런타임 중 덮어쓴 값은
+   * 그대로 두어 destroy가 작성자 변경을 지우지 않게 합니다.
+   */
+  function restoreWrittenAttributes(element, snapshot) {
+    const record = writes.get(element);
+    if (!record) return;
+
+    for (const [name, written] of record) {
+      if (element.getAttribute(name) !== written) continue;
+
+      const original = originalAttribute(snapshot, name);
+      if (original === null) element.removeAttribute(name);
+      else element.setAttribute(name, original);
+    }
+  }
+
   function destroy() {
     listeners.forEach(([element, callback]) => element.removeEventListener('click', callback));
     for (const [element, snapshot] of snapshots) {
+      restoreWrittenAttributes(element, snapshot);
       restoreAttributes(element, snapshot.attributes);
-
-      if (element instanceof HTMLProgressElement) {
-        for (const name of ['max', 'value']) {
-          if (originalAttribute(snapshot, name) === null) element.removeAttribute(name);
-        }
-      }
 
       if (element.hasAttribute('fs-current') || element.hasAttribute('fs-total')) {
         element.replaceChildren(...snapshot.childNodes);

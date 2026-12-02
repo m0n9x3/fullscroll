@@ -42,7 +42,7 @@
 - [x] 현재 `[fs-move]`에 `aria-current="page"` 표시
 - [x] 반응형 모드에서 단계 버튼 비활성화 및 앵커 기본 동작 유지
 - [x] `refresh()` 컨트롤 재탐색
-- [x] `destroy()` 후 외부 컨트롤의 원래 속성과 자식 노드 복원
+- [x] `destroy()` 후 외부 컨트롤의 원래 속성과 자식 노드 복원(런타임 중 작성자가 바꾼 `role`·`aria-*`, `max`·`value`, `disabled`는 유지)
 
 ## 긴 페이지와 내부 스크롤
 
@@ -84,7 +84,7 @@
 
 - [x] breakpoint 이하 일반 세로 문서 전환 및 재진입
 - [x] `prefers-reduced-motion` 즉시 전환
-- [x] `destroy()` 후 원본 DOM 순서와 작성자 속성 복원
+- [x] `destroy()` 후 원본 DOM 순서와 작성자 속성 복원(FullScroll이 쓴 값만 되돌리고 작성자 변경은 유지)
 - [x] ESM, IIFE, minified JavaScript·CSS와 TypeScript 선언
 - [x] Swiper를 포함하지 않는 라이브러리 배포물
 - [x] 실제 Swiper 패키지 통합 테스트

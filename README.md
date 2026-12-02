@@ -17,7 +17,7 @@ FullScroll은 세로 풀페이지와 가로 슬라이드가 자주 교차하는 
 - Swiper의 `mousewheel`과 `keyboard`는 사용하지 않습니다. 이동 순서는 FullScroll이 하나로 조정합니다.
 - 일반 페이지와 가로 슬라이드에 작성자용 클래스를 요구하지 않습니다.
 - JavaScript가 실행되지 않거나 반응형 모드가 되면 콘텐츠는 일반 세로 문서로 표시됩니다.
-- `destroy()`는 FullScroll이 만든 래퍼, 클래스, 상태 속성을 제거하고 원본 DOM 순서를 복원합니다.
+- `destroy()`는 FullScroll이 만든 래퍼·클래스·상태 속성을 되돌리고 원본 DOM 순서를 복원합니다. 런타임 중 작성자가 직접 바꾼 속성값은 유지됩니다.
 
 ## 요구 환경
 
@@ -86,7 +86,7 @@ const fullscroll = new FullScroll('[fs]', { Swiper });
 - `[fs-current]`와 `[fs-total]`은 1부터 시작하는 표시용 번호입니다.
 - `[fs-progress]`가 `<progress>`이면 `value`와 `max`를, 그 밖의 요소이면 `--fs-progress` CSS 변수를 갱신합니다.
 - 반응형 일반 문서 모드에서 `[fs-move]` 링크는 가로채지 않습니다. JavaScript 실패 시에도 이동하게 하려면 대상의 `id`를 `fs-anchor`와 같은 값으로 지정합니다.
-- `refresh()`는 새 컨트롤을 다시 찾고 `destroy()`는 원래 속성과 자식 노드를 복원합니다.
+- `refresh()`는 새 컨트롤을 다시 찾고, `destroy()`는 FullScroll이 쓴 속성과 자식 노드를 되돌립니다. 작성자가 런타임 중 직접 바꾼 `<progress>`의 `max`·`value`, `role`, `aria-*`, `disabled`는 그대로 둡니다.
 
 ## 마크업 규칙
 
@@ -455,7 +455,7 @@ FullScroll은 현재 페이지에만 `[fs-active]`를 붙입니다. 가로 페�
 
 `breakpoint` 이하에서는 Swiper를 제거하고 원본 콘텐츠를 세로로 쌓습니다. 현재 위치에 가까운 콘텐츠를 유지하며, 다시 넓어지면 FullScroll을 재구성합니다. `prefers-reduced-motion: reduce` 환경에서는 전환 시간을 0으로 처리합니다.
 
-활성 페이지와 현재 가로 슬라이드를 제외한 경로에는 런타임 동안 `inert`를 적용해 보이지 않는 컨트롤로 탭 포커스가 이동하지 않게 합니다. 작성자가 원래 지정한 `inert`는 유지되고 `destroy()` 후 모든 속성이 복원됩니다. 페이지 내부 콘텐츠의 제목 구조, 링크 이름, 색상 대비와 초점 스타일은 사이트 작성자가 구성해야 합니다.
+활성 페이지와 현재 가로 슬라이드를 제외한 경로에는 런타임 동안 `inert`를 적용해 보이지 않는 컨트롤로 탭 포커스가 이동하지 않게 합니다. 작성자가 원래 지정한 `inert`는 유지되고 `destroy()` 후 원래 `inert` 상태로 돌아갑니다. 페이지 내부 콘텐츠의 제목 구조, 링크 이름, 색상 대비와 초점 스타일은 사이트 작성자가 구성해야 합니다.
 
 한 손가락 이동은 FullScroll이 처리하고, 두 손가락 확대는 브라우저에 맡깁니다(`touch-action: pinch-zoom`). 핀치 중에는 페이지가 이동하지 않습니다.
 

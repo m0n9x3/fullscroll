@@ -36,13 +36,15 @@ export function captureAttributes(element) {
 /**
  * Attributes FullScroll and its Swiper runtime may write. Anything else on the
  * element belongs to the author or another library and is never touched.
+ *
+ * `role`·`aria-*`와 `disabled`는 여기에 두지 않습니다. 선언형 컨트롤이 자기가 쓴 값만
+ * 추적해 되돌리므로, 작성자가 런타임 중 직접 바꾼 값을 destroy가 지우지 않습니다.
  */
 const OWNED_ATTRIBUTES = Object.freeze(
   (
     'class style inert fs-active fs-disabled fs-direction fs-effect-active ' +
       'fs-flow-active fs-moving fs-ready fs-responsive fs-step-current fs-theme ' +
-      'fs-view aria-current aria-disabled aria-valuemax aria-valuemin aria-valuenow ' +
-      'aria-valuetext disabled role'
+      'fs-view'
   ).split(' '),
 );
 

@@ -90,7 +90,7 @@ const pageFlow = new FullScroll('[fs]', {
 - 초기 current route는 `ready`에 자동 재생하거나 `manual`로 두고 사이트 준비 시점에 `scenes.playCurrent()`를 호출합니다.
 - destination 진입은 그룹 설정에 따라 `transitionstart` 또는 완료 이벤트인 `change`에서 시작하며, `transitioncancel`은 양쪽 상태를 복구합니다.
 - GSAP timeline은 `context.revert()`로 `refresh()`, 반응형 전환과 `destroy()`에서 정리합니다.
-- `destroy()` 후 작성자 DOM의 노드 순서와 속성이 초기화 전과 같아야 합니다.
+- `destroy()` 후 노드 순서는 초기화 전과 같아야 하고, FullScroll이 쓴 속성만 되돌리며 작성자가 런타임 중 바꾼 값은 유지해야 합니다.
 - 소스 수정 후 `npm run check`를 통과시키고 `dist`를 다시 생성합니다.
 
 ### 모듈 책임
