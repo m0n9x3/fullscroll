@@ -8,6 +8,7 @@ import {
 } from './dom.js';
 import { createInputController } from './input.js';
 import { createLocationController } from './location.js';
+import { prepareRouteMedia } from './media.js';
 import { createNavigation, syncNavigation } from './navigation.js';
 import {
   closestRouteToViewport,
@@ -77,6 +78,7 @@ export default class FullScroll {
 
     this.flowView = null;
     this.transitionVersion = 0;
+    this.mediaRestore = null;
 
     this.onPageShow = this.onPageShow.bind(this);
 
@@ -151,6 +153,7 @@ export default class FullScroll {
       this.controls?.destroy();
       this.controls = null;
       this.routeState.destroy();
+      this.restoreRouteMedia();
       this.restoreSnapshots();
       this.destroyed = true;
       INSTANCES.delete(root);
@@ -286,6 +289,7 @@ export default class FullScroll {
       throw error;
     }
 
+    this.mediaRestore = prepareRouteMedia(this.root);
     this.active = true;
     this.input.attach();
     this.settleRuntimeRoute(currentRoute);
@@ -298,8 +302,14 @@ export default class FullScroll {
     }
   }
 
+  restoreRouteMedia() {
+    this.mediaRestore?.();
+    this.mediaRestore = null;
+  }
+
   teardownRuntime() {
     this.transitionVersion += 1;
+    this.restoreRouteMedia();
     if (!this.runtime) {
       return;
     }

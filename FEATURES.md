@@ -73,6 +73,7 @@
 - [x] `[fs-theme]`와 `themeTarget`의 테마 자동 동기화 및 원래 테마 복원
 - [x] `[fs-step]`의 같은 경로 내 단계 진행과 `fs-step-current` 상태
 - [x] `[fs-video]`의 활성 경로 재생·이탈 일시정지
+- [x] YouTube iframe의 `enablejsapi=1`·`origin` 자동 보정, 재로드 완료 대기 후 명령 전송, 원래 `src` 복원
 - [x] 선택적 `@fullscroll/core/gsap` 콘텐츠 연출 어댑터
 - [x] 애니메이션 배열별 선택자·초기화 방식·생명주기 시작 시점 설정
 - [x] CSS 또는 GSAP이 소유하는 초기 표시 상태와 `playCurrent()` 수동 첫 진입

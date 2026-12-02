@@ -246,6 +246,8 @@ new FullScroll('[fs]', { themeTarget: '#header, .quick, .btn_all' });
 
 `[fs-video]`는 활성 경로의 HTML `video`와 Vimeo·YouTube iframe에 재생을 요청하고, 경로를 떠나면 일시정지를 요청합니다. 브라우저 자동재생 정책상 무음(`muted`)과 `playsinline`을 권장합니다.
 
+YouTube iframe은 IFrame API 파라미터(`enablejsapi=1`)가 없으면 `postMessage` 명령을 무시합니다. FullScroll은 런타임을 만들 때 `[fs-video]` 안의 YouTube iframe `src`에 `enablejsapi=1`과 현재 페이지의 `origin`을 자동으로 채우고, 플레이어가 다시 로드되는 동안 들어온 명령은 로드가 끝난 뒤에 보냅니다. `destroy()`, `disable()`, 반응형 전환에서는 원래 `src`로 복원합니다. 이 재로드를 피하려면 마크업에 `enablejsapi=1`을 직접 적습니다. 첫 진입의 자동재생은 위 브라우저 정책을 그대로 따릅니다.
+
 ## GSAP 콘텐츠 연출
 
 FullScroll의 세로·가로 이동은 계속 Swiper가 담당하고, GSAP은 실제 route 안쪽 콘텐츠만 연출합니다. GSAP은 FullScroll 번들에 포함하지 않으며 선택적 `@fullscroll/core/gsap` 엔트리로 연결합니다.

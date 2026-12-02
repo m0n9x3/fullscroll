@@ -781,6 +781,23 @@ describe('FullScroll 1.3.0', () => {
     expect(secondPause).toHaveBeenCalledOnce();
   });
 
+  it('enables the YouTube IFrame API for fs-video and restores the author src', () => {
+    const root = mount(`
+      <main fs>
+        <section fs-video><iframe src="https://www.youtube.com/embed/abc"></iframe></section>
+        <section>After</section>
+      </main>
+    `);
+    const iframe = root.querySelector('iframe');
+    const source = iframe.getAttribute('src');
+    const instance = create(root);
+
+    expect(new URL(iframe.getAttribute('src')).searchParams.get('enablejsapi')).toBe('1');
+
+    instance.destroy();
+    expect(iframe.getAttribute('src')).toBe(source);
+  });
+
   it('lets fs-horizon-only skip horizontal slides for vertical movement', async () => {
     const root = mount(`
       <main fs>
