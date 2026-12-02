@@ -1888,3 +1888,120 @@ describe('FullScroll 1.3.0', () => {
     expect(root.classList.contains('fs-root')).toBe(false);
   });
 });
+
+describe('flow geometry observer', () => {
+  class FakeResizeObserver {
+    static instances = [];
+
+    constructor(callback) {
+      this.callback = callback;
+      this.targets = new Set();
+      this.disconnected = false;
+      FakeResizeObserver.instances.push(this);
+    }
+
+    observe(target) {
+      this.targets.add(target);
+    }
+
+    unobserve(target) {
+      this.targets.delete(target);
+    }
+
+    disconnect() {
+      this.disconnected = true;
+      this.targets.clear();
+    }
+
+    emit(target, width, height) {
+      this.callback([{ target, contentRect: { width, height } }], this);
+    }
+  }
+
+  const flowMarkup = `
+    <main fs>
+      <section id="plain">Plain</section>
+      <section id="flow-page" fs-flow>Flow</section>
+      <section fs-horizon>
+        <article id="normal-slide">A</article>
+        <article id="flow-slide" fs-flow>B</article>
+      </section>
+      <footer id="footer" fs-page fs-flow="footer">Footer</footer>
+    </main>
+  `;
+
+  beforeEach(() => {
+    FakeResizeObserver.instances = [];
+    globalThis.ResizeObserver = FakeResizeObserver;
+  });
+
+  afterEach(() => {
+    delete globalThis.ResizeObserver;
+  });
+
+  it('observes only fs-flow pages, flow slides, and the footer', () => {
+    const root = mount(flowMarkup);
+    create(root);
+
+    const observed = Array.from(FakeResizeObserver.instances[0].targets).map(
+      (element) => element.id,
+    );
+    expect(observed).toEqual(['flow-page', 'flow-slide', 'footer']);
+  });
+
+  it('recalculates the grid once when a flow page grows', () => {
+    const root = mount(flowMarkup);
+    const instance = create(root);
+    instance.rootSwiper.update = vi.fn();
+    const layout = vi.fn();
+    root.addEventListener('fullscroll:layout', layout);
+    const observer = FakeResizeObserver.instances[0];
+    const flowPage = document.getElementById('flow-page');
+
+    // 첫 콜백은 기준값만 기록한다.
+    observer.emit(flowPage, 800, 200);
+    expect(instance.rootSwiper.update).not.toHaveBeenCalled();
+
+    observer.emit(flowPage, 800, 240);
+    expect(instance.rootSwiper.update).toHaveBeenCalledTimes(1);
+    expect(layout).toHaveBeenCalledTimes(1);
+    expect(layout.mock.calls[0][0].detail).toMatchObject({ reason: 'flow' });
+    expect(instance.state.currentIndex).toBe(0);
+  });
+
+  it('stays off when observeFlow is false', () => {
+    const root = mount(flowMarkup);
+    create(root, { observeFlow: false });
+
+    expect(FakeResizeObserver.instances).toHaveLength(0);
+  });
+
+  it('disconnects on destroy', () => {
+    const root = mount(flowMarkup);
+    const instance = create(root);
+    const observer = FakeResizeObserver.instances[0];
+
+    instance.destroy();
+
+    expect(observer.disconnected).toBe(true);
+  });
+
+  it('defers geometry updates while a route change is running', async () => {
+    const root = mount(flowMarkup);
+    const instance = create(root);
+    instance.rootSwiper.update = vi.fn();
+    const layout = vi.fn();
+    root.addEventListener('fullscroll:layout', layout);
+
+    instance.moving = true;
+    expect(instance.updateRouteGeometry('flow')).toBe(false);
+
+    instance.moving = false;
+    instance.pendingGeometry = true;
+    await instance.moveTo(1);
+
+    // 이동이 끝난 뒤 보류된 갱신을 한 번 적용한다.
+    expect(layout).toHaveBeenCalledTimes(1);
+    expect(instance.rootSwiper.update).toHaveBeenCalledTimes(1);
+  });
+});

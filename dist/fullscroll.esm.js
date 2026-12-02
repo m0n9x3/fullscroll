@@ -21,6 +21,7 @@ var DEFAULTS = Object.freeze({
   touchThreshold: 44,
   dots: false,
   history: true,
+  observeFlow: true,
   effect: null,
   stepReentry: "preserve",
   themeTarget: null,
@@ -83,8 +84,8 @@ function createOptions(options = {}) {
   if (typeof resolved.easing !== "string" || !resolved.easing.trim()) {
     throw new TypeError("[FullScroll] easing\uC740 \uBE44\uC5B4 \uC788\uC9C0 \uC54A\uC740 \uBB38\uC790\uC5F4\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.");
   }
-  if (typeof resolved.dots !== "boolean" || typeof resolved.history !== "boolean") {
-    throw new TypeError("[FullScroll] dots\uC640 history\uB294 boolean\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.");
+  if (typeof resolved.dots !== "boolean" || typeof resolved.history !== "boolean" || typeof resolved.observeFlow !== "boolean") {
+    throw new TypeError("[FullScroll] dots, history, observeFlow\uB294 boolean\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.");
   }
   if (!STEP_REENTRIES.has(resolved.stepReentry)) {
     throw new TypeError("[FullScroll] stepReentry\uB294 preserve, first, last \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.");
@@ -1257,6 +1258,63 @@ function resolveFlowView({ horizon, destination }) {
   };
 }
 
+// src/geometry.js
+var MIN_DELTA = 1;
+var THROTTLE = 100;
+function createFlowObserver({ elements, onResize, onWarn }) {
+  if (typeof ResizeObserver === "undefined" || elements.length === 0) return null;
+  const sizes = /* @__PURE__ */ new Map();
+  let timer = 0;
+  let lastRun = 0;
+  let stopped = false;
+  const run = () => {
+    timer = 0;
+    lastRun = Date.now();
+    try {
+      onResize();
+    } catch (error) {
+      onWarn(`\uB808\uC774\uC544\uC6C3\uC744 \uC790\uB3D9\uC73C\uB85C \uAC31\uC2E0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${error.message}`);
+    }
+  };
+  const schedule = () => {
+    if (stopped) return;
+    const wait = THROTTLE - (Date.now() - lastRun);
+    if (wait <= 0) {
+      run();
+      return;
+    }
+    if (!timer) timer = setTimeout(run, wait);
+  };
+  const observer = new ResizeObserver((entries) => {
+    let changed = false;
+    for (const entry of entries) {
+      const target = entry.target;
+      const previous = sizes.get(target);
+      const next = {
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height)
+      };
+      sizes.set(target, next);
+      if (!previous || !next.width && !next.height) continue;
+      if (Math.abs(previous.width - next.width) < MIN_DELTA && Math.abs(previous.height - next.height) < MIN_DELTA) {
+        continue;
+      }
+      changed = true;
+    }
+    if (changed) schedule();
+  });
+  for (const element of elements) observer.observe(element);
+  return {
+    disconnect() {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      timer = 0;
+      observer.disconnect();
+      sizes.clear();
+    }
+  };
+}
+
 // src/route-state.js
 function createRouteState({ root, stepReentry, themeTarget, getSnapshots, warn }) {
   const stepStates = /* @__PURE__ */ new WeakMap();
@@ -1690,6 +1748,8 @@ var FullScroll = class {
     this.flowView = null;
     this.transitionVersion = 0;
     this.mediaRestore = null;
+    this.flowObserver = null;
+    this.pendingGeometry = false;
     this.onPageShow = this.onPageShow.bind(this);
     this.input = createInputController({
       root: this.root,
@@ -1884,6 +1944,7 @@ var FullScroll = class {
     this.active = true;
     this.input.attach();
     this.settleRuntimeRoute(currentRoute);
+    this.startFlowObserver();
     this.buildNavigation();
     this.syncState();
     if (!this.readyOnce) {
@@ -1897,6 +1958,7 @@ var FullScroll = class {
   }
   teardownRuntime() {
     this.transitionVersion += 1;
+    this.stopFlowObserver();
     this.restoreRouteMedia();
     if (!this.runtime) {
       return;
@@ -2010,6 +2072,10 @@ var FullScroll = class {
       this.moving = false;
       this.root.removeAttribute("fs-moving");
       this.root.removeAttribute("fs-direction");
+      if (this.pendingGeometry) {
+        this.pendingGeometry = false;
+        this.updateRouteGeometry("flow");
+      }
       this.input.scheduleWheelUnlock();
       this.location.flush();
     }
@@ -2182,6 +2248,54 @@ var FullScroll = class {
     }
     this.settleRuntimeRoute(this.routes[this.currentIndex]);
     this.emit("resize", { width: window.innerWidth, height: window.innerHeight });
+  }
+  /**
+   * `[fs-flow]`의 자연 크기가 바뀌었을 때 Swiper 그리드와 현재 위치만 다시 계산합니다.
+   * `refresh()`와 달리 route를 다시 탐색하거나 미디어를 다시 준비하지 않습니다.
+   */
+  updateRouteGeometry(reason) {
+    if (this.destroyed || !this.active || this.moving || !this.rootSwiper) return false;
+    try {
+      for (const horizon of this.horizons.values()) {
+        horizon.swiper?.update?.();
+      }
+      this.rootSwiper.update();
+      this.settleRuntimeRoute(this.routes[this.currentIndex]);
+    } catch (error) {
+      this.warn(`\uB808\uC774\uC544\uC6C3\uC744 \uAC31\uC2E0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${error.message}`);
+      return false;
+    }
+    this.emit("layout", {
+      reason,
+      current: this.publicRoute(this.routes[this.currentIndex])
+    });
+    return true;
+  }
+  startFlowObserver() {
+    this.stopFlowObserver();
+    if (!this.options.observeFlow || !this.active) return;
+    const elements = /* @__PURE__ */ new Set();
+    for (const route of this.routes) {
+      if (route.flow || route.flowFooter) {
+        elements.add(route.slide ?? route.page);
+      }
+    }
+    this.flowObserver = createFlowObserver({
+      elements: Array.from(elements).filter(Boolean),
+      onResize: () => {
+        if (this.moving) {
+          this.pendingGeometry = true;
+          return;
+        }
+        this.updateRouteGeometry("flow");
+      },
+      onWarn: (message) => this.warn(message)
+    });
+  }
+  stopFlowObserver() {
+    this.flowObserver?.disconnect();
+    this.flowObserver = null;
+    this.pendingGeometry = false;
   }
   disableForResponsive() {
     this.teardownRuntime();

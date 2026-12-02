@@ -22,6 +22,7 @@ const DEFAULTS = Object.freeze({
   touchThreshold: 44,
   dots: false,
   history: true,
+  observeFlow: true,
   effect: null,
   stepReentry: 'preserve',
   themeTarget: null,
@@ -95,8 +96,12 @@ export function createOptions(options = {}) {
   if (typeof resolved.easing !== 'string' || !resolved.easing.trim()) {
     throw new TypeError('[FullScroll] easing은 비어 있지 않은 문자열이어야 합니다.');
   }
-  if (typeof resolved.dots !== 'boolean' || typeof resolved.history !== 'boolean') {
-    throw new TypeError('[FullScroll] dots와 history는 boolean이어야 합니다.');
+  if (
+    typeof resolved.dots !== 'boolean' ||
+    typeof resolved.history !== 'boolean' ||
+    typeof resolved.observeFlow !== 'boolean'
+  ) {
+    throw new TypeError('[FullScroll] dots, history, observeFlow는 boolean이어야 합니다.');
   }
   if (!STEP_REENTRIES.has(resolved.stepReentry)) {
     throw new TypeError('[FullScroll] stepReentry는 preserve, first, last 중 하나여야 합니다.');

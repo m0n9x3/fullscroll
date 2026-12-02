@@ -17,6 +17,7 @@ import {
 } from './responsive.js';
 import { scanRoutes, toPublicRoute } from './routes.js';
 import { resolveFlowView } from './flow.js';
+import { createFlowObserver } from './geometry.js';
 import { EFFECT_NAMES, isEffectName } from './effects.js';
 import { createRouteState } from './route-state.js';
 import { mountRuntime, unmountRuntime } from './runtime.js';
@@ -79,6 +80,8 @@ export default class FullScroll {
     this.flowView = null;
     this.transitionVersion = 0;
     this.mediaRestore = null;
+    this.flowObserver = null;
+    this.pendingGeometry = false;
 
     this.onPageShow = this.onPageShow.bind(this);
 
@@ -301,6 +304,7 @@ export default class FullScroll {
     this.active = true;
     this.input.attach();
     this.settleRuntimeRoute(currentRoute);
+    this.startFlowObserver();
     this.buildNavigation();
     this.syncState();
 
@@ -317,6 +321,7 @@ export default class FullScroll {
 
   teardownRuntime() {
     this.transitionVersion += 1;
+    this.stopFlowObserver();
     this.restoreRouteMedia();
     if (!this.runtime) {
       return;
@@ -444,6 +449,10 @@ export default class FullScroll {
       this.moving = false;
       this.root.removeAttribute('fs-moving');
       this.root.removeAttribute('fs-direction');
+      if (this.pendingGeometry) {
+        this.pendingGeometry = false;
+        this.updateRouteGeometry('flow');
+      }
       this.input.scheduleWheelUnlock();
       this.location.flush();
     }
@@ -650,6 +659,61 @@ export default class FullScroll {
     }
     this.settleRuntimeRoute(this.routes[this.currentIndex]);
     this.emit('resize', { width: window.innerWidth, height: window.innerHeight });
+  }
+
+  /**
+   * `[fs-flow]`의 자연 크기가 바뀌었을 때 Swiper 그리드와 현재 위치만 다시 계산합니다.
+   * `refresh()`와 달리 route를 다시 탐색하거나 미디어를 다시 준비하지 않습니다.
+   */
+  updateRouteGeometry(reason) {
+    if (this.destroyed || !this.active || this.moving || !this.rootSwiper) return false;
+
+    try {
+      for (const horizon of this.horizons.values()) {
+        horizon.swiper?.update?.();
+      }
+      this.rootSwiper.update();
+      this.settleRuntimeRoute(this.routes[this.currentIndex]);
+    } catch (error) {
+      this.warn(`레이아웃을 갱신하지 못했습니다: ${error.message}`);
+      return false;
+    }
+
+    this.emit('layout', {
+      reason,
+      current: this.publicRoute(this.routes[this.currentIndex]),
+    });
+    return true;
+  }
+
+  startFlowObserver() {
+    this.stopFlowObserver();
+    if (!this.options.observeFlow || !this.active) return;
+
+    const elements = new Set();
+    for (const route of this.routes) {
+      if (route.flow || route.flowFooter) {
+        elements.add(route.slide ?? route.page);
+      }
+    }
+
+    this.flowObserver = createFlowObserver({
+      elements: Array.from(elements).filter(Boolean),
+      onResize: () => {
+        if (this.moving) {
+          this.pendingGeometry = true;
+          return;
+        }
+        this.updateRouteGeometry('flow');
+      },
+      onWarn: (message) => this.warn(message),
+    });
+  }
+
+  stopFlowObserver() {
+    this.flowObserver?.disconnect();
+    this.flowObserver = null;
+    this.pendingGeometry = false;
   }
 
   disableForResponsive() {

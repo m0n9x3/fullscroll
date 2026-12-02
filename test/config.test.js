@@ -28,6 +28,7 @@ describe('createOptions', () => {
     expect(() => createOptions({ easing: '' })).toThrow('easing');
     expect(() => createOptions({ dots: 1 })).toThrow('dots');
     expect(() => createOptions({ history: 'yes' })).toThrow('history');
+    expect(() => createOptions({ observeFlow: 'yes' })).toThrow('observeFlow');
     expect(() => createOptions({ stepReentry: 'middle' })).toThrow('stepReentry');
   });
 });

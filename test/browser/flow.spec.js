@@ -86,3 +86,105 @@ test('aligns the footer stage and restores it after leaving', async ({ page }) =
   const footerAfter = await box(page, '#flow-footer');
   expect(Math.abs(footerAfter.top - VIEWPORT.height)).toBeLessThanOrEqual(TOLERANCE);
 });
+
+function countUpdates(page) {
+  return page.evaluate(() => {
+    window.__layoutCount = 0;
+    window.__updateCount = 0;
+    window.fullscroll.root.addEventListener('fullscroll:layout', () => {
+      window.__layoutCount += 1;
+    });
+    const swiper = window.fullscroll.rootSwiper;
+    const original = swiper.update.bind(swiper);
+    swiper.update = (...args) => {
+      window.__updateCount += 1;
+      return original(...args);
+    };
+  });
+}
+
+function updateCounts(page) {
+  return page.evaluate(() => ({
+    updates: window.__updateCount,
+    layouts: window.__layoutCount,
+  }));
+}
+
+test('recalculates flow geometry when content grows', async ({ page }) => {
+  await openFlowFixture(page);
+  await moveTo(page, 'flow');
+  await page.waitForTimeout(200);
+  await countUpdates(page);
+
+  await page.evaluate(() => {
+    const block = document.createElement('div');
+    block.style.height = '40px';
+    document.querySelector('#flow-natural').append(block);
+  });
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Math.round(document.querySelector('#flow-natural').getBoundingClientRect().height),
+      ),
+    )
+    .toBe(240);
+
+  const next = await box(page, '#flow-horizon');
+  expect(Math.abs(next.top - 240)).toBeLessThanOrEqual(TOLERANCE);
+  expect(await page.evaluate(() => window.fullscroll.state.current.anchor)).toBe('flow');
+
+  const counts = await updateCounts(page);
+  expect(counts.updates).toBeGreaterThan(0);
+  expect(counts.updates).toBeLessThanOrEqual(3);
+  expect(counts.layouts).toBe(counts.updates);
+
+  // 갱신이 스스로를 다시 호출하지 않는다.
+  await page.waitForTimeout(400);
+  expect((await updateCounts(page)).updates).toBe(counts.updates);
+});
+
+test('recalculates after a late image load', async ({ page }) => {
+  await openFlowFixture(page);
+  await moveTo(page, 'flow');
+  await page.evaluate(() => {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.width = 120;
+    image.style.display = 'block';
+    image.src =
+      'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"></svg>';
+    document.querySelector('#flow-natural').append(image);
+  });
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Math.round(document.querySelector('#flow-natural').getBoundingClientRect().height),
+      ),
+    )
+    .toBe(280);
+
+  const next = await box(page, '#flow-horizon');
+  expect(Math.abs(next.top - 280)).toBeLessThanOrEqual(TOLERANCE);
+});
+
+test('stays idle on a settled flow page', async ({ page }) => {
+  await openFlowFixture(page);
+  await moveTo(page, 'flow');
+  await page.waitForTimeout(300);
+
+  const updates = await page.evaluate(async () => {
+    const swiper = window.fullscroll.rootSwiper;
+    const original = swiper.update.bind(swiper);
+    let runs = 0;
+    swiper.update = (...args) => {
+      runs += 1;
+      return original(...args);
+    };
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return runs;
+  });
+
+  expect(updates).toBe(0);
+});

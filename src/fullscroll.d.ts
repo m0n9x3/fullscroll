@@ -47,6 +47,8 @@ export interface FullScrollOptions {
   touchThreshold?: number;
   dots?: boolean;
   history?: boolean;
+  /** `[fs-flow]` 요소의 자연 크기 변화를 감지해 그리드를 자동으로 갱신합니다. 기본값 true. */
+  observeFlow?: boolean;
   effect?: 'slide' | 'fade' | 'blur' | 'creative' | 'depth' | 'layers' | 'zoom';
   stepReentry?: 'preserve' | 'first' | 'last';
   themeTarget?: string;

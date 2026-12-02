@@ -1,8 +1,9 @@
 import { readFile, stat } from 'node:fs/promises';
 
 const limits = new Map([
-  // 46KB: the author-attribute preserving restore added ~2KB (see src/dom.js).
-  ['dist/fullscroll.min.js', 46 * 1024],
+  // 48KB: the author-attribute preserving restore added ~2KB (src/dom.js) and the
+  // observeFlow ResizeObserver added ~1.7KB (src/geometry.js).
+  ['dist/fullscroll.min.js', 48 * 1024],
   ['dist/fullscroll.min.css', 6 * 1024],
   ['dist/fullscroll.d.ts', 12 * 1024],
   ['examples/mobile/index.html', 400 * 1024],
