@@ -922,6 +922,59 @@ describe('FullScroll 1.3.0', () => {
     expect(events).toEqual(['cancel']);
   });
 
+  it('warns instead of leaving unhandled rejections when input-triggered moves fail', async () => {
+    const root = mount();
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.body.insertAdjacentHTML('beforeend', '<button fs-next>Next</button>');
+
+    class MovementFailingSwiper extends FakeSwiper {
+      slideTo(index, duration = 0, runCallbacks = true) {
+        if (duration > 0) {
+          this.activeIndex = index;
+          throw new Error('movement failed');
+        }
+        super.slideTo(index, duration, runCallbacks);
+      }
+    }
+
+    const instance = new FullScroll(root, {
+      Swiper: MovementFailingSwiper,
+      speed: 20,
+      history: true,
+      dots: true,
+    });
+    activeInstances.add(instance);
+
+    const settle = () => vi.waitFor(() => expect(instance.state.moving).toBe(false));
+
+    root.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 120 }));
+    await settle();
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    await settle();
+
+    const page = instance.routes[0].page;
+    dispatchTouch(page, 'touchstart', { id: 7, x: 300, y: 400 });
+    dispatchTouch(page, 'touchend', { id: 7, x: 300, y: 200 });
+    await settle();
+
+    root.querySelector('.fs-nav-vertical .fs-dot:nth-child(2)').click();
+    await settle();
+
+    window.history.replaceState({}, '', '#details');
+    instance.location.onChange();
+    await settle();
+
+    document.querySelector('[fs-next]').click();
+    await settle();
+
+    expect(warning).toHaveBeenCalledTimes(6);
+    expect(warning).toHaveBeenCalledWith(expect.stringContaining('이동을 완료하지 못했습니다'));
+    expect(instance.state.currentIndex).toBe(0);
+  });
+
   it('reports the current route through refresh and responsive events', () => {
     vi.useFakeTimers();
     const root = mount();

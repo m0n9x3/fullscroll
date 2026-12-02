@@ -92,11 +92,17 @@ export default class FullScroll {
         return route ? this.horizons.get(route.pageIndex) : null;
       },
       move: (direction, trigger) =>
-        direction > 0 ? this.next({ trigger }) : this.prev({ trigger }),
+        this.handleInternalMove(
+          direction > 0 ? this.next({ trigger }) : this.prev({ trigger }),
+        ),
       moveWithinHorizon: (direction, trigger) =>
-        direction > 0 ? this.nextWithinHorizon(trigger) : this.prevWithinHorizon(trigger),
+        this.handleInternalMove(
+          direction > 0 ? this.nextWithinHorizon(trigger) : this.prevWithinHorizon(trigger),
+        ),
       moveToBoundary: (boundary, trigger) =>
-        this.goToRoute(boundary === 'first' ? 0 : this.routes.length - 1, { trigger }),
+        this.handleInternalMove(
+          this.goToRoute(boundary === 'first' ? 0 : this.routes.length - 1, { trigger }),
+        ),
     });
     this.location = createLocationController({
       history: this.options.history,
@@ -106,7 +112,8 @@ export default class FullScroll {
       isDestroyed: () => this.destroyed,
       isMoving: () => this.moving,
       isActive: () => this.active,
-      moveTo: (routeIndex, moveOptions) => this.goToRoute(routeIndex, moveOptions),
+      moveTo: (routeIndex, moveOptions) =>
+        this.handleInternalMove(this.goToRoute(routeIndex, moveOptions)),
     });
     this.viewport = createResponsiveController({
       breakpoint: this.options.breakpoint,
@@ -228,9 +235,10 @@ export default class FullScroll {
         const hash = `#${rawReference}`;
         return this.location.resolve(hash);
       },
-      onPrev: () => this.prev({ trigger: 'control' }),
-      onNext: () => this.next({ trigger: 'control' }),
-      onMove: (routeIndex) => this.goToRoute(routeIndex, { trigger: 'control' }),
+      onPrev: () => this.handleInternalMove(this.prev({ trigger: 'control' })),
+      onNext: () => this.handleInternalMove(this.next({ trigger: 'control' })),
+      onMove: (routeIndex) =>
+        this.handleInternalMove(this.goToRoute(routeIndex, { trigger: 'control' })),
       warn: (message) => this.warn(message),
     });
   }
@@ -685,7 +693,7 @@ export default class FullScroll {
       horizons: this.horizons,
       labels: this.options.labels,
       onNavigate: (routeIndex) => {
-        this.goToRoute(routeIndex, { trigger: 'navigation' });
+        this.handleInternalMove(this.goToRoute(routeIndex, { trigger: 'navigation' }));
       },
     });
   }
@@ -730,6 +738,17 @@ export default class FullScroll {
       bubbles: true,
     });
     return this.root.dispatchEvent(event);
+  }
+
+  /**
+   * 사용자 입력과 브라우저 히스토리에는 예외를 받을 호출자가 없습니다. 공개 API(next/prev/moveTo)는
+   * 그대로 거부되지만, 내부에서 시작한 이동은 여기서 경고로 바꿔 unhandled rejection을 남기지 않습니다.
+   */
+  handleInternalMove(result) {
+    return Promise.resolve(result).catch((error) => {
+      this.warn(`이동을 완료하지 못했습니다: ${error.message}`);
+      return false;
+    });
   }
 
   warn(message) {
