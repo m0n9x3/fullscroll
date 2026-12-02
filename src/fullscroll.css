@@ -25,14 +25,11 @@
   touch-action: pinch-zoom;
 }
 
-[fs][fs-ready] > .fs-vertical-wrapper,
-[fs][fs-ready] > .fs-vertical-wrapper > .swiper-slide,
+/* 세로 wrapper는 footer stage 안쪽에 있을 수도 있으므로 후손 관계로 한 번만 적습니다. */
 [fs][fs-ready] > .fs-footer-stage,
 [fs][fs-ready] > .fs-footer-stage > .fs-effect-viewport,
-[fs][fs-ready] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper,
-[fs][fs-ready] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide,
-[fs][fs-ready] [fs-horizon] > .fs-horizon-wrapper,
-[fs][fs-ready] [fs-horizon] > .fs-horizon-wrapper > .swiper-slide {
+[fs][fs-ready] :is(.fs-vertical-wrapper, .fs-vertical-wrapper > .swiper-slide),
+[fs][fs-ready] [fs-horizon] > :is(.fs-horizon-wrapper, .fs-horizon-wrapper > .swiper-slide) {
   width: 100%;
   height: 100%;
 }
@@ -53,8 +50,7 @@
   min-height: 0;
 }
 
-[fs][fs-ready] > .fs-vertical-wrapper > .swiper-slide[fs-flow-active],
-[fs][fs-ready] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide[fs-flow-active] {
+[fs][fs-ready] .fs-vertical-wrapper > .swiper-slide[fs-flow-active] {
   height: auto;
   min-height: 0;
   align-self: flex-start;
@@ -82,24 +78,18 @@
 }
 
 /* Blur uses Fade as the Swiper transport, then adds a DOM-safe visual layer. */
-[fs][fs-effect-active='blur'] > .fs-vertical-wrapper > .swiper-slide,
-[fs][fs-effect-active='blur'] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide,
+[fs][fs-effect-active='blur'] .fs-vertical-wrapper > .swiper-slide,
 [fs-horizon][fs-effect-active='blur'] > .fs-horizon-wrapper > .swiper-slide {
   transition-property: opacity, filter, transform;
 }
 
-[fs][fs-effect-active='blur'] > .fs-vertical-wrapper > .swiper-slide-prev,
-[fs][fs-effect-active='blur'] > .fs-vertical-wrapper > .swiper-slide-next,
-[fs][fs-effect-active='blur'] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide-prev,
-[fs][fs-effect-active='blur'] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide-next,
-[fs-horizon][fs-effect-active='blur'] > .fs-horizon-wrapper > .swiper-slide-prev,
-[fs-horizon][fs-effect-active='blur'] > .fs-horizon-wrapper > .swiper-slide-next {
+[fs][fs-effect-active='blur'] .fs-vertical-wrapper > :is(.swiper-slide-prev, .swiper-slide-next),
+[fs-horizon][fs-effect-active='blur'] > .fs-horizon-wrapper > :is(.swiper-slide-prev, .swiper-slide-next) {
   filter: blur(24px);
   transform: scale(1.035);
 }
 
-[fs][fs-effect-active='blur'] > .fs-vertical-wrapper > .swiper-slide-active,
-[fs][fs-effect-active='blur'] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide-active,
+[fs][fs-effect-active='blur'] .fs-vertical-wrapper > .swiper-slide-active,
 [fs-horizon][fs-effect-active='blur'] > .fs-horizon-wrapper > .swiper-slide-active {
   filter: blur(0);
   transform: scale(1);
