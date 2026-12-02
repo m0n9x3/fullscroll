@@ -1,0 +1,88 @@
+name: 실기기 입력 리포트
+description: 휠·트랙패드·터치·키보드 시나리오의 실기기 결과를 기록합니다.
+title: "[device] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `test/manual/input-lab.html`에서 복사한 JSON과 함께 기록해 주세요.
+        에뮬레이션 결과는 실기기 증거로 사용하지 않습니다.
+  - type: input
+    id: os
+    attributes:
+      label: OS와 버전
+      placeholder: Windows 11 24H2 / macOS 15.2 / iOS 18.2 / Android 15
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저와 버전
+      placeholder: Chrome 131 / Safari 18.2 / Samsung Internet 27
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 기기와 입력 장치
+      placeholder: MacBook Pro 트랙패드 / iPhone 15 / Logitech MX Master
+    validations:
+      required: true
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: 시나리오 ID
+      options:
+        - W1 짧은 휠 1틱
+        - W2 빠른 연속 휠
+        - W3 휠 방향 전환
+        - W4 트랙패드 관성 스크롤 1회
+        - W5 트랙패드 가로 스와이프
+        - T1 44px 미만 스와이프
+        - T2 세로 스와이프 1회
+        - T3 가로 스와이프(가로 그룹 안)
+        - T4 핀치 줌
+        - K1 Arrow/Page/Space/Home/End
+        - S1 fs-scroll 중간→끝→다음
+        - R1 회전·리사이즈 후 위치 유지
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: 기대 이동량
+      placeholder: 1 경로 / 0 경로 / 스크롤 후 1 경로
+    validations:
+      required: true
+  - type: input
+    id: observed
+    attributes:
+      label: 관측 이동량
+      placeholder: 실제로 이동한 경로 수
+    validations:
+      required: true
+  - type: input
+    id: reproducibility
+    attributes:
+      label: 재현율
+      placeholder: 10회 중 10회
+    validations:
+      required: true
+  - type: input
+    id: media
+    attributes:
+      label: 영상·스크린샷 링크
+      placeholder: https://…
+  - type: textarea
+    id: repro
+    attributes:
+      label: 재현 마크업과 절차
+      description: input-lab JSON을 붙여 넣고, 필요한 선언만 남긴 최소 마크업을 적어 주세요.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 비고
+      placeholder: 기대와 다르게 동작한 지점, 콘솔 경고 등
