@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FullScroll flow fixture</title>
+    <link rel="stylesheet" href="/node_modules/swiper/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/src/fullscroll.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+
+      [fs] section,
+      [fs] article,
+      [fs] footer {
+        box-sizing: border-box;
+      }
+
+      .flow-block {
+        height: 200px;
+        background: #e5e7eb;
+      }
+
+      .narrow-inner {
+        width: 420px;
+        background: #d1d5db;
+      }
+
+      .wide {
+        background: #f3f4f6;
+      }
+
+      .footer-block {
+        height: 120px;
+        background: #111827;
+        color: #fff;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "swiper/bundle": "/node_modules/swiper/swiper-bundle.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main fs>
+      <section id="flow-start" fs-anchor="start"><h1>Start</h1></section>
+      <section id="flow-natural" fs-anchor="flow" fs-flow>
+        <div class="flow-block">Natural height</div>
+      </section>
+      <section id="flow-horizon" fs-horizon fs-anchor="horizon">
+        <article id="wide-slide" class="wide"><h2>Wide</h2></article>
+        <article id="narrow-slide" fs-flow="prev,next">
+          <div class="narrow-inner">Narrow</div>
+        </article>
+        <article class="wide"><h2>Wide 2</h2></article>
+      </section>
+      <footer id="flow-footer" fs-page fs-anchor="footer" fs-flow="footer">
+        <div class="footer-block">Footer</div>
+      </footer>
+    </main>
+
+    <script type="module">
+      import Swiper from 'swiper/bundle';
+      import FullScroll from '/src/index.js';
+
+      if (typeof Swiper !== 'function') {
+        throw new Error('Swiper bundle did not load');
+      }
+
+      window.addEventListener('load', () => {
+        window.fullscroll = new FullScroll('[fs]', {
+          Swiper,
+          speed: 60,
+          history: false,
+        });
+      });
+    </script>
+  </body>
+</html>

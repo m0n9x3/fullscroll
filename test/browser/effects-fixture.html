@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FullScroll effects fixture</title>
+    <link rel="stylesheet" href="/node_modules/swiper/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/src/fullscroll.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+      }
+
+      [fs] section,
+      [fs] article {
+        box-sizing: border-box;
+        text-align: center;
+      }
+
+      #v1 {
+        background: #dbeafe;
+      }
+
+      #v2 {
+        background: #fde68a;
+      }
+
+      #horizon {
+        background: #bbf7d0;
+      }
+
+      #v3 {
+        background: #fecaca;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "swiper/bundle": "/node_modules/swiper/swiper-bundle.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main fs>
+      <section id="v1" fs-anchor="v1"><h1>V1</h1></section>
+      <section id="v2" fs-anchor="v2"><h1>V2</h1></section>
+      <section id="horizon" fs-horizon fs-anchor="h">
+        <article id="h1"><h2>H1</h2></article>
+        <article id="h2"><h2>H2</h2></article>
+        <article id="h3"><h2>H3</h2></article>
+      </section>
+      <section id="v3" fs-anchor="v3"><h1>V3</h1></section>
+    </main>
+
+    <script type="module">
+      import Swiper from 'swiper/bundle';
+      import FullScroll from '/src/index.js';
+
+      const allowed = ['slide', 'fade', 'blur', 'creative', 'depth', 'layers', 'zoom'];
+      const requested = new URLSearchParams(location.search).get('effect');
+      const effect = allowed.includes(requested) ? requested : 'slide';
+
+      const root = document.querySelector('[fs]');
+      root.setAttribute('fs-effect', effect);
+
+      window.fullscroll = new FullScroll(root, {
+        Swiper,
+        speed: 80,
+        history: false,
+      });
+    </script>
+  </body>
+</html>

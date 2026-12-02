@@ -163,3 +163,56 @@ test('exposes a 24px dot tap target around the 10px dot', async ({ page }) => {
   // 타겟 범위를 벗어난 지점은 버튼이 아니다.
   expect(metrics.far).toBe(false);
 });
+
+test('restores the authored DOM when destroyed', async ({ page }) => {
+  await openFixture(page);
+  await page.evaluate(() => window.fullscroll.moveTo('two'));
+
+  // 작성자가 런타임 중 직접 바꾼 role·aria·disabled는 destroy가 건드리지 않는다.
+  await page.evaluate(() => {
+    document.getElementById('page-one').setAttribute('aria-label', 'author label');
+    document.getElementById('one-button').disabled = true;
+    window.fullscroll.destroy();
+  });
+
+  const result = await page.evaluate(() => {
+    const root = document.querySelector('[fs]');
+    return {
+      ids: Array.from(root.children).map((element) => element.id),
+      runtimeNodes: document.querySelectorAll(
+        '.fs-vertical-wrapper, .fs-horizon-wrapper, .fs-footer-stage, .swiper-wrapper, .fs-nav-vertical, .fs-nav-horizontal',
+      ).length,
+      runtimeAttributes: document.querySelectorAll(
+        '[fs] [inert], [fs] [fs-active], [fs] [fs-effect-active], [fs] [fs-flow-active]',
+      ).length,
+      rootClasses: root.className,
+      speed: root.style.getPropertyValue('--fs-speed'),
+      view: root.getAttribute('fs-view'),
+      authorLabel: document.getElementById('page-one').getAttribute('aria-label'),
+      authorDisabled: document.getElementById('one-button').disabled,
+      anchors: ['page-one', 'page-two', 'page-scroll', 'page-four'].map((id) =>
+        document.getElementById(id)?.getAttribute('fs-anchor'),
+      ),
+      scrollArea: document.getElementById('page-scroll').hasAttribute('fs-scroll'),
+      tabIndex: document.getElementById('page-one').tabIndex,
+    };
+  });
+
+  // 원래 페이지가 작성 순서 그대로 루트의 직계 자식으로 돌아온다.
+  expect(result.ids).toEqual(['page-one', 'page-two', 'page-scroll', 'page-four']);
+  expect(result.runtimeNodes).toBe(0);
+  expect(result.runtimeAttributes).toBe(0);
+  expect(result.rootClasses).toBe('');
+  expect(result.speed).toBe('');
+  expect(result.view).toBeNull();
+
+  // 작성자 속성은 그대로 남는다.
+  expect(result.authorLabel).toBe('author label');
+  expect(result.authorDisabled).toBe(true);
+  expect(result.anchors).toEqual(['one', 'two', 'scroll', 'four']);
+  expect(result.scrollArea).toBe(true);
+  expect(result.tabIndex).toBe(-1);
+
+  // destroy는 다시 호출해도 아무 것도 바꾸지 않는다.
+  await page.evaluate(() => window.fullscroll.destroy());
+});
