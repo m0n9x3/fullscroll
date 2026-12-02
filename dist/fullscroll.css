@@ -44,7 +44,8 @@
   height: auto;
   min-height: 0;
 }
-[fs][fs-ready] > .fs-vertical-wrapper > .swiper-slide[fs-flow-active] {
+[fs][fs-ready] > .fs-vertical-wrapper > .swiper-slide[fs-flow-active],
+[fs][fs-ready] > .fs-footer-stage > .fs-effect-viewport > .fs-vertical-wrapper > .swiper-slide[fs-flow-active] {
   height: auto;
   min-height: 0;
   align-self: flex-start;

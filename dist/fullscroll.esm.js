@@ -126,7 +126,7 @@ function captureAttributes(element) {
   return Array.from(element.attributes, ({ name, value }) => [name, value]);
 }
 var OWNED_ATTRIBUTES = Object.freeze(
-  "class style inert fs-active fs-disabled fs-direction fs-effect-active fs-flow-active fs-moving fs-ready fs-responsive fs-step-current fs-theme fs-view aria-current aria-disabled aria-valuemax aria-valuemin aria-valuenow aria-valuetext disabled role".split(" ")
+  "class style inert fs-active fs-disabled fs-direction fs-effect-active fs-flow-active fs-moving fs-ready fs-responsive fs-step-current fs-theme fs-view".split(" ")
 );
 var RUNTIME_CLASS_NAMES = /* @__PURE__ */ new Set(["swiper", "fs-root", "fs-horizon-runtime"]);
 var RUNTIME_STYLE_PROPERTIES = Object.freeze(["--fs-speed", "--fs-easing", "--fs-progress"]);
@@ -241,29 +241,33 @@ function isDisableable(element) {
 function originalAttribute(snapshot, name) {
   return snapshot.attributes.find(([attribute]) => attribute === name)?.[1] ?? null;
 }
-function setValueState(element, snapshot, name, value) {
-  if (value !== null) {
-    element.setAttribute(name, value);
-    return;
-  }
-  const original = originalAttribute(snapshot, name);
-  if (original === null) element.removeAttribute(name);
-  else element.setAttribute(name, original);
-}
 function createControls({ isActive, resolveRoute, onPrev, onNext, onMove, warn }) {
   const elements = Array.from(document.querySelectorAll(CONTROL_SELECTOR));
   const snapshots = /* @__PURE__ */ new Map();
   const listeners = [];
+  const writes = /* @__PURE__ */ new Map();
   for (const element of elements) {
     snapshots.set(element, {
       attributes: captureAttributes(element),
       childNodes: Array.from(element.childNodes)
     });
+    writes.set(element, /* @__PURE__ */ new Map());
   }
   const listen = (element, callback) => {
     element.addEventListener("click", callback);
     listeners.push([element, callback]);
   };
+  function writeAttribute(element, name, value) {
+    writes.get(element)?.set(name, value);
+    if (value === null) {
+      element.removeAttribute(name);
+      return;
+    }
+    element.setAttribute(name, value);
+  }
+  function setValueState(element, snapshot, name, value) {
+    writeAttribute(element, name, value ?? originalAttribute(snapshot, name));
+  }
   elements.filter((element) => element.hasAttribute("fs-prev")).forEach((element) => {
     listen(element, (event) => {
       if (!isActive() || element.getAttribute("aria-disabled") === "true") {
@@ -316,10 +320,10 @@ function createControls({ isActive, resolveRoute, onPrev, onNext, onMove, warn }
         setValueState(element, snapshot, "aria-valuenow", String(humanIndex));
         setValueState(element, snapshot, "aria-valuetext", `${humanIndex} / ${safeTotal}`);
         if (element instanceof HTMLProgressElement) {
-          element.max = safeTotal || 1;
-          element.value = humanIndex;
+          writeAttribute(element, "max", String(safeTotal || 1));
+          writeAttribute(element, "value", String(humanIndex));
         } else if (!element.hasAttribute("role")) {
-          element.setAttribute("role", "progressbar");
+          writeAttribute(element, "role", "progressbar");
         }
       }
       if (element.hasAttribute("fs-prev") || element.hasAttribute("fs-next")) {
@@ -327,7 +331,7 @@ function createControls({ isActive, resolveRoute, onPrev, onNext, onMove, warn }
         const unavailable = !active || authorDisabled || safeTotal === 0 || element.hasAttribute("fs-prev") && currentIndex <= 0 || element.hasAttribute("fs-next") && currentIndex >= safeTotal - 1;
         setValueState(element, snapshot, "aria-disabled", unavailable ? "true" : null);
         if (isDisableable(element)) {
-          element.disabled = unavailable;
+          writeAttribute(element, "disabled", unavailable ? "" : null);
         }
       }
     }
@@ -341,15 +345,21 @@ function createControls({ isActive, resolveRoute, onPrev, onNext, onMove, warn }
       );
     }
   }
+  function restoreWrittenAttributes(element, snapshot) {
+    const record = writes.get(element);
+    if (!record) return;
+    for (const [name, written] of record) {
+      if (element.getAttribute(name) !== written) continue;
+      const original = originalAttribute(snapshot, name);
+      if (original === null) element.removeAttribute(name);
+      else element.setAttribute(name, original);
+    }
+  }
   function destroy() {
     listeners.forEach(([element, callback]) => element.removeEventListener("click", callback));
     for (const [element, snapshot] of snapshots) {
+      restoreWrittenAttributes(element, snapshot);
       restoreAttributes(element, snapshot.attributes);
-      if (element instanceof HTMLProgressElement) {
-        for (const name of ["max", "value"]) {
-          if (originalAttribute(snapshot, name) === null) element.removeAttribute(name);
-        }
-      }
       if (element.hasAttribute("fs-current") || element.hasAttribute("fs-total")) {
         element.replaceChildren(...snapshot.childNodes);
       }
@@ -969,6 +979,102 @@ function createLocationController({
   return Object.freeze({ flush, onChange, read, resolve, start, stop, write });
 }
 
+// src/media.js
+var VIMEO_HOSTS = /* @__PURE__ */ new Set(["player.vimeo.com"]);
+var YOUTUBE_HOSTS = /* @__PURE__ */ new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "youtube-nocookie.com",
+  "www.youtube-nocookie.com",
+  "youtu.be"
+]);
+var queuedCommands = /* @__PURE__ */ new WeakMap();
+function readMediaUrl(iframe) {
+  const source = iframe.getAttribute("src") || "";
+  if (!source) return null;
+  try {
+    return new URL(source, document.baseURI);
+  } catch {
+    return null;
+  }
+}
+function playerOrigin() {
+  const origin = globalThis.location?.origin;
+  return origin && origin !== "null" ? origin : null;
+}
+function iframeCommand(iframe, command) {
+  const url = readMediaUrl(iframe);
+  if (!url) return;
+  if (VIMEO_HOSTS.has(url.hostname)) {
+    iframe.contentWindow?.postMessage({ method: command }, url.origin);
+    return;
+  }
+  if (!YOUTUBE_HOSTS.has(url.hostname)) return;
+  if (url.searchParams.get("enablejsapi") !== "1") return;
+  if (queuedCommands.has(iframe)) {
+    queuedCommands.set(iframe, command);
+    return;
+  }
+  iframe.contentWindow?.postMessage(
+    JSON.stringify({
+      event: "command",
+      func: command === "play" ? "playVideo" : "pauseVideo",
+      args: []
+    }),
+    url.origin
+  );
+}
+function prepareRouteMedia(root) {
+  const restores = [];
+  for (const iframe of root.querySelectorAll("[fs-video] iframe")) {
+    const url = readMediaUrl(iframe);
+    if (!url || !YOUTUBE_HOSTS.has(url.hostname)) continue;
+    if (url.searchParams.get("enablejsapi") === "1") continue;
+    url.searchParams.set("enablejsapi", "1");
+    const origin = playerOrigin();
+    if (origin && !url.searchParams.has("origin")) url.searchParams.set("origin", origin);
+    restores.push([iframe, iframe.getAttribute("src")]);
+    queuedCommands.set(iframe, null);
+    iframe.addEventListener(
+      "load",
+      () => {
+        const command = queuedCommands.get(iframe);
+        queuedCommands.delete(iframe);
+        if (command) iframeCommand(iframe, command);
+      },
+      { once: true }
+    );
+    iframe.setAttribute("src", url.toString());
+  }
+  return () => {
+    for (const [iframe, source] of restores) {
+      queuedCommands.delete(iframe);
+      iframe.setAttribute("src", source);
+    }
+  };
+}
+function forEachRouteMedia(element, callback) {
+  if (!element) return;
+  element.querySelectorAll("video").forEach((video) => callback(video, "video"));
+  element.querySelectorAll("iframe").forEach((iframe) => callback(iframe, "iframe"));
+}
+function playRouteMedia(element) {
+  forEachRouteMedia(element, (media, type) => {
+    if (type === "iframe") {
+      iframeCommand(media, "play");
+      return;
+    }
+    media.play?.()?.catch?.(() => {
+    });
+  });
+}
+function pauseRouteMedia(element) {
+  forEachRouteMedia(element, (media, type) => {
+    if (type === "iframe") iframeCommand(media, "pause");
+    else media.pause?.();
+  });
+}
+
 // src/navigation.js
 function createNavigation({ root, pages, routes, horizons, labels, onNavigate }) {
   const generatedNodes = [];
@@ -1149,61 +1255,6 @@ function resolveFlowView({ horizon, destination }) {
     flowSlide: metrics.slide,
     companion
   };
-}
-
-// src/media.js
-var VIMEO_HOSTS = /* @__PURE__ */ new Set(["player.vimeo.com"]);
-var YOUTUBE_HOSTS = /* @__PURE__ */ new Set([
-  "youtube.com",
-  "www.youtube.com",
-  "youtube-nocookie.com",
-  "www.youtube-nocookie.com",
-  "youtu.be"
-]);
-function iframeCommand(iframe, command) {
-  const source = iframe.getAttribute("src") || "";
-  if (!source) return;
-  let url;
-  try {
-    url = new URL(source, document.baseURI);
-  } catch {
-    return;
-  }
-  if (VIMEO_HOSTS.has(url.hostname)) {
-    iframe.contentWindow?.postMessage({ method: command }, url.origin);
-    return;
-  }
-  if (YOUTUBE_HOSTS.has(url.hostname)) {
-    iframe.contentWindow?.postMessage(
-      JSON.stringify({
-        event: "command",
-        func: command === "play" ? "playVideo" : "pauseVideo",
-        args: []
-      }),
-      url.origin
-    );
-  }
-}
-function forEachRouteMedia(element, callback) {
-  if (!element) return;
-  element.querySelectorAll("video").forEach((video) => callback(video, "video"));
-  element.querySelectorAll("iframe").forEach((iframe) => callback(iframe, "iframe"));
-}
-function playRouteMedia(element) {
-  forEachRouteMedia(element, (media, type) => {
-    if (type === "iframe") {
-      iframeCommand(media, "play");
-      return;
-    }
-    media.play?.()?.catch?.(() => {
-    });
-  });
-}
-function pauseRouteMedia(element) {
-  forEachRouteMedia(element, (media, type) => {
-    if (type === "iframe") iframeCommand(media, "pause");
-    else media.pause?.();
-  });
 }
 
 // src/route-state.js
@@ -1638,6 +1689,7 @@ var FullScroll = class {
     this.readyOnce = false;
     this.flowView = null;
     this.transitionVersion = 0;
+    this.mediaRestore = null;
     this.onPageShow = this.onPageShow.bind(this);
     this.input = createInputController({
       root: this.root,
@@ -1648,9 +1700,15 @@ var FullScroll = class {
         const route = this.routes[this.currentIndex];
         return route ? this.horizons.get(route.pageIndex) : null;
       },
-      move: (direction, trigger) => direction > 0 ? this.next({ trigger }) : this.prev({ trigger }),
-      moveWithinHorizon: (direction, trigger) => direction > 0 ? this.nextWithinHorizon(trigger) : this.prevWithinHorizon(trigger),
-      moveToBoundary: (boundary, trigger) => this.goToRoute(boundary === "first" ? 0 : this.routes.length - 1, { trigger })
+      move: (direction, trigger) => this.handleInternalMove(
+        direction > 0 ? this.next({ trigger }) : this.prev({ trigger })
+      ),
+      moveWithinHorizon: (direction, trigger) => this.handleInternalMove(
+        direction > 0 ? this.nextWithinHorizon(trigger) : this.prevWithinHorizon(trigger)
+      ),
+      moveToBoundary: (boundary, trigger) => this.handleInternalMove(
+        this.goToRoute(boundary === "first" ? 0 : this.routes.length - 1, { trigger })
+      )
     });
     this.location = createLocationController({
       history: this.options.history,
@@ -1660,7 +1718,7 @@ var FullScroll = class {
       isDestroyed: () => this.destroyed,
       isMoving: () => this.moving,
       isActive: () => this.active,
-      moveTo: (routeIndex, moveOptions) => this.goToRoute(routeIndex, moveOptions)
+      moveTo: (routeIndex, moveOptions) => this.handleInternalMove(this.goToRoute(routeIndex, moveOptions))
     });
     this.viewport = createResponsiveController({
       breakpoint: this.options.breakpoint,
@@ -1703,6 +1761,7 @@ var FullScroll = class {
       this.controls?.destroy();
       this.controls = null;
       this.routeState.destroy();
+      this.restoreRouteMedia();
       this.restoreSnapshots();
       this.destroyed = true;
       INSTANCES.delete(root);
@@ -1768,9 +1827,9 @@ var FullScroll = class {
         const hash = `#${rawReference}`;
         return this.location.resolve(hash);
       },
-      onPrev: () => this.prev({ trigger: "control" }),
-      onNext: () => this.next({ trigger: "control" }),
-      onMove: (routeIndex) => this.goToRoute(routeIndex, { trigger: "control" }),
+      onPrev: () => this.handleInternalMove(this.prev({ trigger: "control" })),
+      onNext: () => this.handleInternalMove(this.next({ trigger: "control" })),
+      onMove: (routeIndex) => this.handleInternalMove(this.goToRoute(routeIndex, { trigger: "control" })),
       warn: (message) => this.warn(message)
     });
   }
@@ -1821,6 +1880,7 @@ var FullScroll = class {
       this.restoreSnapshots();
       throw error;
     }
+    this.mediaRestore = prepareRouteMedia(this.root);
     this.active = true;
     this.input.attach();
     this.settleRuntimeRoute(currentRoute);
@@ -1831,8 +1891,13 @@ var FullScroll = class {
       this.emit("ready", { current: this.publicRoute(currentRoute) });
     }
   }
+  restoreRouteMedia() {
+    this.mediaRestore?.();
+    this.mediaRestore = null;
+  }
   teardownRuntime() {
     this.transitionVersion += 1;
+    this.restoreRouteMedia();
     if (!this.runtime) {
       return;
     }
@@ -2155,7 +2220,7 @@ var FullScroll = class {
       horizons: this.horizons,
       labels: this.options.labels,
       onNavigate: (routeIndex) => {
-        this.goToRoute(routeIndex, { trigger: "navigation" });
+        this.handleInternalMove(this.goToRoute(routeIndex, { trigger: "navigation" }));
       }
     });
   }
@@ -2191,6 +2256,16 @@ var FullScroll = class {
       bubbles: true
     });
     return this.root.dispatchEvent(event);
+  }
+  /**
+   * 사용자 입력과 브라우저 히스토리에는 예외를 받을 호출자가 없습니다. 공개 API(next/prev/moveTo)는
+   * 그대로 거부되지만, 내부에서 시작한 이동은 여기서 경고로 바꿔 unhandled rejection을 남기지 않습니다.
+   */
+  handleInternalMove(result) {
+    return Promise.resolve(result).catch((error) => {
+      this.warn(`\uC774\uB3D9\uC744 \uC644\uB8CC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${error.message}`);
+      return false;
+    });
   }
   warn(message) {
     if (typeof console !== "undefined") {
