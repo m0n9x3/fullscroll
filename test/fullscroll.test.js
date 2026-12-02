@@ -1103,6 +1103,174 @@ describe('FullScroll 1.4.0', () => {
     expect(instance.state.currentIndex).toBe(2);
   });
 
+  it('normalizes line and page wheel deltas before the threshold check', async () => {
+    vi.useFakeTimers();
+    const root = mount();
+    const instance = create(root, { wheelThreshold: 40, wheelIdle: 100 });
+    const line = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 3 });
+    Object.defineProperty(line, 'deltaMode', { configurable: true, value: 1 });
+
+    // 3줄 × 16px = 48px이라 40px 임계값을 넘는다.
+    root.dispatchEvent(line);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(instance.state.currentIndex).toBe(1);
+
+    vi.advanceTimersByTime(101);
+    const page = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 1 });
+    Object.defineProperty(page, 'deltaMode', { configurable: true, value: 2 });
+
+    // 1페이지 = 뷰포트 높이만큼 누적된 것으로 보므로 1틱으로도 임계값을 넘는다.
+    root.dispatchEvent(page);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(instance.state.currentIndex).toBe(2);
+  });
+
+  it('moves past an overflow container that cannot scroll', async () => {
+    const root = mount(`
+      <main fs>
+        <section>A</section>
+        <section><div id="short" style="overflow-y:auto">B</div></section>
+        <section>C</section>
+      </main>
+    `);
+    const instance = create(root, { wheelThreshold: 20, wheelIdle: 100 });
+    await instance.moveTo(1);
+    const short = root.querySelector('#short');
+    Object.defineProperties(short, {
+      clientHeight: { configurable: true, value: 200 },
+      scrollHeight: { configurable: true, value: 200 },
+      scrollTop: { configurable: true, writable: true, value: 0 },
+    });
+    const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 80 });
+
+    short.dispatchEvent(event);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // 넘칠 내용이 없으므로 스크롤 영역으로 오판하지 않고 페이지를 넘긴다.
+    expect(event.defaultPrevented).toBe(true);
+    expect(instance.state.currentIndex).toBe(2);
+  });
+
+  it('does not trap the page on an fs-scroll element with nothing to scroll', async () => {
+    vi.useFakeTimers();
+    const root = mount(`
+      <main fs>
+        <section>A</section>
+        <section fs-scroll>B</section>
+        <section>C</section>
+      </main>
+    `);
+    const instance = create(root, { wheelThreshold: 20, wheelIdle: 100 });
+    await instance.moveTo(1);
+    const area = instance.pages[1];
+    Object.defineProperties(area, {
+      clientHeight: { configurable: true, value: 300 },
+      scrollHeight: { configurable: true, value: 300 },
+      scrollTop: { configurable: true, writable: true, value: 0 },
+    });
+    // 첫 입력은 직전 네이티브 스크롤 쿨다운에 걸릴 수 있으므로, 유휴 뒤 한 번 더 시도한다.
+    area.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 80 }));
+    await Promise.resolve();
+    vi.advanceTimersByTime(101);
+    area.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 80 }));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(instance.state.currentIndex).toBe(2);
+  });
+
+  it('warns and falls back to slide for an unknown fs-effect', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs fs-effect="spin">
+        <section>A</section>
+        <section>B</section>
+      </main>
+    `);
+    create(root);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('effect는'));
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+  });
+
+  it('warns when fs-step is not an integer of at least two', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs>
+        <section fs-step="1">A</section>
+        <section>B</section>
+      </main>
+    `);
+    create(root);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('fs-step은 2 이상의 정수'));
+  });
+
+  it('warns and ignores an unknown fs-flow relation', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs>
+        <section fs-horizon>
+          <article>A</article>
+          <article fs-flow="sideways">B</article>
+        </section>
+        <section>C</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('fs-flow에는 prev, next'));
+    expect(instance.state.routes[1].flowEnterSide).toBeNull();
+    expect(instance.state.routes[1].flowExitSide).toBeNull();
+  });
+
+  it('warns when themeTarget is not a selector string', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount();
+    create(root, { themeTarget: 42 });
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('themeTarget은'));
+  });
+
+  it('warns when themeTarget is not a valid selector', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount();
+    create(root, { themeTarget: '[' });
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('themeTarget 선택자가 올바르지 않습니다'),
+    );
+  });
+
+  it('warns and resolves false for an unknown moveTo target', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount();
+    const instance = create(root);
+
+    await expect(instance.moveTo('missing')).resolves.toBe(false);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('이동할 페이지를 찾을 수 없습니다: missing'),
+    );
+  });
+
+  it('warns when a declarative fs-move target does not exist', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs>
+        <section><button type="button" fs-move="nowhere">Go</button></section>
+        <section>B</section>
+      </main>
+    `);
+    create(root);
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('fs-move 대상을 찾을 수 없습니다: nowhere'),
+    );
+  });
+
   it('uses normal stacked content at and below the responsive breakpoint', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 640 });
     const root = mount();

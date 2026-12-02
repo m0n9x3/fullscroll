@@ -216,3 +216,45 @@ test('restores the authored DOM when destroyed', async ({ page }) => {
   // destroy는 다시 호출해도 아무 것도 바꾸지 않는다.
   await page.evaluate(() => window.fullscroll.destroy());
 });
+
+test('keeps focus out of inert routes and restores it after destroy', async ({ page }) => {
+  await openFixture(page);
+
+  await page.locator('#one-button').focus();
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('one-button');
+
+  await page.evaluate(() => window.fullscroll.moveTo('two'));
+  await expect(page.locator('#page-one')).toHaveAttribute('inert', '');
+  expect(await page.locator('#page-two').getAttribute('inert')).toBeNull();
+
+  // 비활성 경로의 버튼은 inert에 가려 포커스를 받지 못한다.
+  const blocked = await page.evaluate(() => {
+    document.activeElement?.blur?.();
+    document.getElementById('one-button').focus();
+    return document.activeElement?.id ?? null;
+  });
+  expect(blocked).not.toBe('one-button');
+
+  // destroy는 런타임 inert를 제거하므로 작성자 마크업이 다시 포커스를 받는다.
+  await page.evaluate(() => window.fullscroll.destroy());
+  const restored = await page.evaluate(() => {
+    document.getElementById('one-button').focus();
+    return {
+      active: document.activeElement?.id ?? null,
+      inertCount: document.querySelectorAll('[inert]').length,
+    };
+  });
+  expect(restored.active).toBe('one-button');
+  expect(restored.inertCount).toBe(0);
+});
+
+test('skips the inert route in tab order after moving', async ({ page }) => {
+  await openFixture(page);
+
+  await page.locator('#one-button').focus();
+  await page.evaluate(() => window.fullscroll.moveTo('two'));
+  await expect(page.locator('#page-one')).toHaveAttribute('inert', '');
+
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('two-button');
+});
