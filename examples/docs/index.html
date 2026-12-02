@@ -3,97 +3,782 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FullScroll Demos</title>
+    <title>FullScroll 기능과 데모</title>
+    <link rel="stylesheet" href="../demo-kit.css">
     <style>
-      :root { --bg: #fff; --ink: #101828; --muted: #667085; --line: #e4e7ec; --soft: #f8fafc; --accent: #4f46e5; --radius: 18px; }
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-      a { color: inherit; }
-      .site-head { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 92%); backdrop-filter: blur(14px); }
-      .head-inner, main { width: min(1180px, calc(100% - 40px)); margin: auto; }
-      .head-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 20px; }
-      .brand { font-size: 20px; font-weight: 850; letter-spacing: -.06em; text-decoration: none; }
-      .brand span { color: var(--accent); }
-      .top-links { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 14px; }
-      .top-links a { text-decoration: none; }
-      .top-links a:hover { color: var(--accent); }
-      main { padding: 72px 0 100px; }
-      .hero { max-width: 750px; margin-bottom: 76px; }
-      .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-      h1, h2, h3, p { margin-top: 0; }
-      h1 { margin-bottom: 16px; font-size: clamp(40px, 6vw, 70px); line-height: 1.05; letter-spacing: -.075em; }
-      h2 { margin-bottom: 8px; font-size: 29px; letter-spacing: -.055em; }
-      h3 { margin-bottom: 5px; font-size: 18px; letter-spacing: -.035em; }
-      .lead { margin-bottom: 0; color: var(--muted); font-size: 18px; }
-      .start { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(290px, .65fr); gap: 18px; margin-bottom: 80px; }
-      .start-copy, .checklist { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
-      .start-copy p, .checklist li { color: var(--muted); }
-      .checklist ul { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
-      .checklist li::before { content: '✓'; display: inline-grid; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; place-items: center; background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 900; }
-      pre { overflow: auto; margin: 18px 0 0; padding: 16px; border-radius: 12px; background: #172033; color: #e6ecff; font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      code { padding: .12em .34em; border-radius: .35em; background: #eef2ff; color: #3730a3; font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      pre code { padding: 0; background: none; color: inherit; }
-      .catalog { scroll-margin-top: 88px; }
-      .category { padding-top: 52px; margin-top: 52px; border-top: 1px solid var(--line); }
-      .category:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
-      .category-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-      .category-head p { max-width: 620px; margin: 0; color: var(--muted); }
-      .count { flex: 0 0 auto; color: var(--muted); font-size: 13px; }
-      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-      .demo-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 4px 18px rgb(16 24 40 / 4%); }
-      .visual { position: relative; display: grid; min-height: 178px; overflow: hidden; place-items: center; padding: 22px; color: #fff; font-weight: 800; letter-spacing: -.05em; }
-      .visual::before, .visual::after { position: absolute; content: ''; border-radius: 999px; opacity: .76; }
-      .visual-basic { background: linear-gradient(135deg, #4f46e5, #8b5cf6); } .visual-basic::before { width: 130px; height: 130px; background: #fff; transform: translate(-65px, 28px); } .visual-basic::after { width: 180px; height: 180px; border: 28px solid rgb(255 255 255 / 45%); transform: translate(94px, -48px); }
-      .visual-flow { background: #dba924; color: #1d2939; } .visual-flow::before { width: 210px; height: 108px; border-radius: 14px; background: #fff4c7; transform: translate(-50px, 0); } .visual-flow::after { width: 54px; height: 108px; border-radius: 14px; background: #fff; transform: translate(86px, 0); }
-      .visual-overlay { background: linear-gradient(135deg, #1c1917, #7c2d12); } .visual-overlay::before { width: 72%; height: 48px; border-radius: 12px; background: #fef3c7; transform: translateY(-48px); } .visual-overlay::after { width: 74%; height: 98px; border-radius: 12px; border: 2px solid rgb(255 255 255 / 65%); transform: translateY(34px); }
-      .visual-effect { background: linear-gradient(125deg, #172554, #0f766e); } .visual-effect::before { width: 115px; height: 132px; border-radius: 12px; background: #06b6d4; transform: rotate(-12deg) translate(-45px, 7px); } .visual-effect::after { width: 115px; height: 132px; border-radius: 12px; background: #818cf8; transform: rotate(12deg) translate(45px, -7px); }
-      .visual-options { background: #334155; } .visual-options::before { width: 65%; height: 58px; border-radius: 10px; background: #fda4af; transform: translateY(-35px); } .visual-options::after { width: 65%; height: 58px; border-radius: 10px; background: #fbbf24; transform: translateY(35px); }
-      .visual-theme { background: linear-gradient(90deg, #111827 0 50%, #f8fafc 50%); color: #111827; } .visual-theme::before { width: 190px; height: 42px; border-radius: 999px; background: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 18%); }
-      .visual-step { background: #4338ca; } .visual-step::before { width: 42px; height: 42px; background: #c7d2fe; transform: translate(-62px, 0); } .visual-step::after { width: 42px; height: 42px; background: #fff; box-shadow: 62px 0 0 #818cf8; }
-      .visual-video { background: #0f766e; } .visual-video::before { width: 116px; height: 82px; border-radius: 14px; background: #99f6e4; } .visual-video::after { border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 21px solid #0f766e; transform: translate(4px, 0); }
-      .visual-gsap { background: linear-gradient(135deg, #111827, #7c3aed); } .visual-gsap::before { width: 150px; height: 56px; border-radius: 14px; background: #c4b5fd; transform: translateY(-30px) rotate(-8deg); } .visual-gsap::after { width: 100px; height: 100px; border: 12px solid #f0abfc; background: transparent; transform: translate(68px, 38px) rotate(18deg); }
-      .visual-controls { background: #1d4ed8; } .visual-controls::before { width: 48px; height: 48px; background: #fff; box-shadow: 100px 0 0 #fff; transform: translateX(-50px); } .visual-controls::after { width: 86px; height: 8px; background: #bfdbfe; transform: translateY(58px); }
-      .visual-scroll { background: #0f172a; } .visual-scroll::before { width: 120px; height: 130px; border: 1px solid #64748b; border-radius: 12px; background: repeating-linear-gradient(#1e293b 0 16px, #334155 16px 20px); } .visual-scroll::after { width: 4px; height: 62px; background: #94a3b8; transform: translate(48px, 0); }
-      .visual .label { position: relative; z-index: 1; padding: 7px 11px; border-radius: 999px; background: rgb(15 23 42 / 30%); color: inherit; font-size: 14px; }
-      .card-body { padding: 20px; }
-      .card-body p { min-height: 48px; margin-bottom: 16px; color: var(--muted); font-size: 14px; }
-      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-      .tags code { font-size: 11px; }
-      .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .preview-link { display: inline-flex; align-items: center; min-height: 36px; padding: 7px 11px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 750; text-decoration: none; }
-      .preview-link:hover { background: #3730a3; }
-      details { margin-top: 14px; border-top: 1px solid var(--line); }
-      summary { padding-top: 13px; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 700; }
-      details pre { margin: 12px 0 0; }
-      .api { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
-      .api > div { padding: 22px; border: 1px solid var(--line); border-radius: 14px; }
-      .api p:last-child { margin-bottom: 0; color: var(--muted); }
-      footer { padding-top: 72px; color: var(--muted); font-size: 13px; }
-      @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (max-width: 620px) { .head-inner, main { width: min(100% - 28px, 1180px); } .top-links a:not(:last-child) { display: none; } main { padding-top: 48px; } .hero { margin-bottom: 48px; } .start, .grid, .api { grid-template-columns: 1fr; } .category-head { display: block; } .count { display: block; margin-top: 6px; } .visual { min-height: 150px; } }
+      .manual-head {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 56px;
+        padding: 0 clamp(16px, 4vw, 40px);
+        border-bottom: 1px solid var(--rule);
+        background: var(--paper);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .manual-brand {
+        font-family: var(--font-sans);
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+
+      .manual-version {
+        color: var(--muted);
+      }
+
+      .manual-head nav {
+        display: flex;
+        gap: 18px;
+        margin-left: auto;
+      }
+
+      .manual-head nav a {
+        text-decoration: none;
+      }
+
+      .manual-head nav a:hover {
+        text-decoration: underline;
+      }
+
+      .manual {
+        width: min(1120px, calc(100% - 2 * clamp(16px, 4vw, 40px)));
+        margin: 0 auto;
+        padding: clamp(48px, 8vh, 96px) 0 120px;
+      }
+
+      .manual-intro {
+        max-width: 820px;
+      }
+
+      .manual-intro h1 {
+        max-width: 20ch;
+        margin: 0;
+        font-size: clamp(42px, 6.4vw, 84px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+
+      .manual-lead {
+        max-width: 52ch;
+        margin: 26px 0 0;
+        color: var(--muted);
+        font-size: clamp(17px, 1.6vw, 20px);
+        line-height: 1.7;
+      }
+
+      .diagram-caption {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .manual-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 36px;
+      }
+
+      .btn--solid {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .btn--solid:hover {
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .manual-section {
+        margin-top: clamp(64px, 11vh, 120px);
+      }
+
+      .manual-section > h2,
+      .section-head h2 {
+        margin: 0;
+        font-size: clamp(28px, 3.4vw, 44px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px 32px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .section-head p {
+        max-width: 46ch;
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .start-list {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .start-list li {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .start-list a {
+        display: grid;
+        grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: baseline;
+        padding: 22px 0;
+        text-decoration: none;
+      }
+
+      .start-name {
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .start-what {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .start-list a:hover .start-name {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+
+      .group {
+        margin-top: clamp(44px, 7vh, 72px);
+      }
+
+      .group-title {
+        margin: 0 0 4px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+
+      .entry {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.7fr);
+        gap: clamp(24px, 5vw, 64px);
+        padding: clamp(28px, 4vh, 44px) 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .entry:first-of-type {
+        border-top: 0;
+        padding-top: 18px;
+      }
+
+      .entry-api {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .entry h4 {
+        margin: 0 0 12px;
+        font-size: clamp(22px, 2.2vw, 30px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .entry-what {
+        max-width: 58ch;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.75;
+      }
+
+      .entry-when {
+        max-width: 58ch;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .entry-when span {
+        display: inline-block;
+        margin-right: 8px;
+        padding: 1px 6px;
+        border: 1px solid var(--rule-strong);
+        font-family: var(--font-mono);
+        font-size: 10px;
+      }
+
+      .entry details {
+        margin-top: 18px;
+        max-width: 60ch;
+      }
+
+      .entry summary {
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .entry details pre {
+        margin-top: 12px;
+      }
+
+      .entry-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .entry-side .diagram {
+        margin: 0;
+      }
+
+      .entry-link {
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        margin: 24px 0 0;
+        padding: 0;
+        color: var(--ink);
+      }
+
+      .diagram span,
+      .diagram i {
+        display: grid;
+        min-width: 46px;
+        min-height: 38px;
+        place-items: center;
+        padding: 4px 6px;
+        border: 1px solid var(--rule-strong);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-style: normal;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      .diagram .is-accent {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .diagram .is-ink {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .diagram .diagram-group {
+        display: flex;
+        gap: 4px;
+        padding: 5px;
+        border: 1px dashed var(--rule-strong);
+      }
+
+      .diagram .diagram-group i {
+        min-width: 34px;
+        min-height: 26px;
+      }
+
+      .diagram--stack {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .diagram--stack span {
+        min-width: 96px;
+      }
+
+      .diagram .diagram-ticks {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .diagram .diagram-ticks i {
+        min-width: 22px;
+        min-height: 8px;
+        padding: 0;
+        border: 0;
+        background: var(--rule-strong);
+      }
+
+      .diagram .diagram-ticks i.is-accent {
+        background: var(--accent);
+      }
+
+      .diagram--theme {
+        gap: 0;
+      }
+
+      .diagram--theme span {
+        min-width: 52px;
+        min-height: 62px;
+        border-color: var(--ink);
+      }
+
+      .diagram--theme span:first-child {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .api-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0 32px;
+        margin: 24px 0 0;
+        padding: 0;
+      }
+
+      .api-list div {
+        padding: 14px 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .api-list dt {
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      .api-list dd {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .start-code {
+        display: grid;
+        gap: 18px;
+        margin-top: 26px;
+      }
+
+      .start-code figure {
+        margin: 0;
+      }
+
+      .start-code figcaption {
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .manual-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 28px;
+        margin-top: clamp(64px, 10vh, 110px);
+        padding-top: 24px;
+        border-top: 1px solid var(--rule-strong);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .manual-foot a {
+        color: var(--ink);
+      }
+
+      @media (max-width: 820px) {
+        .entry {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .entry-side {
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 20px;
+        }
+
+        .start-list a {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .manual-head {
+          gap: 10px;
+        }
+
+        .manual-head nav {
+          gap: 12px;
+        }
+
+        .manual-lead {
+          font-size: 16px;
+        }
+      }
     </style>
   </head>
   <body>
-    <header class="site-head">
-      <div class="head-inner">
-        <a class="brand" href="#top">Full<span>Scroll</span></a>
-        <nav class="top-links" aria-label="문서 메뉴"><a href="#catalog">Demos</a><a href="#writing">작성 순서</a><a href="../">기본 데모 ↗</a></nav>
-      </div>
+    <header class="manual-head">
+      <a class="manual-brand" href="../">FullScroll</a>
+      <span class="manual-version">1.4.0</span>
+      <nav aria-label="바깥 링크">
+        <a href="https://github.com/m0n9x3/fullscroll">GitHub</a>
+        <a href="https://www.npmjs.com/package/@fullscroll/core">npm</a>
+      </nav>
     </header>
-    <main id="top">
-      <header class="hero">
-        <p class="eyebrow">FullScroll Demos</p>
-        <h1>필요한 패턴을 고르고,<br>선언만 복사하세요.</h1>
-        <p class="lead">FullScroll은 옵션을 많이 조합하는 도구가 아닙니다. 기본 구조를 만들고, 필요한 섹션에 <code>fs-*</code> 선언만 추가하는 방식으로 사용합니다.</p>
-      </header>
 
-      <section class="start" id="writing">
-        <article class="start-copy">
-          <p class="eyebrow">먼저 이 구조로 시작</p>
-          <h2>1. 기본 화면을 먼저 작성</h2>
-          <p>모든 섹션은 기본적으로 세로 한 화면입니다. 가로나 예외 동작이 필요한 곳에만 속성을 붙이세요.</p>
-          <pre><code>&lt;main fs&gt;
+    <main class="manual">
+      <section class="manual-intro">
+        <h1>화면을 한 장씩<br>넘기는 런타임</h1>
+        <p class="manual-lead">세로와 가로 화면을 하나의 경로로 묶습니다. 마크업에는 fs-* 속성만 붙이고, 이동과 진행률, 컨트롤은 FullScroll이 처리합니다. Swiper를 엔진으로 쓰되 슬라이드 클래스는 작성자가 만들지 않습니다.</p>
+
+        <div class="diagram" aria-hidden="true">
+          <span>세로</span>
+          <span class="diagram-group"><i>가로 1</i><i>가로 2</i><i>가로 3</i></span>
+          <span>세로</span>
+        </div>
+        <p class="diagram-caption">section 하나가 화면 한 장, fs-horizon 안의 article이 가로 카드입니다.</p>
+
+        <div class="manual-actions">
+          <a class="btn btn--solid" href="../basic-demo/">기본 데모 열기</a>
+          <a class="btn" href="#features">기능별로 보기</a>
+        </div>
+      </section>
+
+      <section class="manual-section" id="start">
+        <div class="section-head">
+          <h2>먼저 볼 세 개</h2>
+          <p>구조, 자연 크기, 공용 UI. 나머지 기능은 이 세 가지 위에 붙습니다.</p>
+        </div>
+        <ol class="start-list">
+          <li>
+            <a href="../basic-demo/">
+              <span class="start-name">세로와 가로</span>
+              <span class="start-what">section은 화면 한 장, fs-horizon은 가로 카드 묶음</span>
+            </a>
+          </li>
+          <li>
+            <a href="../flow-demo/">
+              <span class="start-name">자연 크기 화면</span>
+              <span class="start-what">내용 높이만큼만 차지하는 구간과 옆 카드와 붙는 구간</span>
+            </a>
+          </li>
+          <li>
+            <a href="../overlay-demo/">
+              <span class="start-name">공용 레이어</span>
+              <span class="start-what">카드는 움직이고 제목과 버튼은 제자리에 남는 가로 그룹</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="manual-section" id="features">
+        <div class="section-head">
+          <h2>기능</h2>
+          <p>각 항목의 데모를 열면 그 동작만 따로 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title">화면 구성</h3>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-horizon</code></p>
+              <h4>가로 카드 묶기</h4>
+              <p class="entry-what">section의 직계 article이 좌우 카드가 됩니다. Swiper 래퍼와 슬라이드 클래스는 런타임이 만듭니다. 가로 그룹의 끝에서 다시 세로로 이어집니다.</p>
+              <p class="entry-when"><span>이럴 때</span>한 화면에서 여러 장을 옆으로 넘기고 싶을 때</p>
+              <details>
+                <summary>마크업 보기</summary>
+                <pre><code>&lt;section fs-horizon&gt;
+  &lt;article&gt;카드 1&lt;/article&gt;
+  &lt;article&gt;카드 2&lt;/article&gt;
+&lt;/section&gt;</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>세로</span><span class="diagram-group"><i>1</i><i>2</i><i>3</i></span><span>세로</span></div>
+              <a class="entry-link" href="../basic-demo/">기본 구조 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-flow</code> <code>fs-flow="prev,next"</code></p>
+              <h4>내용 높이만큼만 차지하는 화면</h4>
+              <p class="entry-what">화면을 100vh로 채우지 않고 내용 높이만 차지합니다. 앞뒤 카드와 나란히 보이게 하려면 fs-flow에 prev, next, footer 같은 값을 적습니다. 화면 높이가 바뀌어도 자동으로 다시 계산합니다.</p>
+              <p class="entry-when"><span>이럴 때</span>짧은 안내, footer, 가로 카드 중 일부만 좁게 보여 줄 때</p>
+              <details>
+                <summary>마크업 보기</summary>
+                <pre><code>&lt;section fs-flow&gt;짧은 안내&lt;/section&gt;
+
+&lt;article fs-flow="prev,next"&gt;앞 카드와 함께&lt;/article&gt;</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>화면</span><span style="min-height:18px">내용</span><span>화면</span></div>
+              <a class="entry-link" href="../flow-demo/">자연 크기 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-overlay</code></p>
+              <h4>가로 위에 남는 공용 UI</h4>
+              <p class="entry-what">fs-overlay 요소는 카드로 세지 않습니다. 제목, 링크, 화살표를 그룹 안에 두면 카드만 움직이고 UI는 제자리에 남습니다. 경로 번호와 점 개수도 실제 카드 수와 맞습니다.</p>
+              <p class="entry-when"><span>이럴 때</span>카드가 바뀌어도 같은 제목과 컨트롤을 유지할 때</p>
+              <details>
+                <summary>마크업 보기</summary>
+                <pre><code>&lt;section fs-horizon&gt;
+  &lt;header fs-overlay&gt;공용 UI&lt;/header&gt;
+  &lt;article&gt;카드 1&lt;/article&gt;
+  &lt;article&gt;카드 2&lt;/article&gt;
+&lt;/section&gt;</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span style="min-width:150px;min-height:14px">공용 헤더</span><span class="diagram-group"><i>1</i><i>2</i><i>3</i></span></div>
+              <a class="entry-link" href="../overlay-demo/">공용 레이어 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-scroll</code> <code>fs-scroll-reset</code></p>
+              <h4>안쪽 글을 먼저 읽기</h4>
+              <p class="entry-what">내부 스크롤이 움직일 공간이 남아 있으면 화면을 넘기지 않습니다. 영역의 끝에 닿은 뒤 새 입력에서 다음 화면으로 이동합니다. 나갈 때 위치를 되돌리려면 fs-scroll-reset을 함께 씁니다.</p>
+              <p class="entry-when"><span>이럴 때</span>약관, 긴 소개, 상세 설명처럼 한 화면에서 읽을 내용이 길 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram diagram--stack" aria-hidden="true"><span>화면</span><span style="min-height:70px">스크롤 영역</span><span>다음 화면</span></div>
+              <a class="entry-link" href="../scroll-demo/">내부 스크롤 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>breakpoint</code></p>
+              <h4>좁은 화면은 일반 문서로</h4>
+              <p class="entry-what">지정한 너비 이하에서는 래퍼를 정리하고 세로 문서로 표시합니다. 작은 화면에 풀페이지 이동을 강제하지 않습니다. 창 너비가 바뀌면 모드를 다시 계산합니다.</p>
+              <p class="entry-when"><span>이럴 때</span>모바일에서 긴 글을 자연스럽게 읽게 하고 싶을 때</p>
+              <details>
+                <summary>옵션 보기</summary>
+                <pre><code>new FullScroll('[fs]', {
+  Swiper,
+  breakpoint: 720
+});</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>1024px<br>FullScroll</span><span class="is-accent">720px<br>문서</span></div>
+              <a class="entry-link" href="../responsive-demo/">반응형 데모</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title">이동 규칙</h3>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-horizon-only</code></p>
+              <h4>세로 입력으로 가로 카드 건너뛰기</h4>
+              <p class="entry-what">위아래 입력이 가로 그룹 안의 카드를 하나씩 넘지 않고 다음 세로 화면으로 바로 갑니다. 가로 카드는 좌우 입력으로만 이동합니다.</p>
+              <p class="entry-when"><span>이럴 때</span>가로 카드가 선택 사항이고 세로 흐름을 짧게 유지하고 싶을 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>세로</span><span class="diagram-group"><i>1</i><i>2</i><i>3</i></span><span class="is-accent">↓ 다음</span></div>
+              <a class="entry-link" href="../horizon-only-demo/">건너뛰기 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-horizon-first</code></p>
+              <h4>다시 들어올 때 첫 카드로</h4>
+              <p class="entry-what">가로 그룹을 나갔다가 다시 들어오면 마지막으로 보던 카드가 아니라 첫 카드부터 시작합니다. 그룹을 소개 화면처럼 쓸 때 맞습니다.</p>
+              <p class="entry-when"><span>이럴 때</span>가로 그룹의 첫 카드가 항상 입구 역할을 할 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>세로</span><span class="diagram-group"><i class="is-accent">1</i><i>2</i><i>3</i></span><span>세로</span></div>
+              <a class="entry-link" href="../horizon-first-demo/">재진입 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-effect</code></p>
+              <h4>전환 효과 고르기</h4>
+              <p class="entry-what">slide, fade, blur, creative, depth, layers, zoom 중에서 고릅니다. 루트에 한 번 지정하거나 특정 가로 그룹에만 다르게 줄 수 있습니다. 효과를 바꿔도 경로 순서는 그대로입니다.</p>
+              <p class="entry-when"><span>이럴 때</span>같은 구조에 다른 분위기의 전환을 입힐 때</p>
+              <details>
+                <summary>마크업 보기</summary>
+                <pre><code>&lt;main fs fs-effect="fade"&gt;
+  &lt;section fs-horizon fs-effect="depth"&gt;…&lt;/section&gt;
+&lt;/main&gt;</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>fade</span><span>depth</span><span class="is-ink">zoom</span></div>
+              <a class="entry-link" href="../effects-demo/">전환 효과 데모</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title">콘텐츠 연출</h3>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-theme</code> <code>themeTarget</code></p>
+              <h4>헤더 색을 화면에 맞추기</h4>
+              <p class="entry-what">현재 화면의 테마 값을 지정한 요소에 그대로 복사합니다. 고정 헤더나 메뉴의 색을 바꾸려고 이벤트를 직접 듣지 않아도 됩니다.</p>
+              <p class="entry-when"><span>이럴 때</span>밝은 화면과 어두운 화면이 섞여 있고 헤더를 고정할 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram diagram--theme" aria-hidden="true"><span>dark</span><span>light</span></div>
+              <a class="entry-link" href="../theme-demo/">헤더 테마 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-step</code> <code>fs-step-current</code></p>
+              <h4>한 화면 안에서 장면 나누기</h4>
+              <p class="entry-what">화면은 그대로 두고 내부 장면만 1, 2, 3으로 진행합니다. 현재 단계가 fs-step-current 값으로 전달되어 CSS로 연출합니다. 장면이 끝난 뒤 다음 입력에서 화면이 넘어갑니다.</p>
+              <p class="entry-when"><span>이럴 때</span>한 화면에서 설명을 단계별로 쌓아 보여 줄 때</p>
+              <details>
+                <summary>마크업 보기</summary>
+                <pre><code>&lt;section fs-step="3" fs-step-reentry="first"&gt;
+  …
+&lt;/section&gt;</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>화면 1</span><span class="diagram-ticks"><i class="is-accent"></i><i></i><i></i></span></div>
+              <a class="entry-link" href="../steps-demo/">단계 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-video</code></p>
+              <h4>보이는 동안만 재생하기</h4>
+              <p class="entry-what">영상이 있는 화면이 활성일 때만 재생을 요청하고, 다른 화면으로 나가면 멈춥니다. 자동 재생이 막히지 않도록 muted와 playsinline을 함께 지정합니다.</p>
+              <p class="entry-when"><span>이럴 때</span>배경 영상이 있는 화면을 여러 장 이어 붙일 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>화면</span><span class="is-ink">▶ video</span><span>화면</span></div>
+              <a class="entry-link" href="../video-demo/">영상 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>createGsapScenes</code></p>
+              <h4>GSAP으로 콘텐츠만 연출하기</h4>
+              <p class="entry-what">화면 이동은 FullScroll이 맡고, 화면 안 요소의 등장과 퇴장만 GSAP으로 연결합니다. 재진입할 때마다 다시 연출할지, 한 번만 할지, 상태를 유지할지 고를 수 있습니다. GSAP은 선택 사항이라 본체 번들에 들어가지 않습니다.</p>
+              <p class="entry-when"><span>이럴 때</span>이동은 그대로 두고 텍스트와 이미지 연출만 더하고 싶을 때</p>
+              <details>
+                <summary>코드 보기</summary>
+                <pre><code>import { createGsapScenes } from '@fullscroll/core/gsap';
+
+createGsapScenes(fullscroll, {
+  gsap,
+  animations: [{ selector: '[data-gsap]', reentry: 'always' }]
+});</code></pre>
+              </details>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span class="is-accent">swiper</span><span>+</span><span>gsap</span></div>
+              <a class="entry-link" href="../gsap-demo/">GSAP 데모</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title">입력과 상태</h3>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>fs-prev</code> <code>fs-next</code> <code>fs-current</code> <code>fs-total</code> <code>fs-progress</code> <code>fs-move</code></p>
+              <h4>버튼과 숫자를 속성으로 연결하기</h4>
+              <p class="entry-what">컨트롤에 속성만 붙이면 클릭 이동, 현재 번호, 전체 수, 진행률이 자동으로 갱신됩니다. 첫 화면과 마지막 화면에서 버튼은 알아서 비활성화됩니다. fs-move는 특정 앵커로 바로 이동합니다.</p>
+              <p class="entry-when"><span>이럴 때</span>하단 내비게이션이나 진행 표시를 직접 만들 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>이전</span><span class="is-accent">2 / 5</span><span>다음</span></div>
+              <a class="entry-link" href="../controls-demo/">컨트롤 데모</a>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-main">
+              <p class="entry-api"><code>mobile</code></p>
+              <h4>모바일 동작 확인</h4>
+              <p class="entry-what">터치, 휠, 키보드가 같은 순서로 움직이는지 확인하는 세로 화면 데모입니다. 내부 스크롤과 재시작까지 한 페이지에 담았습니다.</p>
+              <p class="entry-when"><span>이럴 때</span>실제 기기에서 제스처와 안전 영역을 확인할 때</p>
+            </div>
+            <div class="entry-side">
+              <div class="diagram" aria-hidden="true"><span>1</span><span>2</span><span class="is-accent">3</span></div>
+              <a class="entry-link" href="../mobile/">모바일 데모</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="manual-section" id="begin">
+        <div class="section-head">
+          <h2>시작하기</h2>
+          <p>Swiper는 peer 의존성입니다. 함께 설치하고 런타임에 넘깁니다.</p>
+        </div>
+        <div class="start-code">
+          <figure>
+            <figcaption>설치</figcaption>
+            <pre><code>npm install @fullscroll/core swiper</code></pre>
+          </figure>
+          <figure>
+            <figcaption>초기화</figcaption>
+            <pre><code>import Swiper from 'swiper';
+import 'swiper/css';
+import FullScroll from '@fullscroll/core';
+import '@fullscroll/core/style.css';
+
+new FullScroll('[fs]', {
+  Swiper,
+  dots: true
+});</code></pre>
+          </figure>
+          <figure>
+            <figcaption>마크업</figcaption>
+            <pre><code>&lt;main fs&gt;
   &lt;section&gt;첫 화면&lt;/section&gt;
   &lt;section fs-horizon&gt;
     &lt;article&gt;가로 1&lt;/article&gt;
@@ -101,98 +786,31 @@
   &lt;/section&gt;
   &lt;section&gt;마지막 화면&lt;/section&gt;
 &lt;/main&gt;</code></pre>
-        </article>
-        <aside class="checklist">
-          <p class="eyebrow">작성 순서</p>
-          <h2>세 단계면 충분합니다.</h2>
-          <ul>
-            <li>일반 섹션부터 작성</li>
-            <li>필요한 곳에 <code>fs-*</code> 선언 추가</li>
-            <li>한 번만 초기화</li>
-          </ul>
-          <pre><code>new FullScroll('[fs]', {
-  Swiper,
-  dots: true
-});</code></pre>
-        </aside>
-      </section>
-
-      <section class="catalog" id="catalog">
-        <div class="category">
-          <div class="category-head"><div><p class="eyebrow">Layout</p><h2>페이지 구조</h2><p>세로 흐름을 기준으로, 필요한 구간만 가로 그룹이나 자연 크기 화면으로 바꿉니다.</p></div><span class="count">3 patterns</span></div>
-          <div class="grid">
-            <article class="demo-card"><div class="visual visual-basic"><span class="label">Vertical + Horizontal</span></div><div class="card-body"><h3>기본 세로·가로</h3><p>가로 → 세로 → 가로를 하나의 이동 흐름으로 연결합니다.</p><div class="tags"><code>fs</code><code>fs-horizon</code><code>fs-anchor</code></div><div class="card-actions"><a class="preview-link" href="../basic-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-horizon&gt;
-  &lt;article&gt;1&lt;/article&gt;
-  &lt;article&gt;2&lt;/article&gt;
-&lt;/section&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-flow"><span class="label">Natural Flow</span></div><div class="card-body"><h3>자연 크기 Flow</h3><p>짧은 세로 콘텐츠나 필요한 가로 슬라이드만 자연 크기로 표시합니다.</p><div class="tags"><code>fs-flow</code><code>fs-flow="prev,next"</code></div><div class="card-actions"><a class="preview-link" href="../flow-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-horizon&gt;
-  &lt;article&gt;1&lt;/article&gt;
-  &lt;article fs-flow="prev,next"&gt;2&lt;/article&gt;
-  &lt;article&gt;3&lt;/article&gt;
-  &lt;/section&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-overlay"><span class="label">Shared Overlay</span></div><div class="card-body"><h3>가로 공용 레이어</h3><p>제목·링크·화살표는 고정하고 route에는 실제 슬라이드만 포함합니다.</p><div class="tags"><code>fs-overlay</code><code>moveTo()</code></div><div class="card-actions"><a class="preview-link" href="../overlay-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-horizon&gt;
-  &lt;aside fs-overlay&gt;공용 UI&lt;/aside&gt;
-  &lt;article&gt;1&lt;/article&gt;
-  &lt;article&gt;2&lt;/article&gt;
-&lt;/section&gt;</code></pre></details></div></article>
-          </div>
-        </div>
-
-        <div class="category">
-          <div class="category-head"><div><p class="eyebrow">Motion</p><h2>전환과 이동 규칙</h2><p>화면 전환의 분위기와 가로 그룹이 세로 입력을 처리하는 방식을 고릅니다.</p></div><span class="count">2 patterns</span></div>
-          <div class="grid">
-            <article class="demo-card"><div class="visual visual-effect"><span class="label">Fade · Creative · Depth</span></div><div class="card-body"><h3>슬라이드 전환 효과</h3><p>루트 또는 특정 가로 그룹에만 전환 효과를 지정합니다.</p><div class="tags"><code>fs-effect</code><code>fade</code><code>depth</code></div><div class="card-actions"><a class="preview-link" href="../effects-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;main fs fs-effect="fade"&gt;
-  &lt;section fs-horizon fs-effect="depth"&gt;...&lt;/section&gt;
-&lt;/main&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-options"><span class="label">Only · First</span></div><div class="card-body"><h3>가로 이동 옵션</h3><p>세로 입력으로 가로 내부를 건너뛰거나, 언제나 첫 슬라이드로 재진입합니다.</p><div class="tags"><code>fs-horizon-only</code><code>fs-horizon-first</code></div><div class="card-actions"><a class="preview-link" href="../horizon-only-demo/" target="_blank" rel="noopener">Only Preview ↗</a><a class="preview-link" href="../horizon-first-demo/" target="_blank" rel="noopener">First Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-horizon fs-horizon-only&gt;...&lt;/section&gt;
-&lt;section fs-horizon fs-horizon-first&gt;...&lt;/section&gt;</code></pre></details></div></article>
-          </div>
-        </div>
-
-        <div class="category">
-          <div class="category-head"><div><p class="eyebrow">Scene</p><h2>사이트 연출</h2><p>헤더 색상, 한 화면 안의 단계 연출, 영상 재생과 GSAP 콘텐츠 애니메이션을 섹션 상태에 연결합니다.</p></div><span class="count">4 patterns</span></div>
-          <div class="grid">
-            <article class="demo-card"><div class="visual visual-theme"><span class="label">Header Theme</span></div><div class="card-body"><h3>헤더 테마</h3><p>현재 섹션의 테마 값을 고정 헤더나 퀵 메뉴에 자동 복사합니다.</p><div class="tags"><code>fs-theme</code><code>themeTarget</code></div><div class="card-actions"><a class="preview-link" href="../theme-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-theme="dark"&gt;...&lt;/section&gt;
-
-new FullScroll('[fs]', {
-  Swiper, themeTarget: '#header'
-});</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-step"><span class="label">Scene Steps</span></div><div class="card-body"><h3>한 화면 안의 단계</h3><p>경로와 URL을 바꾸지 않고 CSS 상태만 1 → 2 → 3으로 진행합니다.</p><div class="tags"><code>fs-step</code><code>fs-step-reentry</code></div><div class="card-actions"><a class="preview-link" href="../steps-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-step="3" fs-step-reentry="first"&gt;
-  ...
-&lt;/section&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-video"><span class="label">Active Media</span></div><div class="card-body"><h3>영상 라이프사이클</h3><p>활성 경로에서만 video·Vimeo·YouTube 재생을 요청하고 이탈 시 멈춥니다.</p><div class="tags"><code>fs-video</code><code>muted</code><code>playsinline</code></div><div class="card-actions"><a class="preview-link" href="../video-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-video&gt;
-  &lt;video muted playsinline src="movie.mp4"&gt;&lt;/video&gt;
-&lt;/section&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-gsap"><span class="label">GSAP Scenes</span></div><div class="card-body"><h3>GSAP 콘텐츠 연출</h3><p>Swiper 이동은 유지하고, 내부 요소의 진입·이탈·단계 연출만 GSAP으로 연결합니다.</p><div class="tags"><code>data-gsap</code><code>reentry</code><code>context</code></div><div class="card-actions"><a class="preview-link" href="../gsap-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>import { createGsapScenes } from '@fullscroll/core/gsap';
-createGsapScenes(fullscroll, {
-  gsap,
-  animations: [{ selector: '[data-gsap]', reentry: 'always' }]
-});</code></pre></details></div></article>
-          </div>
-        </div>
-
-        <div class="category">
-          <div class="category-head"><div><p class="eyebrow">Control</p><h2>입력과 운영</h2><p>컨트롤 UI, 내부 스크롤, 반응형 문서 모드와 JavaScript API를 필요한 만큼만 추가합니다.</p></div><span class="count">3 patterns</span></div>
-          <div class="grid">
-            <article class="demo-card"><div class="visual visual-controls"><span class="label">Controls</span></div><div class="card-body"><h3>선언형 컨트롤</h3><p>버튼·현재 번호·전체 수·진행률·특정 경로 이동을 자동 연결합니다.</p><div class="tags"><code>fs-prev</code><code>fs-next</code><code>fs-move</code></div><div class="card-actions"><a class="preview-link" href="../controls-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;button fs-prev&gt;이전&lt;/button&gt;
-&lt;output fs-current&gt;&lt;/output&gt; / &lt;output fs-total&gt;&lt;/output&gt;
-&lt;button fs-next&gt;다음&lt;/button&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-scroll"><span class="label">Inner Scroll</span></div><div class="card-body"><h3>긴 콘텐츠와 내부 스크롤</h3><p>내부 영역을 끝까지 읽은 뒤, 다음 입력에서 다음 경로로 넘어갑니다.</p><div class="tags"><code>fs-scroll</code><code>fs-scroll-reset</code><code>fs-ignore</code></div><div class="card-actions"><a class="preview-link" href="../scroll-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>&lt;section fs-scroll&gt;
-  긴 콘텐츠
-&lt;/section&gt;</code></pre></details></div></article>
-            <article class="demo-card"><div class="visual visual-basic"><span class="label">Responsive</span></div><div class="card-body"><h3>반응형 문서 모드</h3><p>작은 화면에서는 FullScroll 래퍼를 정리하고 자연스러운 일반 문서로 표시합니다.</p><div class="tags"><code>breakpoint</code><code>refresh()</code><code>destroy()</code></div><div class="card-actions"><a class="preview-link" href="../responsive-demo/" target="_blank" rel="noopener">Preview ↗</a></div><details><summary>최소 선언 보기</summary><pre><code>new FullScroll('[fs]', {
-  Swiper,
-  breakpoint: 720
-});</code></pre></details></div></article>
-          </div>
+          </figure>
         </div>
       </section>
 
-      <section class="category" aria-labelledby="api-title">
-        <div class="category-head"><div><p class="eyebrow">JavaScript</p><h2 id="api-title">필요할 때만 API를 사용합니다.</h2><p>퍼블리셔 작업은 대부분 속성 선언으로 끝납니다. 외부 버튼, 비동기 흐름, 동적 콘텐츠에서만 API를 호출하세요.</p></div></div>
-        <div class="api"><div><h3>이동·상태</h3><p><code>next()</code>, <code>prev()</code>, <code>moveTo(anchor, slide)</code>, <code>state</code></p></div><div><h3>생명주기</h3><p><code>refresh()</code>, <code>enable()</code>, <code>disable()</code>, <code>destroy()</code></p></div></div>
+      <section class="manual-section" id="api">
+        <div class="section-head">
+          <h2>API</h2>
+          <p>퍼블리셔 작업은 대부분 속성으로 끝납니다. 외부 버튼이나 동적 콘텐츠에서만 호출합니다.</p>
+        </div>
+        <dl class="api-list">
+          <div><dt>next() · prev()</dt><dd>다음 또는 이전 경로로 이동합니다.</dd></div>
+          <div><dt>moveTo(anchor, slide)</dt><dd>앵커나 인덱스로 이동하고, 가로 카드 번호를 지정할 수 있습니다.</dd></div>
+          <div><dt>state</dt><dd>현재 경로, 전체 수, 이동 중 여부, 반응형 모드를 읽습니다.</dd></div>
+          <div><dt>refresh()</dt><dd>높이와 경로를 다시 계산합니다. 화면 구조가 바뀌었을 때 호출합니다.</dd></div>
+          <div><dt>enable() · disable()</dt><dd>이동을 잠시 켜거나 끕니다.</dd></div>
+          <div><dt>destroy()</dt><dd>래퍼와 이벤트를 정리하고 원래 마크업으로 되돌립니다.</dd></div>
+        </dl>
       </section>
-      <footer>FullScroll Demos · 각 Preview는 독립된 실제 예제 페이지로 열립니다.</footer>
+
+      <footer class="manual-foot">
+        <a href="../../FEATURES.html">기능 문서</a>
+        <a href="../../AI_GUIDE.html">AI 가이드</a>
+        <a href="../../CHANGELOG.html">변경 기록</a>
+        <a href="https://github.com/m0n9x3/fullscroll">저장소</a>
+      </footer>
     </main>
   </body>
 </html>

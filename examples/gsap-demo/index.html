@@ -3,47 +3,49 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FullScroll GSAP 콘텐츠 연출 데모</title>
+    <title>GSAP 콘텐츠 연출 · FullScroll</title>
     <link rel="stylesheet" href="../vendor/swiper/swiper-bundle.min.css">
     <link rel="stylesheet" href="../../dist/fullscroll.css">
+    <link rel="stylesheet" href="../demo-kit.css">
     <style>
-      :root { color-scheme: dark; }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; background: #0b1020; color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
-      .toolbar { position: fixed; top: 18px; left: 50%; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; width: min(94vw, 760px); transform: translateX(-50%); }
-      .toolbar a, .toolbar button { min-height: 34px; padding: 7px 11px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 999px; background: rgb(15 23 42 / 75%); color: #e2e8f0; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; backdrop-filter: blur(12px); }
-      .toolbar a[aria-current="true"] { border-color: #c4b5fd; background: #7c3aed; color: #fff; }
-      .toolbar .title { margin-right: 4px; color: #c4b5fd; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
-      .panel { position: relative; display: grid; min-height: 100vh; min-height: 100dvh; place-items: center; overflow: hidden; padding: 12vw; text-align: center; }
-      .panel::before { position: absolute; width: 44vw; height: 44vw; border-radius: 50%; background: rgb(124 58 237 / 18%); content: ''; filter: blur(8px); }
-      .copy { position: relative; z-index: 1; max-width: 760px; }
-      .copy > * { margin: 0; }
-      .eyebrow { margin-bottom: 14px !important; color: #c4b5fd; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-      h1, h2 { margin-bottom: 17px !important; font-size: clamp(42px, 8vw, 104px); line-height: .96; letter-spacing: -.08em; }
-      p { color: #cbd5e1; font-size: clamp(16px, 2vw, 21px); line-height: 1.55; }
-      .intro { background: radial-gradient(circle at 18% 28%, #312e81, transparent 40%), #0f172a; }
-      .story { background: radial-gradient(circle at 78% 32%, #0f766e, transparent 42%), #172554; }
-      .gallery { background: #111827; }
-      .gallery > article { display: grid; min-height: 100%; place-items: center; padding: 12vw; text-align: center; }
-      .gallery-one { background: linear-gradient(135deg, #1e1b4b, #4338ca); }
-      .gallery-two { background: linear-gradient(135deg, #164e63, #0f766e); }
-      .gallery-three { background: linear-gradient(135deg, #581c87, #be185d); }
-      .step-stage { position: relative; z-index: 1; width: min(82vw, 820px); min-height: 190px; margin-top: 34px; }
-      .step-card { padding: 20px 24px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 18px; background: rgb(15 23 42 / 55%); box-shadow: 0 18px 60px rgb(0 0 0 / 22%); }
-      .step-card + .step-card { margin-top: 12px; }
-      .step-card strong { display: block; margin-bottom: 5px; color: #f0abfc; }
-      .footer-copy { background: linear-gradient(135deg, #0f172a, #312e81); }
-      @media (max-width: 640px) {
-        .toolbar { top: 10px; }
-        .toolbar .title { flex-basis: 100%; text-align: center; }
-        .panel, .gallery > article { padding: 22vw 9vw; }
-        h1, h2 { font-size: clamp(42px, 14vw, 78px); }
+      .step-cards {
+        display: grid;
+        gap: 8px;
+        margin-top: 26px;
+        max-width: 620px;
+      }
+
+      .step-cards div {
+        display: flex;
+        gap: 16px;
+        padding: 14px 16px;
+        border: 1px solid var(--rule);
+        background: rgb(255 255 255 / 6%);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .step-cards span {
+        flex: 0 0 32px;
+        color: var(--accent);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .gallery-card {
+        justify-content: flex-end;
       }
     </style>
   </head>
   <body>
+    <header class="demo-bar" fs-ignore>
+      <a href="../docs/">전체 데모</a>
+      <span class="demo-bar__title">GSAP 콘텐츠 연출</span>
+      <span class="demo-bar__hint">이동은 Swiper, 장면은 GSAP</span>
+    </header>
+
     <nav class="toolbar" fs-ignore aria-label="GSAP 재진입 정책">
-      <span class="title">GSAP reentry</span>
+      <span>reentry</span>
       <a data-reentry="always" href="?reentry=always#intro">always</a>
       <a data-reentry="once" href="?reentry=once#intro">once</a>
       <a data-reentry="preserve" href="?reentry=preserve#intro">preserve</a>
@@ -52,52 +54,60 @@
     </nav>
 
     <main fs>
-      <section class="panel intro" fs-anchor="intro">
+      <section class="sheet" fs-anchor="intro">
+        <p class="route"><strong>01</strong> 시작</p>
         <div class="copy">
-          <p class="eyebrow" data-gsap>FullScroll + GSAP</p>
-          <h1 data-gsap>이동은 Swiper,<br>장면은 GSAP.</h1>
-          <p data-gsap>페이지 이동 계약은 그대로 두고, 내부 콘텐츠만 선택적으로 연출합니다.</p>
+          <h1>이동은 그대로,<br>장면만 연출합니다</h1>
+          <p class="lead" data-gsap>페이지 이동은 FullScroll이 맡고, 화면 안의 요소 등장과 퇴장만 GSAP으로 연결합니다. 아래 막대에서 재진입 정책을 바꿔 보세요.</p>
+          <dl class="keys" data-gsap>
+            <div><dt>always</dt><dd>들어올 때마다 다시 연출</dd></div>
+            <div><dt>once</dt><dd>한 번만 연출</dd></div>
+            <div><dt>preserve</dt><dd>연출 상태를 그대로 유지</dd></div>
+          </dl>
         </div>
       </section>
 
-      <section class="panel story" fs-anchor="story" fs-step="3" fs-step-reentry="preserve">
+      <section class="sheet sheet--ink" fs-anchor="story" fs-step="3" fs-step-reentry="preserve">
+        <p class="route"><strong>02</strong> 한 화면 · 장면 3개</p>
         <div class="copy">
-          <p class="eyebrow" data-gsap>FullScroll steps</p>
-          <h2 data-gsap>한 화면 안에서<br>장면이 이어집니다.</h2>
-          <div class="step-stage">
-            <div class="step-card" data-gsap><strong>STEP 1</strong>첫 장면이 표시됩니다.</div>
-            <div class="step-card" data-gsap><strong>STEP 2</strong>다음 입력에서 두 번째 장면이 더해집니다.</div>
-            <div class="step-card" data-gsap><strong>STEP 3</strong>마지막 입력 뒤 다음 경로로 이동합니다.</div>
+          <h2 data-gsap>같은 화면에서<br>내용이 이어집니다</h2>
+          <div class="step-cards">
+            <div><span>1</span><p data-gsap>첫 장면이 표시됩니다. 아래로 한 번 내려도 화면은 그대로입니다.</p></div>
+            <div><span>2</span><p data-gsap>두 번째 장면이 더해집니다. 단계 값은 fs-step-current로 전달됩니다.</p></div>
+            <div><span>3</span><p data-gsap>세 번째 장면 뒤 다음 입력에서 다음 화면으로 이동합니다.</p></div>
           </div>
         </div>
       </section>
 
-      <section class="gallery" fs-horizon fs-anchor="gallery" aria-label="가로 GSAP 장면">
-        <article class="gallery-one">
+      <section fs-horizon fs-anchor="gallery" aria-label="가로 GSAP 장면">
+        <article class="sheet sheet--accent gallery-card">
+          <p class="route"><strong>03</strong> 가로 1 / 3</p>
           <div class="copy">
-            <p class="eyebrow" data-gsap>Horizontal 01</p>
-            <h2 data-gsap>가로 슬라이드도<br>같은 방식입니다.</h2>
+            <h2 data-gsap>가로 슬라이드도<br>같은 방식입니다</h2>
+            <p class="lead" data-gsap>슬라이드가 활성일 때 그 안의 요소만 연출합니다.</p>
           </div>
         </article>
-        <article class="gallery-two">
+        <article class="sheet sheet--ink gallery-card">
+          <p class="route"><strong>04</strong> 가로 2 / 3</p>
           <div class="copy">
-            <p class="eyebrow" data-gsap>Horizontal 02</p>
-            <h2 data-gsap>슬라이드 내부만<br>움직입니다.</h2>
+            <h2 data-gsap>슬라이드 내부만<br>움직입니다</h2>
+            <p class="lead" data-gsap>컨테이너 이동과 콘텐츠 연출이 서로의 타이밍을 빼앗지 않습니다.</p>
           </div>
         </article>
-        <article class="gallery-three">
+        <article class="sheet sheet--paper2 gallery-card">
+          <p class="route"><strong>05</strong> 가로 3 / 3</p>
           <div class="copy">
-            <p class="eyebrow" data-gsap>Horizontal 03</p>
-            <h2 data-gsap>Swiping과<br>충돌하지 않습니다.</h2>
+            <h2 data-gsap>스와이프와<br>충돌하지 않습니다</h2>
+            <p class="lead" data-gsap>연출은 이동이 끝난 시점을 기준으로 실행됩니다.</p>
           </div>
         </article>
       </section>
 
-      <section class="panel footer-copy" fs-anchor="outro">
+      <section class="sheet" fs-anchor="outro">
+        <p class="route"><strong>06</strong> 정리</p>
         <div class="copy">
-          <p class="eyebrow" data-gsap>Cleanup</p>
-          <h2 data-gsap>refresh와 destroy에서도<br>장면을 정리합니다.</h2>
-          <p data-gsap>GSAP은 선택적으로 로드되며 FullScroll 배포 번들에는 포함되지 않습니다.</p>
+          <h2 data-gsap>refresh와 destroy에서도<br>장면을 정리합니다</h2>
+          <p class="lead" data-gsap>GSAP은 선택 사항입니다. FullScroll 배포 번들에는 포함되지 않고, 이 데모에서만 따로 불러옵니다.</p>
         </div>
       </section>
     </main>
@@ -128,8 +138,8 @@
         animations: [{
           selector: '[data-gsap]',
           prepare: 'gsap',
-          from: { autoAlpha: 0, y: 32 },
-          to: { autoAlpha: 1, y: 0, duration: 0.72, ease: 'power3.out', stagger: 0.08 },
+          from: { autoAlpha: 0, y: 28 },
+          to: { autoAlpha: 1, y: 0, duration: 0.62, ease: 'power2.out', stagger: 0.07 },
           at: { initial: 'manual', enter: 'change', leave: 'transitionstart' },
           reentry,
         }],

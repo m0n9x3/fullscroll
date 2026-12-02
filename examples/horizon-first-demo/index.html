@@ -1,4 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FullScroll Horizon First 데모</title><link rel="stylesheet" href="../vendor/swiper/swiper-bundle.min.css"><link rel="stylesheet" href="../../dist/fullscroll.css"><link rel="stylesheet" href="../demo-kit.css"></head><body>
-<p class="demo-note" fs-ignore><strong>fs-horizon-first</strong> · 가로 3까지 이동한 뒤 세로 페이지로 나가고 다시 돌아와 보세요. 항상 첫 슬라이드부터 시작합니다.</p><p class="demo-links" fs-ignore><a href="../docs/">문서로 돌아가기</a></p>
-<main fs><section class="panel blue"><div><h1>이전 페이지</h1></div></section><section fs-horizon fs-horizon-first><article class="panel teal"><div><h2>First 1</h2><p>다른 세로 페이지에서 재진입하면 항상 이 화면입니다.</p></div></article><article class="panel orange"><div><h2>First 2</h2><p>좌우로 마지막까지 이동해 보세요.</p></div></article><article class="panel purple"><div><h2>First 3</h2><p>아래로 나갔다가 위로 돌아오면 First 1이 됩니다.</p></div></article></section><section class="panel light"><div><h2>다음 페이지</h2><p>위로 이동해 재진입 규칙을 확인하세요.</p></div></section></main>
-<script src="../vendor/swiper/swiper-bundle.min.js"></script><script src="../../dist/fullscroll.js"></script><script>new FullScroll('[fs]',{Swiper,dots:true,history:true});</script></body></html>
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>첫 카드로 재진입 · FullScroll</title>
+    <link rel="stylesheet" href="../vendor/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../../dist/fullscroll.css">
+    <link rel="stylesheet" href="../demo-kit.css">
+  </head>
+  <body>
+    <header class="demo-bar" fs-ignore>
+      <a href="../docs/">전체 데모</a>
+      <span class="demo-bar__title">첫 카드로 재진입</span>
+      <span class="demo-bar__hint">←→로 끝까지 간 뒤 ↓, 다시 ↑</span>
+    </header>
+
+    <main fs>
+      <section class="sheet">
+        <p class="route"><strong>01</strong> 이전 페이지</p>
+        <div class="copy">
+          <h1>돌아오면<br>항상 첫 카드</h1>
+          <p class="lead">다음 가로 그룹에는 fs-horizon-first가 붙어 있습니다. 세로 페이지를 나갔다가 다시 들어오면 첫 카드부터 시작합니다.</p>
+          <dl class="keys">
+            <div><dt>→</dt><dd>끝 카드까지</dd></div>
+            <div><dt>↓</dt><dd>다음 페이지로</dd></div>
+            <div><dt>↑</dt><dd>첫 카드로 재진입</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section fs-horizon fs-horizon-first aria-label="첫 카드로 돌아오는 가로 그룹">
+        <article class="sheet sheet--ink">
+          <p class="route"><strong>02</strong> 가로 1 / 3</p>
+          <div class="copy">
+            <h2>재진입 지점</h2>
+            <p class="lead">다른 세로 페이지에서 돌아오면 항상 이 카드입니다.</p>
+          </div>
+        </article>
+        <article class="sheet sheet--paper2">
+          <p class="route"><strong>03</strong> 가로 2 / 3</p>
+          <div class="copy">
+            <h2>가운데 카드</h2>
+            <p class="lead">좌우로 지나가는 카드입니다. 재진입 위치에는 영향이 없습니다.</p>
+          </div>
+        </article>
+        <article class="sheet sheet--accent">
+          <p class="route"><strong>04</strong> 가로 3 / 3</p>
+          <div class="copy">
+            <h2>마지막 카드</h2>
+            <p class="lead">여기까지 온 뒤 아래로 나갔다가 위로 돌아오면 첫 카드가 보입니다.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="sheet">
+        <p class="route"><strong>05</strong> 다음 페이지</p>
+        <div class="copy">
+          <h2>나갔다가<br>돌아와 보세요</h2>
+          <p class="lead">위로 올라오면 마지막으로 보던 카드가 아니라 첫 카드에서 다시 시작합니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="../vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="../../dist/fullscroll.js"></script>
+    <script>new FullScroll('[fs]', { Swiper, dots: true, history: true });</script>
+  </body>
+</html>

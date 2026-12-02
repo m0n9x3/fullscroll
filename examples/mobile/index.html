@@ -215,15 +215,20 @@
 </style>
     <style>
       :root {
-        color-scheme: dark;
-        font-family: Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        --fs-dot-size: 7px;
-        --fs-dot-gap: 8px;
-        --fs-dot-color: rgb(255 255 255 / 32%);
-        --fs-dot-active-color: #fff;
-        --fs-dot-outline: #111;
-        --fs-viewport-offset-top: 0px;
-        --fs-viewport-offset-bottom: 0px;
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --paper: #f2f0e9;
+        --paper-2: #e7e4da;
+        --ink: #15171b;
+        --muted: #656a61;
+        --rule: #d1cdc0;
+        --accent: #1e3fd0;
+        --fs-dot-size: 3px;
+        --fs-dot-gap: 7px;
+        --fs-dot-target: 24px;
+        --fs-dot-color: #b7b3a6;
+        --fs-dot-active-color: var(--ink);
+        --fs-dot-outline: var(--accent);
       }
 
       * {
@@ -233,51 +238,68 @@
       html,
       body {
         margin: 0;
-        background: #090b10;
       }
 
       body {
-        color: #fff;
+        color: var(--ink);
+        background: var(--paper);
+        font-size: 16px;
+        line-height: 1.7;
+        word-break: keep-all;
+        -webkit-font-smoothing: antialiased;
       }
 
       .demo-status {
         position: fixed;
-        top: max(18px, env(safe-area-inset-top));
-        right: 20px;
-        left: 20px;
-        z-index: 50;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 60;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        color: rgb(255 255 255 / 72%);
-        font-size: 10px;
-        letter-spacing: 0.13em;
-        pointer-events: none;
+        height: 52px;
+        padding: 0 22px;
+        border-bottom: 1px solid var(--rule);
+        background: var(--paper);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+      }
+
+      .demo-status strong {
+        font-weight: 500;
       }
 
       .demo-status output {
+        color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
 
       .demo-controls {
         position: fixed;
-        bottom: max(18px, env(safe-area-inset-bottom));
-        left: 20px;
+        right: 0;
+        bottom: 0;
+        left: 0;
         z-index: 60;
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 12px;
+        min-height: 58px;
+        padding: 8px 18px max(8px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--rule);
+        background: var(--paper);
       }
 
       .demo-controls button {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        border: 1px solid rgb(255 255 255 / 28%);
-        border-radius: 50%;
-        color: #fff;
-        background: rgb(8 10 15 / 48%);
+        min-height: 36px;
+        padding: 6px 12px;
+        border: 1px solid var(--ink);
+        border-radius: 0;
+        background: transparent;
+        color: var(--ink);
         font: inherit;
+        font-size: 13px;
       }
 
       .demo-controls button:disabled {
@@ -285,277 +307,187 @@
       }
 
       .demo-controls progress {
-        width: 74px;
-        height: 4px;
-        accent-color: #fff;
+        flex: 1;
+        height: 3px;
+        border: 0;
+        accent-color: var(--ink);
       }
 
       .mobile-panel {
-        position: relative;
         display: flex;
         width: 100%;
         min-height: 100vh;
         min-height: 100dvh;
         flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
+        justify-content: space-between;
+        gap: 30px;
         overflow: hidden;
-        padding: max(76px, calc(env(safe-area-inset-top) + 58px)) 26px max(62px, calc(env(safe-area-inset-bottom) + 42px));
+        padding: calc(52px + 34px) 24px calc(58px + 44px);
+        background: var(--paper);
       }
 
-      .mobile-panel::after {
-        position: absolute;
-        inset: 54px 14px 18px;
-        z-index: -1;
-        border: 1px solid rgb(255 255 255 / 15%);
-        border-radius: 28px;
-        content: '';
-      }
-
-      .step {
-        position: absolute;
-        right: 28px;
-        bottom: 32px;
-        color: rgb(255 255 255 / 42%);
-        font-size: 64px;
-        font-weight: 800;
-        letter-spacing: -0.08em;
-      }
-
-      .kicker {
-        margin: 0 0 18px;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 0.17em;
+      .route {
+        margin: 0;
+        padding-top: 10px;
+        border-top: 1px solid currentColor;
+        color: var(--muted);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 11px;
       }
 
       h1,
       h2 {
-        max-width: 340px;
+        max-width: 12ch;
         margin: 0;
-        font-size: clamp(48px, 14vw, 66px);
-        line-height: 0.98;
-        letter-spacing: -0.07em;
-        word-break: keep-all;
-      }
-
-      .description {
-        max-width: 315px;
-        margin: 24px 0 0;
-        color: rgb(255 255 255 / 72%);
-        font-size: 15px;
-        line-height: 1.65;
-        word-break: keep-all;
-      }
-
-      .gesture {
-        position: absolute;
-        bottom: 34px;
-        left: 28px;
-        width: 44px;
-        height: 44px;
-        border: 1px solid rgb(255 255 255 / 38%);
-        border-radius: 50%;
-        font-size: 22px;
-        line-height: 40px;
-        text-align: center;
-        animation: gesture 1.6s ease-in-out infinite;
-      }
-
-      .opening-a {
-        background: linear-gradient(155deg, #ff634f, #f04474);
-      }
-
-      .opening-b {
-        background: linear-gradient(155deg, #704cff, #3c35b5);
-      }
-
-      .opening-c {
-        background: radial-gradient(circle at 80% 18%, #506180, #121724 58%);
-      }
-
-      .vertical-panel {
-        color: #171717;
-        background: #f1ebdf;
-      }
-
-      .vertical-panel::after {
-        border-color: rgb(0 0 0 / 14%);
-      }
-
-      .vertical-panel .step {
-        color: rgb(0 0 0 / 18%);
-      }
-
-      .metric-grid {
-        display: grid;
-        width: 100%;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin-top: 38px;
-      }
-
-      .metric-grid div {
-        display: flex;
-        min-height: 92px;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 14px;
-        border: 1px solid rgb(0 0 0 / 14%);
-        border-radius: 16px;
-      }
-
-      .metric-grid strong {
-        font-size: 28px;
-      }
-
-      .metric-grid span {
-        font-size: 10px;
-      }
-
-      .reading-panel {
-        justify-content: stretch;
-        padding-right: 16px;
-        padding-left: 16px;
-        background: #087c68;
-      }
-
-      .reading-scroll {
-        width: 100%;
-        padding: 22px 12px 60px;
-        border: 1px solid rgb(255 255 255 / 18%);
-        border-radius: 24px;
-        background: rgb(0 0 0 / 10%);
-      }
-
-      .reading-scroll .step {
-        position: static;
-        display: block;
-        margin-bottom: 22px;
-        font-size: 42px;
-      }
-
-      .reading-scroll h2 {
-        font-size: clamp(42px, 12vw, 58px);
-      }
-
-      .reading-card {
-        display: flex;
-        min-height: 230px;
-        flex-direction: column;
-        justify-content: flex-end;
-        margin-top: 14px;
-        padding: 24px;
-        border-radius: 20px;
-        color: #14201d;
-        background: #d8f56c;
-      }
-
-      .reading-card:nth-of-type(2) {
-        background: #77e8d0;
-      }
-
-      .reading-card.final-card {
-        background: #fff;
-      }
-
-      .reading-card small {
-        margin-bottom: auto;
-        font-size: 9px;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-      }
-
-      .reading-card strong {
-        font-size: 24px;
+        font-size: clamp(38px, 11vw, 54px);
+        font-weight: 600;
+        line-height: 1;
         letter-spacing: -0.04em;
       }
 
+      .description {
+        max-width: 34ch;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .keys {
+        display: grid;
+        gap: 8px;
+        margin: 26px 0 0;
+        padding: 0;
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .keys div {
+        display: flex;
+        gap: 12px;
+      }
+
+      .keys dt {
+        min-width: 52px;
+        color: var(--accent);
+      }
+
+      .keys dd {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .ink-panel {
+        --muted: #a6a89f;
+        --rule: rgb(242 240 233 / 18%);
+        --accent: #9db1ff;
+        color: #f0ede4;
+        background: var(--ink);
+      }
+
+      .accent-panel {
+        --muted: rgb(255 255 255 / 74%);
+        --rule: rgb(255 255 255 / 28%);
+        --accent: #fff;
+        color: #fff;
+        background: var(--accent);
+      }
+
+      .paper2-panel {
+        background: var(--paper-2);
+      }
+
+      .reading-panel {
+        justify-content: flex-start;
+        overflow-y: auto;
+      }
+
+      .reading-card {
+        margin-top: 14px;
+        padding: 18px 20px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+      }
+
+      .reading-card strong {
+        display: block;
+        font-size: 17px;
+        font-weight: 600;
+      }
+
       .reading-card p {
-        margin: 8px 0 0;
-        font-size: 13px;
-        line-height: 1.55;
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
       }
 
-      .ending-a {
-        background: #087dcc;
+      .reading-card.is-last {
+        border-color: var(--paper);
+        background: transparent;
       }
 
-      .ending-b {
-        color: #1b1304;
-        background: #ffbd2e;
-      }
-
-      .ending-b::after {
-        border-color: rgb(0 0 0 / 14%);
-      }
-
-      .ending-b .description {
-        color: rgb(0 0 0 / 58%);
-      }
-
-      .ending-b .step {
-        color: rgb(0 0 0 / 18%);
-      }
-
-      .ending-c {
-        background: #0a0a0b;
+      .reading-card.is-last strong,
+      .reading-card.is-last p {
+        color: inherit;
       }
 
       #restart {
-        display: inline-block;
-        margin-top: 34px;
-        padding: 14px 20px;
-        border: 0;
-        border-radius: 999px;
-        color: #111;
-        background: #fff;
-        font: inherit;
-        font-size: 13px;
-        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        margin-top: 28px;
+        padding: 8px 16px;
+        border: 1px solid currentColor;
+        color: inherit;
+        font-size: 14px;
         text-decoration: none;
       }
 
-      [fs][fs-ready] .mobile-panel > :not(.reading-scroll) {
-        opacity: 0;
-        transform: translateY(22px);
-        transition: opacity 380ms ease, transform 560ms ease;
-      }
-
-      [fs][fs-ready] .mobile-panel[fs-active] > :not(.reading-scroll),
-      [fs][fs-ready] [fs-horizon] > .fs-horizon-wrapper > .mobile-panel[fs-active] > * {
-        opacity: 1;
-        transform: none;
+      #restart:hover {
+        background: var(--paper);
+        color: var(--ink);
       }
 
       .fs-nav {
-        position: absolute;
-        z-index: 20;
-        display: flex;
-        gap: var(--fs-dot-gap);
+        padding: 9px 10px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
       }
 
       .fs-nav-vertical {
         top: auto;
         right: 22px;
-        bottom: max(24px, env(safe-area-inset-bottom));
+        bottom: calc(58px + 16px);
         flex-direction: row;
         transform: none;
       }
 
       .fs-nav-horizon {
-        bottom: max(25px, env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%);
+        bottom: calc(58px + 16px);
+        gap: 6px;
+      }
+
+      .fs-nav::before {
+        align-self: center;
+        color: var(--muted);
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 10px;
+        line-height: 1;
+        content: '화면';
+      }
+
+      .fs-nav-horizon::before {
+        content: '카드';
       }
 
       .fs-dot {
-        width: var(--fs-dot-size);
-        height: var(--fs-dot-size);
+        width: 16px;
+        height: 3px;
         margin: 0;
         padding: 0;
         border: 0;
-        border-radius: 999px;
+        border-radius: 0;
         background: var(--fs-dot-color);
         cursor: pointer;
         appearance: none;
@@ -563,7 +495,7 @@
 
       .fs-dot[aria-current='true'] {
         background: var(--fs-dot-active-color);
-        transform: scale(1.25);
+        transform: none;
       }
 
       .fs-dot:focus-visible {
@@ -571,30 +503,15 @@
         outline-offset: 3px;
       }
 
-      @keyframes gesture {
-        0%,
-        100% {
-          transform: translateY(4px);
-        }
-        50% {
-          transform: translateY(-5px);
-        }
-      }
-
       @media (min-width: 721px) {
         .mobile-panel {
-          padding-right: max(26px, calc((100vw - 430px) / 2));
-          padding-left: max(26px, calc((100vw - 430px) / 2));
-        }
-
-        .mobile-panel::after {
-          right: max(14px, calc((100vw - 460px) / 2));
-          left: max(14px, calc((100vw - 460px) / 2));
+          padding-right: max(24px, calc((100vw - 430px) / 2));
+          padding-left: max(24px, calc((100vw - 430px) / 2));
         }
 
         .demo-status {
-          right: max(20px, calc((100vw - 430px) / 2));
-          left: max(20px, calc((100vw - 430px) / 2));
+          padding-right: max(22px, calc((100vw - 430px) / 2));
+          padding-left: max(22px, calc((100vw - 430px) / 2));
         }
       }
 
@@ -602,102 +519,100 @@
         [fs] .swiper-wrapper {
           transition-duration: 0ms !important;
         }
-
-        .gesture {
-          animation: none;
-        }
       }
     </style>
   </head>
   <body>
-    <div class="demo-status" fs-ignore>
-      <strong>FULLSCROLL · MOBILE</strong>
+    <div class="demo-status">
+      <strong>FullScroll 모바일</strong>
       <output aria-live="polite"><span fs-current>1</span> / <span fs-total>8</span></output>
     </div>
 
-    <nav class="demo-controls" aria-label="FullScroll 경로 이동">
-      <button type="button" fs-prev aria-label="이전 경로">←</button>
+    <nav class="demo-controls" aria-label="화면 이동">
+      <button type="button" fs-prev>이전</button>
       <progress fs-progress aria-label="전체 진행률"></progress>
-      <button type="button" fs-next aria-label="다음 경로">→</button>
+      <button type="button" fs-next>다음</button>
     </nav>
 
     <main fs>
-      <section id="opening" fs-horizon fs-anchor="opening" aria-label="오프닝 가로 슬라이드">
-        <article class="mobile-panel opening-a">
-          <span class="step">01</span>
-          <p class="kicker">SWIPE UP</p>
-          <h1>모바일도<br>한 번에 한 장</h1>
-          <p class="description">화면을 위로 밀어 다음 장으로 이동해 보세요.</p>
-          <span class="gesture" aria-hidden="true">↑</span>
+      <section id="opening" fs-horizon fs-anchor="opening" aria-label="오프닝 가로 카드">
+        <article class="mobile-panel">
+          <p class="route">01 세로로 시작</p>
+          <div>
+            <h1>밀면 한 장씩<br>넘어갑니다</h1>
+            <p class="description">화면을 위로 밀어 다음 장으로 이동하세요.</p>
+          </div>
         </article>
-        <article class="mobile-panel opening-b">
-          <span class="step">02</span>
-          <p class="kicker">HORIZONTAL ROUTE</p>
-          <h2>위로 밀어도<br>가로 장면 전환</h2>
-          <p class="description">화면 방향과 이동 경로를 FullScroll이 분리해서 처리합니다.</p>
+        <article class="mobile-panel ink-panel">
+          <p class="route">02 가로 1 / 3</p>
+          <div>
+            <h2>가로 구간에서는<br>옆으로 넘어갑니다</h2>
+            <p class="description">세로로 밀어도 가로 카드는 좌우로 이동합니다. 방향과 경로를 FullScroll이 나눠 처리합니다.</p>
+          </div>
         </article>
-        <article class="mobile-panel opening-c">
-          <span class="step">03</span>
-          <p class="kicker">ONE GESTURE</p>
-          <h2>연속으로 밀어도<br>한 장씩 정확하게</h2>
-          <p class="description">이 장의 다음 순서는 세로 페이지입니다.</p>
+        <article class="mobile-panel accent-panel">
+          <p class="route">03 가로 3 / 3</p>
+          <div>
+            <h2>가로가 끝나면<br>다시 세로로</h2>
+            <p class="description">이 카드 다음은 세로 화면입니다.</p>
+          </div>
         </article>
       </section>
 
-      <section fs-anchor="vertical" class="mobile-panel vertical-panel">
-        <span class="step">04</span>
-        <p class="kicker">VERTICAL PAGE</p>
-        <h2>가로에서<br>세로로 자연스럽게</h2>
-        <div class="metric-grid">
-          <div><strong>1</strong><span>제스처</span></div>
-          <div><strong>1</strong><span>페이지</span></div>
-          <div><strong>0</strong><span>추가 클래스</span></div>
+      <section fs-anchor="vertical" class="mobile-panel paper2-panel">
+        <p class="route">04 세로 화면</p>
+        <div>
+          <h2>가로와 세로는<br>한 경로입니다</h2>
+          <dl class="keys">
+            <div><dt>1 제스처</dt><dd>1 화면</dd></div>
+            <div><dt>0 클래스</dt><dd>작성자가 추가할 것</dd></div>
+            <div><dt>같은 순서</dt><dd>터치, 휠, 키보드</dd></div>
+          </dl>
         </div>
       </section>
 
-      <section fs-anchor="reading" fs-scroll fs-scroll-reset class="mobile-panel reading-panel">
-        <div class="reading-scroll">
-          <span class="step">05</span>
-          <p class="kicker">INNER SCROLL</p>
-          <h2>카드 안을<br>먼저 읽습니다</h2>
-          <p class="description">아래 카드를 스크롤해 보세요. 카드의 끝에 도착한 후 새 제스처를 해야 다음 장으로 이동합니다.</p>
-
+      <section fs-anchor="reading" fs-scroll fs-scroll-reset class="mobile-panel reading-panel ink-panel">
+        <p class="route">05 내부 스크롤</p>
+        <div>
+          <h2>긴 글은<br>안쪽에서 먼저</h2>
+          <p class="description">아래 글을 스크롤해 보세요. 끝에 도착한 뒤 새로 밀어야 다음 화면으로 넘어갑니다.</p>
           <div class="reading-card">
-            <small>SCROLL AREA · 01</small>
-            <strong>내부 스크롤 우선</strong>
-            <p>움직일 공간이 남아 있으면 페이지 전환을 실행하지 않습니다.</p>
+            <strong>움직일 공간이 남아 있으면</strong>
+            <p>페이지를 넘기지 않고 이 영역의 글을 먼저 스크롤합니다.</p>
           </div>
           <div class="reading-card">
-            <small>SCROLL AREA · 02</small>
-            <strong>경계 자동 판단</strong>
-            <p>맨 아래와 맨 위에서만 FullScroll의 이동 경로로 제어권을 넘깁니다.</p>
+            <strong>맨 위와 맨 아래에서만</strong>
+            <p>경계에 닿았을 때 다음 화면 또는 이전 화면으로 제어권을 넘깁니다.</p>
           </div>
-          <div class="reading-card final-card">
-            <small>SCROLL AREA · 03</small>
-            <strong>한 번 더 밀어보세요</strong>
-            <p>이 카드의 끝에서 손을 떼고 다시 위로 밀면 마지막 가로 그룹으로 갑니다.</p>
+          <div class="reading-card is-last">
+            <strong>한 번 더 밀어 보세요</strong>
+            <p>이 글이 끝입니다. 새 제스처에서 마지막 가로 그룹으로 이동합니다.</p>
           </div>
         </div>
       </section>
 
-      <section fs-horizon fs-anchor="ending" aria-label="엔딩 가로 슬라이드">
-        <article class="mobile-panel ending-a">
-          <span class="step">06</span>
-          <p class="kicker">HORIZONTAL AGAIN</p>
-          <h2>세로 다음에<br>다시 가로</h2>
-          <p class="description">콘텐츠 구조가 바뀌어도 입력 방식은 그대로입니다.</p>
+      <section fs-horizon fs-anchor="ending" aria-label="엔딩 가로 카드">
+        <article class="mobile-panel accent-panel">
+          <p class="route">06 가로 1 / 3</p>
+          <div>
+            <h2>세로 다음에<br>다시 가로</h2>
+            <p class="description">구조가 바뀌어도 입력 방식은 같습니다.</p>
+          </div>
         </article>
-        <article class="mobile-panel ending-b">
-          <span class="step">07</span>
-          <p class="kicker">TOUCH + WHEEL + KEY</p>
-          <h2>입력은 달라도<br>경로는 하나</h2>
-          <p class="description">터치, 휠, 키보드가 모두 같은 순서로 이동합니다.</p>
+        <article class="mobile-panel paper2-panel">
+          <p class="route">07 가로 2 / 3</p>
+          <div>
+            <h2>입력은 달라도<br>순서는 하나</h2>
+            <p class="description">터치, 휠, 키보드가 모두 같은 순서로 이동합니다.</p>
+          </div>
         </article>
-        <article class="mobile-panel ending-c">
-          <span class="step">08</span>
-          <p class="kicker">FULLSCROLL 1.4.0</p>
-          <h2>모바일 동작<br>데모 완료</h2>
-          <a id="restart" href="#opening" fs-move>처음부터 다시 보기</a>
+        <article class="mobile-panel ink-panel">
+          <p class="route">08 가로 3 / 3</p>
+          <div>
+            <h2>모바일 동작<br>데모 끝</h2>
+            <p class="description">처음 화면으로 돌아가 다시 확인할 수 있습니다.</p>
+            <a id="restart" href="#opening" fs-move>처음으로</a>
+          </div>
         </article>
       </section>
     </main>
