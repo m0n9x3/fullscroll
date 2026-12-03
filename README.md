@@ -2,7 +2,7 @@
 
 세로 화면과 가로 카드가 번갈아 나오는 사이트를 위한 바닐라 JavaScript 컨트롤러입니다. Swiper 14를 애니메이션 엔진으로 쓰지만, 작성자는 Swiper 래퍼나 슬라이드 클래스를 만들지 않습니다. 화면 경로, 입력, 컨트롤, 상태를 FullScroll이 하나로 묶습니다.
 
-[데모 16개](https://m0n9x3.github.io/fullscroll/examples/) · [기능 큐시트](https://m0n9x3.github.io/fullscroll/examples/docs/) · [전체 레퍼런스](FEATURES.md)
+[데모 17개](https://m0n9x3.github.io/fullscroll/examples/) · [기능 큐시트](https://m0n9x3.github.io/fullscroll/examples/docs/) · [전체 레퍼런스](FEATURES.md)
 
 ```text
 SECTION 01 ─→ HORIZON 1 · 2 · 3 ─→ SECTION 02 ─→ FOOTER
@@ -111,7 +111,7 @@ fullscroll.setEffect('lead', 'zoom'); // 다음 전환부터 적용, null이면 
 | --- | --- | --- |
 | **README** | 처음 설치하는 퍼블리셔 | 설치, 최소 마크업, 컨트롤, 데모 입구 |
 | [FEATURES.md](FEATURES.md) | 기능을 끝까지 써야 하는 퍼블리셔 | 전체 선언, 옵션, API, 이벤트, 검증된 동작 |
-| [AI_GUIDE.md](AI_GUIDE.md) | 사이트에 적용하거나 코어를 고치는 AI 작업자 | 불변 계약, 적용 순서, 충돌 점검, 검증 시나리오 |
+| [AI_GUIDE.md](AI_GUIDE.md) | 사이트에 적용하거나 코어를 고치는 AI 작업자 | 최소 완성본, 프레임워크 연동, 함정, 충돌 점검, 검증 시나리오 |
 | [ROADMAP.md](ROADMAP.md) | 다음 범위를 정하는 사람 | 완료 단계, 후보, 보류, 승격 기준 |
 | [CHANGELOG.md](CHANGELOG.md) | 버전 차이를 확인하는 사람 | 배포별 변경 기록 |
 
