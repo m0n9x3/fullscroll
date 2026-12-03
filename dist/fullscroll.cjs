@@ -26,6 +26,124 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
+// src/effects.js
+var STATIC_EFFECTS = Object.freeze({
+  slide: { effect: "slide" },
+  fade: { effect: "fade", fadeEffect: { crossFade: true } },
+  blur: { effect: "fade", fadeEffect: { crossFade: true } },
+  zoom: {
+    effect: "creative",
+    creativeEffect: {
+      prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
+      next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
+    }
+  }
+});
+var DIRECTIONAL_EFFECTS = /* @__PURE__ */ new Set(["creative", "depth", "layers"]);
+function translate(direction, offset, depth = 0) {
+  return direction === "vertical" ? [0, offset, depth] : [offset, 0, depth];
+}
+function directionalEffect(effect, direction) {
+  if (effect === "creative") {
+    return {
+      effect: "creative",
+      creativeEffect: {
+        prev: { translate: translate(direction, "-20%", -240), scale: 0.9, opacity: 0 },
+        next: { translate: translate(direction, "100%"), opacity: 0 }
+      }
+    };
+  }
+  if (effect === "depth") {
+    return {
+      effect: "creative",
+      creativeEffect: {
+        perspective: true,
+        limitProgress: 1,
+        prev: { translate: [0, 0, -520], scale: 0.88, opacity: 0.14 },
+        next: { translate: translate(direction, "94%", -80), scale: 0.98, opacity: 0 }
+      }
+    };
+  }
+  return {
+    effect: "creative",
+    creativeEffect: {
+      limitProgress: 2,
+      prev: { translate: translate(direction, "-110%", -260), rotate: [0, 0, -12], opacity: 0 },
+      next: { translate: translate(direction, "110%", -260), rotate: [0, 0, 12], opacity: 0 }
+    }
+  };
+}
+var CREATIVE_ENTRY_DEFAULTS = Object.freeze({
+  translate: [0, 0, 0],
+  rotate: [0, 0, 0],
+  scale: 1,
+  opacity: 1
+});
+var CREATIVE_OVERRIDE_KEYS = Object.freeze(["translate", "rotate", "scale", "opacity"]);
+function normalizeCreativeEntry(entry = {}) {
+  return {
+    ...entry,
+    translate: [...entry.translate ?? CREATIVE_ENTRY_DEFAULTS.translate],
+    rotate: [...entry.rotate ?? CREATIVE_ENTRY_DEFAULTS.rotate],
+    scale: entry.scale ?? CREATIVE_ENTRY_DEFAULTS.scale,
+    opacity: entry.opacity ?? CREATIVE_ENTRY_DEFAULTS.opacity
+  };
+}
+function mergeCreativeOverride(entry, override = {}) {
+  if (!override) return entry;
+  const merged = { ...entry };
+  if (override.translate !== void 0) merged.translate = [...override.translate];
+  if (override.rotate !== void 0) merged.rotate = [...override.rotate];
+  if (override.scale !== void 0) merged.scale = override.scale;
+  if (override.opacity !== void 0) merged.opacity = override.opacity;
+  return merged;
+}
+function creativeParams(effect, direction, overrides = null) {
+  let params;
+  if (effect === "slide") {
+    params = {
+      prev: { translate: translate(direction, "-100%") },
+      next: { translate: translate(direction, "100%") }
+    };
+  } else if (effect === "fade" || effect === "blur") {
+    params = {
+      prev: { opacity: 0 },
+      next: { opacity: 0 }
+    };
+  } else if (effect === "zoom") {
+    params = STATIC_EFFECTS.zoom.creativeEffect;
+  } else {
+    params = directionalEffect(effect, direction).creativeEffect;
+  }
+  return {
+    // Swiper가 extendParams로 채워 주는 값들입니다. 런타임에 통째로 교체할 때도
+    // 이 값들이 없으면 progressMultiplier가 undefined가 되어 변환이 NaN이 됩니다.
+    limitProgress: 1,
+    progressMultiplier: 1,
+    perspective: true,
+    ...params,
+    prev: mergeCreativeOverride(normalizeCreativeEntry(params.prev), overrides?.prev),
+    next: mergeCreativeOverride(normalizeCreativeEntry(params.next), overrides?.next)
+  };
+}
+function isEffectName(value) {
+  return typeof value === "string" && (Object.hasOwn(STATIC_EFFECTS, value) || DIRECTIONAL_EFFECTS.has(value));
+}
+function resolveEffect(value, fallback = "slide") {
+  return isEffectName(value) ? value : fallback;
+}
+function effectOptions(name, direction = "horizontal") {
+  const effect = resolveEffect(name);
+  return DIRECTIONAL_EFFECTS.has(effect) ? directionalEffect(effect, direction) : STATIC_EFFECTS[effect];
+}
+function creativeEffect(name, direction = "horizontal", overrides = null) {
+  return creativeParams(resolveEffect(name), direction, overrides);
+}
+function creativeEffectOptions(name, direction = "horizontal", overrides = null) {
+  return { effect: "creative", creativeEffect: creativeEffect(name, direction, overrides) };
+}
+var EFFECT_NAMES = Object.freeze([...Object.keys(STATIC_EFFECTS), ...DIRECTIONAL_EFFECTS]);
+
 // src/config.js
 var VERSION = "1.4.0";
 var INTERACTIVE_SELECTOR = 'input, textarea, select, option, button, [contenteditable="true"], [contenteditable=""]';
@@ -52,7 +170,8 @@ var DEFAULTS = Object.freeze({
   Swiper: null,
   labels: DEFAULT_LABELS,
   verticalSwiper: {},
-  horizontalSwiper: {}
+  horizontalSwiper: {},
+  effects: {}
 });
 var STEP_REENTRIES = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
 function formatLabel(template, values = {}) {
@@ -71,6 +190,28 @@ function requireNumber(value, name, { positive = false } = {}) {
   if (!valid) {
     const range = positive ? "0\uBCF4\uB2E4 \uD070 \uC720\uD55C\uD55C \uC22B\uC790" : "0 \uC774\uC0C1\uC758 \uC720\uD55C\uD55C \uC22B\uC790";
     throw new TypeError(`[FullScroll] ${name}\uC740 ${range}\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+  }
+}
+function requireEffectOverrides(effects) {
+  requireObject(effects, "effects");
+  for (const [name, override] of Object.entries(effects)) {
+    if (!isEffectName(name)) {
+      throw new TypeError(`[FullScroll] effects\uC758 ${name}\uC740 ${EFFECT_NAMES.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+    }
+    requireObject(override, `effects.${name}`);
+    for (const [side, entry] of Object.entries(override)) {
+      if (side !== "prev" && side !== "next") {
+        throw new TypeError(`[FullScroll] effects.${name}\uC758 ${side}\uB294 prev \uB610\uB294 next\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+      }
+      requireObject(entry, `effects.${name}.${side}`);
+      for (const key of Object.keys(entry)) {
+        if (!CREATIVE_OVERRIDE_KEYS.includes(key)) {
+          throw new TypeError(
+            `[FullScroll] effects.${name}.${side}.${key}\uC740 ${CREATIVE_OVERRIDE_KEYS.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`
+          );
+        }
+      }
+    }
   }
 }
 function createOptions(options = {}) {
@@ -98,6 +239,9 @@ function createOptions(options = {}) {
     labels: {
       ...DEFAULT_LABELS,
       ...options.labels ?? {}
+    },
+    effects: {
+      ...options.effects ?? {}
     }
   };
   requireNumber(resolved.speed, "speed");
@@ -114,6 +258,7 @@ function createOptions(options = {}) {
   if (!STEP_REENTRIES.has(resolved.stepReentry)) {
     throw new TypeError("[FullScroll] stepReentry\uB294 preserve, first, last \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.");
   }
+  requireEffectOverrides(resolved.effects);
   for (const [key, value] of Object.entries(resolved.labels)) {
     if (typeof value !== "string" || !value.trim()) {
       throw new TypeError(`[FullScroll] labels.${key}\uB294 \uBE44\uC5B4 \uC788\uC9C0 \uC54A\uC740 \uBB38\uC790\uC5F4\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
@@ -685,114 +830,6 @@ function createInputController({
   return Object.freeze({ attach, detach, scheduleWheelUnlock });
 }
 
-// src/effects.js
-var STATIC_EFFECTS = Object.freeze({
-  slide: { effect: "slide" },
-  fade: { effect: "fade", fadeEffect: { crossFade: true } },
-  blur: { effect: "fade", fadeEffect: { crossFade: true } },
-  zoom: {
-    effect: "creative",
-    creativeEffect: {
-      prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
-      next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
-    }
-  }
-});
-var DIRECTIONAL_EFFECTS = /* @__PURE__ */ new Set(["creative", "depth", "layers"]);
-function translate(direction, offset, depth = 0) {
-  return direction === "vertical" ? [0, offset, depth] : [offset, 0, depth];
-}
-function directionalEffect(effect, direction) {
-  if (effect === "creative") {
-    return {
-      effect: "creative",
-      creativeEffect: {
-        prev: { translate: translate(direction, "-20%", -240), scale: 0.9, opacity: 0 },
-        next: { translate: translate(direction, "100%"), opacity: 0 }
-      }
-    };
-  }
-  if (effect === "depth") {
-    return {
-      effect: "creative",
-      creativeEffect: {
-        perspective: true,
-        limitProgress: 1,
-        prev: { translate: [0, 0, -520], scale: 0.88, opacity: 0.14 },
-        next: { translate: translate(direction, "94%", -80), scale: 0.98, opacity: 0 }
-      }
-    };
-  }
-  return {
-    effect: "creative",
-    creativeEffect: {
-      limitProgress: 2,
-      prev: { translate: translate(direction, "-110%", -260), rotate: [0, 0, -12], opacity: 0 },
-      next: { translate: translate(direction, "110%", -260), rotate: [0, 0, 12], opacity: 0 }
-    }
-  };
-}
-var CREATIVE_ENTRY_DEFAULTS = Object.freeze({
-  translate: [0, 0, 0],
-  rotate: [0, 0, 0],
-  scale: 1,
-  opacity: 1
-});
-function normalizeCreativeEntry(entry = {}) {
-  return {
-    ...entry,
-    translate: [...entry.translate ?? CREATIVE_ENTRY_DEFAULTS.translate],
-    rotate: [...entry.rotate ?? CREATIVE_ENTRY_DEFAULTS.rotate],
-    scale: entry.scale ?? CREATIVE_ENTRY_DEFAULTS.scale,
-    opacity: entry.opacity ?? CREATIVE_ENTRY_DEFAULTS.opacity
-  };
-}
-function creativeParams(effect, direction) {
-  let params;
-  if (effect === "slide") {
-    params = {
-      prev: { translate: translate(direction, "-100%") },
-      next: { translate: translate(direction, "100%") }
-    };
-  } else if (effect === "fade" || effect === "blur") {
-    params = {
-      prev: { opacity: 0 },
-      next: { opacity: 0 }
-    };
-  } else if (effect === "zoom") {
-    params = STATIC_EFFECTS.zoom.creativeEffect;
-  } else {
-    params = directionalEffect(effect, direction).creativeEffect;
-  }
-  return {
-    // Swiper가 extendParams로 채워 주는 값들입니다. 런타임에 통째로 교체할 때도
-    // 이 값들이 없으면 progressMultiplier가 undefined가 되어 변환이 NaN이 됩니다.
-    limitProgress: 1,
-    progressMultiplier: 1,
-    perspective: true,
-    ...params,
-    prev: normalizeCreativeEntry(params.prev),
-    next: normalizeCreativeEntry(params.next)
-  };
-}
-function isEffectName(value) {
-  return typeof value === "string" && (Object.hasOwn(STATIC_EFFECTS, value) || DIRECTIONAL_EFFECTS.has(value));
-}
-function resolveEffect(value, fallback = "slide") {
-  return isEffectName(value) ? value : fallback;
-}
-function effectOptions(name, direction = "horizontal") {
-  const effect = resolveEffect(name);
-  return DIRECTIONAL_EFFECTS.has(effect) ? directionalEffect(effect, direction) : STATIC_EFFECTS[effect];
-}
-function creativeEffect(name, direction = "horizontal") {
-  return creativeParams(resolveEffect(name), direction);
-}
-function creativeEffectOptions(name, direction = "horizontal") {
-  return { effect: "creative", creativeEffect: creativeEffect(name, direction) };
-}
-var EFFECT_NAMES = Object.freeze([...Object.keys(STATIC_EFFECTS), ...DIRECTIONAL_EFFECTS]);
-
 // src/routes.js
 var FLOW_RELATIONS = /* @__PURE__ */ new Set(["prev", "next"]);
 var STEP_REENTRIES2 = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
@@ -1011,6 +1048,7 @@ function toPublicRoute(route) {
     anchor: route.anchor,
     page: route.page,
     slide: route.slide,
+    effect: route.effect,
     flow: route.flow,
     flowFooter: route.flowFooter,
     flowEnterSide: route.flowEnterSide,
@@ -1605,7 +1643,7 @@ function markFlowRoutes(routes) {
     }
   }
 }
-function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn }) {
+function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn, ignoreHorizontalDefault }) {
   const wrapper = document.createElement("div");
   wrapper.className = "swiper-wrapper fs-horizon-wrapper";
   horizon.wrapper = wrapper;
@@ -1625,12 +1663,17 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
   if (hasFlowSlide && hasSlideEffects) {
     warn("fs-flow \uC2AC\uB77C\uC774\uB4DC\uAC00 \uC788\uB294 \uAC00\uB85C \uADF8\uB8F9\uC5D0\uC11C\uB294 \uC2AC\uB77C\uC774\uB4DC\uBCC4 fs-effect\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
   }
+  if (!hasFlowSlide && !horizon.effect && (hasSlideEffects || ignoreHorizontalDefault)) {
+    warn(
+      "\uADF8\uB8F9\uC5D0 fs-effect\uAC00 \uC5C6\uC73C\uBA74 \uADF8\uB8F9\uC73C\uB85C \uB4E4\uC5B4\uC624\uB294 \uC138\uB85C \uC804\uD658\uC740 \uCD95 \uAE30\uBCF8\uAC12\uC744 \uC4F0\uACE0, \uCE74\uB4DC \uD6A8\uACFC\uC640 \uAC00\uB85C \uAE30\uBCF8\uAC12(horizontalSwiper.effect)\uC740 \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    );
+  }
   const perSlideEffect = !hasFlowSlide && hasSlideEffects;
   horizon.perSlideEffect = perSlideEffect;
   const effect = hasFlowSlide ? "slide" : horizon.effect ?? horizontalEffect;
   horizon.runtimeEffect = effect;
   horizon.page.setAttribute("fs-effect-active", effect);
-  const effectConfig = perSlideEffect ? creativeEffectOptions(effect, "horizontal") : effectOptions(effect, "horizontal");
+  const effectConfig = perSlideEffect ? creativeEffectOptions(effect, "horizontal", options.effects?.[effect] ?? null) : effectOptions(effect, "horizontal");
   const initialSlide = currentRoute.pageIndex === horizon.pageIndex && currentRoute.slideIndex !== null ? currentRoute.slideIndex : 0;
   horizon.swiper = new Swiper(horizon.page, {
     ...options.horizontalSwiper,
@@ -1653,7 +1696,7 @@ function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, perSl
   runtime.perSlideRoot = perSlideRoot && !hasFlowPage;
   runtime.rootEffect = hasFlowPage ? "slide" : rootEffect;
   const initialPageIndex = runtime.footerRoute && currentRoute.flowFooter ? runtime.footerRoute.pageIndex - 1 : currentRoute.pageIndex;
-  const effectConfig = runtime.perSlideRoot ? creativeEffectOptions(runtime.rootEffect, "vertical") : effectOptions(runtime.rootEffect, "vertical");
+  const effectConfig = runtime.perSlideRoot ? creativeEffectOptions(runtime.rootEffect, "vertical", options.effects?.[runtime.rootEffect] ?? null) : effectOptions(runtime.rootEffect, "vertical");
   return new Swiper(runtime.rootViewport, {
     ...options.verticalSwiper,
     ...effectConfig,
@@ -1679,6 +1722,7 @@ function mountRuntime({
   Swiper,
   options,
   readEffect: readEffect2,
+  ignoreHorizontalDefault = false,
   warn
 }) {
   const runtime = createRuntime(root, routes);
@@ -1717,7 +1761,15 @@ function mountRuntime({
   try {
     for (const horizon of horizons.values()) {
       runtime.horizons.push(horizon);
-      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn });
+      mountHorizon({
+        horizon,
+        currentRoute,
+        horizontalEffect,
+        Swiper,
+        options,
+        warn,
+        ignoreHorizontalDefault
+      });
     }
     rootSwiper = mountRootSwiper({
       runtime,
@@ -1858,6 +1910,7 @@ var FullScroll = class {
     }
     this.root = root;
     this.options = createOptions(options);
+    this.explicitHorizontalDefault = options.horizontalSwiper?.effect !== void 0 && options.effect === void 0;
     this.Swiper = this.options.Swiper ?? globalThis.Swiper;
     if (typeof this.Swiper !== "function") {
       throw new Error(
@@ -1881,6 +1934,7 @@ var FullScroll = class {
     this.generatedNodes = [];
     this.readyOnce = false;
     this.flowView = null;
+    this.activeEffect = null;
     this.transitionVersion = 0;
     this.mediaRestore = null;
     this.flowObserver = null;
@@ -2007,34 +2061,42 @@ var FullScroll = class {
     return "slide";
   }
   /**
-   * 슬라이드별 fs-effect가 있는 축은 creative transporter를 씁니다.
-   * 이동 직전에 목적지 슬라이드의 효과 파라미터로 바꿔, 전환 한 번이
-   * 그 슬라이드의 효과로 시작되게 합니다.
+   * 지금 전환에 쓸 축과 효과를 정합니다. 효과를 쓰지 않는 전환이면 null입니다.
    */
-  applyTransitionEffect(origin, destination) {
-    if (!this.runtime) return;
+  resolveTransitionEffect(origin, destination) {
+    if (!this.runtime) return null;
     if (origin.flowFooter || destination.flowFooter) {
-      if (this.runtime.perSlideRoot) {
-        this.applyAxisEffect(this.rootSwiper, this.root, "slide", "vertical");
-      }
-      return;
+      if (!this.runtime.perSlideRoot) return null;
+      return { swiper: this.rootSwiper, element: this.root, effect: "slide", direction: "vertical" };
     }
     const horizontal = origin.pageIndex === destination.pageIndex && destination.slideIndex !== null;
     if (horizontal) {
       const horizon2 = this.horizons.get(destination.pageIndex);
-      if (!horizon2?.perSlideEffect) return;
-      const effect2 = destination.effect ?? horizon2.runtimeEffect;
-      this.applyAxisEffect(horizon2.swiper, horizon2.page, effect2, "horizontal");
-      return;
+      if (!horizon2?.perSlideEffect) return null;
+      return {
+        swiper: horizon2.swiper,
+        element: horizon2.page,
+        effect: destination.effect ?? horizon2.runtimeEffect,
+        direction: "horizontal"
+      };
     }
-    if (!this.runtime.perSlideRoot) return;
+    if (!this.runtime.perSlideRoot) return null;
     const horizon = this.horizons.get(destination.pageIndex);
     const effect = (destination.slideIndex === null ? destination.effect : horizon?.flowSlide ? "slide" : horizon?.effect) ?? this.runtime.rootEffect;
-    this.applyAxisEffect(this.rootSwiper, this.root, effect, "vertical");
+    return { swiper: this.rootSwiper, element: this.root, effect, direction: "vertical" };
   }
-  applyAxisEffect(swiper, element, effect, direction) {
+  /**
+   * 슬라이드별 fs-effect가 있는 축은 creative transporter를 씁니다.
+   * 이동 직전에 목적지 슬라이드의 효과 파라미터로 바꿔, 전환 한 번이
+   * 그 슬라이드의 효과로 시작되게 합니다. 축 효과가 바뀌었으면 effectchange를 보냅니다.
+   */
+  applyTransitionEffect({ swiper, element, effect, direction }, detail) {
     if (swiper?.params) {
-      swiper.params.creativeEffect = creativeEffect(effect, direction);
+      swiper.params.creativeEffect = creativeEffect(
+        effect,
+        direction,
+        this.options.effects[effect] ?? null
+      );
       if (typeof swiper.setTransition === "function" && typeof swiper.setTranslate === "function") {
         swiper.setTransition(0);
         swiper.setTranslate(swiper.translate);
@@ -2042,6 +2104,9 @@ var FullScroll = class {
       }
     }
     element?.setAttribute("fs-effect-active", effect);
+    if (this.activeEffect === effect) return;
+    this.activeEffect = effect;
+    this.emit("effectchange", detail);
   }
   setupControls() {
     this.controls?.destroy();
@@ -2103,11 +2168,13 @@ var FullScroll = class {
         Swiper: this.Swiper,
         options: this.options,
         readEffect: (value, fallback) => this.readEffect(value, fallback),
+        ignoreHorizontalDefault: this.explicitHorizontalDefault,
         warn: (message) => this.warn(message)
       });
       this.runtime = mounted.runtime;
       this.rootSwiper = mounted.rootSwiper;
       this.flowView = mounted.flowView;
+      this.activeEffect = this.runtime.rootEffect;
     } catch (error) {
       this.restoreSnapshots();
       throw error;
@@ -2149,6 +2216,7 @@ var FullScroll = class {
     this.active = false;
     this.moving = false;
     this.flowView = null;
+    this.activeEffect = null;
     this.routeState.syncMedia(null);
   }
   async goToRoute(targetIndex, { trigger = "api", updateHistory = true, instant = false } = {}) {
@@ -2171,11 +2239,13 @@ var FullScroll = class {
     const origin = this.routes[this.currentIndex];
     const destination = this.routes[nextIndex];
     const direction = nextIndex > this.currentIndex ? "next" : "prev";
+    const transitionEffect = this.resolveTransitionEffect(origin, destination);
     const detail = {
       origin: this.publicRoute(origin),
       destination: this.publicRoute(destination),
       direction,
-      trigger
+      trigger,
+      effect: transitionEffect?.effect ?? null
     };
     const transitionVersion = this.transitionVersion;
     if (!this.emit("beforechange", detail, true)) {
@@ -2184,7 +2254,9 @@ var FullScroll = class {
     if (this.destroyed || !this.active || transitionVersion !== this.transitionVersion) {
       return false;
     }
-    this.applyTransitionEffect(origin, destination);
+    if (transitionEffect) {
+      this.applyTransitionEffect(transitionEffect, detail);
+    }
     this.moving = true;
     this.root.setAttribute("fs-moving", "");
     this.root.setAttribute("fs-direction", direction);
@@ -2399,6 +2471,43 @@ var FullScroll = class {
     const candidates = this.routes.filter((route) => route.pageIndex === pageIndex);
     const candidateIndex = clamp(Number(slideIndex) || 0, 0, candidates.length - 1);
     return this.goToRoute(candidates[candidateIndex].index, options);
+  }
+  /**
+   * 페이지 효과를 나중에 바꿉니다. 축 설정이 달라지면 현재 위치를 유지한 채
+   * 런타임을 다시 만들어, 다음 전환부터 새 효과가 적용됩니다.
+   */
+  setEffect(target, effect = null) {
+    if (this.destroyed) return false;
+    if (this.moving) {
+      this.warn("\uC804\uD658\uC774 \uB05D\uB09C \uB4A4\uC5D0 \uD6A8\uACFC\uB97C \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.");
+      return false;
+    }
+    let pageIndex = null;
+    if (typeof target === "string") {
+      pageIndex = this.anchorMap.get(target) ?? null;
+    } else if (Number.isInteger(target)) {
+      pageIndex = clamp(target, 0, this.pages.length - 1);
+    }
+    if (pageIndex === null) {
+      this.warn(`\uD6A8\uACFC\uB97C \uBC14\uAFC0 \uD398\uC774\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: ${String(target)}`);
+      return false;
+    }
+    let resolved = null;
+    if (effect !== null && effect !== void 0) {
+      resolved = String(effect).trim().toLowerCase();
+      if (!isEffectName(resolved)) {
+        this.warn(`effect\uB294 ${EFFECT_NAMES.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
+        return false;
+      }
+    }
+    const page = this.pages[pageIndex];
+    if (resolved) {
+      page.setAttribute("fs-effect", resolved);
+    } else {
+      page.removeAttribute("fs-effect");
+    }
+    if (this.active || this.responsive) this.refresh();
+    return true;
   }
   nextWithinHorizon(trigger) {
     const current = this.routes[this.currentIndex];

@@ -54,6 +54,16 @@ new FullScroll('[fs]', {
 });
 ```
 
+전환 효과는 루트에 하나를 고정하지 않고 슬라이드마다 지정합니다. 전환은 들어가는 슬라이드의 `fs-effect`를 따릅니다.
+
+```html
+<section fs-anchor="lead" fs-effect="fade">…</section>
+```
+
+```js
+fullscroll.setEffect('lead', 'zoom'); // 다음 전환부터 적용, null이면 지움
+```
+
 루트 바로 아래 `section`은 세로 화면 한 장입니다. `[fs-horizon]`의 직계 요소 자식은 가로 카드가 됩니다. `[fs-overlay]`를 붙인 직계 자식은 카드로 세지 않고 그룹 위에 남습니다.
 
 ## 자주 쓰는 선언

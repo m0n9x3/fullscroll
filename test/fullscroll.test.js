@@ -481,7 +481,8 @@ describe('FullScroll 1.4.0', () => {
     expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, '100%', 0]);
   });
 
-  it('applies per-slide effects inside a horizontal group', async () => {
+    it('applies per-slide effects inside a horizontal group', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     const root = mount(`
       <main fs>
         <section fs-horizon fs-anchor="h">
@@ -570,6 +571,7 @@ describe('FullScroll 1.4.0', () => {
   });
 
   it('ignores the horizontal default when entering a group', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const root = mount(`
       <main fs>
         <section fs-anchor="a" fs-effect="zoom">A</section>
@@ -582,10 +584,132 @@ describe('FullScroll 1.4.0', () => {
     `);
     const instance = create(root, { horizontalSwiper: { effect: 'fade' } });
 
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '그룹으로 들어오는 세로 전환은 축 기본값을 쓰고, 카드 효과와 가로 기본값(horizontalSwiper.effect)은 쓰지 않습니다',
+      ),
+    );
+
     await instance.moveTo('h');
 
     expect(root.getAttribute('fs-effect-active')).toBe('slide');
     expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, '100%', 0]);
+  });
+
+  it('changes a page effect at runtime with setEffect', () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-anchor="one">One</section>
+        <section fs-anchor="two">Two</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    expect(instance.runtime.perSlideRoot).toBe(false);
+    expect(instance.setEffect('two', 'zoom')).toBe(true);
+    expect(instance.routes[1].effect).toBe('zoom');
+    expect(instance.runtime.perSlideRoot).toBe(true);
+    expect(FakeSwiper.instances.at(-1).options.effect).toBe('creative');
+
+    expect(instance.setEffect('two', null)).toBe(true);
+    expect(instance.routes[1].effect).toBe(null);
+    expect(instance.runtime.perSlideRoot).toBe(false);
+    expect(FakeSwiper.instances.at(-1).options.effect).toBe('slide');
+  });
+
+  it('refuses unknown pages and effects in setEffect', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="one">One</section><section>Two</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    expect(instance.setEffect('missing', 'zoom')).toBe(false);
+    expect(instance.setEffect('one', 'glow')).toBe(false);
+    expect(instance.routes[0].effect).toBe(null);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('찾을 수 없습니다'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('effect는'));
+  });
+
+  it('merges effect overrides into the creative presets', async () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-anchor="one">One</section>
+        <section fs-anchor="two" fs-effect="zoom">Two</section>
+      </main>
+    `);
+    const instance = create(root, {
+      effects: { zoom: { next: { scale: 1.4, opacity: 0.2 } } },
+    });
+
+    await instance.moveTo('two');
+
+    const params = instance.rootSwiper.params.creativeEffect;
+    expect(params.next.scale).toBe(1.4);
+    expect(params.next.opacity).toBe(0.2);
+    // 프리셋에서 덮지 않은 값은 그대로 남습니다.
+    expect(params.next.translate).toEqual([0, 0, -500]);
+    expect(params.prev.scale).toBe(0.65);
+  });
+
+  it('rejects unknown effect override keys', () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="one">One</section><section>Two</section>
+      </main>
+    `);
+
+    expect(() => create(root, { effects: { glow: {} } })).toThrow('glow');
+    expect(() => create(root, { effects: { zoom: { side: {} } } })).toThrow('side');
+    expect(() => create(root, { effects: { zoom: { next: { zoom: 1 } } } })).toThrow(
+      'effects.zoom.next.zoom',
+    );
+  });
+
+  it('reports the applied effect in details and emits effectchange', async () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-anchor="one" fs-effect="fade">One</section>
+        <section fs-anchor="two" fs-effect="zoom">Two</section>
+        <section fs-anchor="three">Three</section>
+      </main>
+    `);
+    const instance = create(root);
+    const started = [];
+    const changed = [];
+    root.addEventListener('fullscroll:transitionstart', (event) =>
+      started.push(event.detail.effect),
+    );
+    root.addEventListener('fullscroll:effectchange', (event) =>
+      changed.push(event.detail.effect),
+    );
+
+    await instance.moveTo('two');
+    await instance.moveTo('three');
+
+    expect(started).toEqual(['zoom', 'slide']);
+    expect(changed).toEqual(['zoom', 'slide']);
+    expect(instance.state.current.effect).toBe(null);
+  });
+
+  it('rejects moves while a transition is running', async () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="one">One</section>
+        <section fs-anchor="two">Two</section>
+        <section fs-anchor="three">Three</section>
+      </main>
+    `);
+    const instance = create(root, { speed: 30 });
+
+    const first = instance.moveTo('two');
+    expect(await instance.moveTo('three')).toBe(false);
+    expect(instance.setEffect('three', 'fade')).toBe(false);
+    expect(await first).toBe(true);
+    expect(instance.state.current.anchor).toBe('two');
+    expect(instance.routes[2].effect).toBe(null);
   });
 
   it('warns when fs-effect is set on an overlay', () => {

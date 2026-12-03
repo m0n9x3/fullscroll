@@ -91,6 +91,133 @@ test('applies the blur filter for a page that asks for it', async ({ page }) => 
   await expect(page.locator('#p3')).toHaveCSS('filter', 'blur(24px)');
 });
 
+test('skips the transition and the blur filter under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await ready(page);
+
+  await moveTo(page, 'p4');
+
+  await expect(page.locator('[fs]')).toHaveAttribute('fs-effect-active', 'blur');
+  await expect(page.locator('#p3')).toHaveCSS('filter', 'none');
+  await expect(page.locator('#p4')).toHaveCSS('filter', 'none');
+  expect(errors).toEqual([]);
+});
+
+test('keeps the axis default when entering a group without an effect', async ({ page }) => {
+  const errors = await ready(page);
+  const root = page.locator('[fs]');
+
+  await moveTo(page, 'n');
+
+  await expect(page.locator('#n1')).toHaveClass(/swiper-slide-active/);
+  await expect(root).toHaveAttribute('fs-effect-active', 'slide');
+
+  const state = await page.evaluate(() => {
+    const params = window.fullscroll.rootSwiper.params.creativeEffect;
+    const left = document.querySelector('#n1').getBoundingClientRect().left;
+    return {
+      translate: params.next.translate,
+      scale: params.next.scale,
+      opacity: params.next.opacity,
+      left,
+    };
+  });
+  expect(state.translate).toEqual([0, '100%', 0]);
+  expect(state.scale).toBe(1);
+  expect(state.opacity).toBe(1);
+  expect(Math.abs(state.left)).toBeLessThanOrEqual(TOLERANCE);
+  expect(errors).toEqual([]);
+});
+
+test('uses the group effect for a card without its own effect', async ({ page }) => {
+  await ready(page);
+  await moveTo(page, 'h');
+  await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
+  await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
+
+  await expect(page.locator('#h3')).toHaveClass(/swiper-slide-active/);
+  await expect(page.locator('#h')).toHaveAttribute('fs-effect-active', 'zoom');
+
+  const left = await page.evaluate(
+    () => document.querySelector('#h3').getBoundingClientRect().left,
+  );
+  expect(Math.abs(left)).toBeLessThanOrEqual(TOLERANCE);
+});
+
+test('waits for the gesture to end before committing a touch move', async ({ page }) => {
+  const errors = await ready(page);
+
+  const during = await page.evaluate(() => {
+    const root = document.querySelector('[fs]');
+    if (typeof Touch !== 'function' || typeof TouchEvent !== 'function') return null;
+
+    try {
+      const point = (y) =>
+        new Touch({ identifier: 1, target: root, clientX: 200, clientY: y });
+      root.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          cancelable: true,
+          touches: [point(500)],
+          targetTouches: [point(500)],
+          changedTouches: [point(500)],
+        }),
+      );
+    } catch {
+      // 터치 이벤트를 만들 수 없는 엔진에서는 이 검사를 건너뜁니다.
+      return null;
+    }
+
+    return {
+      moving: window.fullscroll.state.moving,
+      index: window.fullscroll.state.currentIndex,
+    };
+  });
+  test.skip(during === null, 'touch 이벤트를 만들 수 없는 브라우저입니다.');
+  expect(during.moving).toBe(false);
+  expect(during.index).toBe(0);
+
+  await page.evaluate(() => {
+    const root = document.querySelector('[fs]');
+    const point = new Touch({ identifier: 1, target: root, clientX: 200, clientY: 100 });
+    root.dispatchEvent(
+      new TouchEvent('touchend', {
+        bubbles: true,
+        cancelable: true,
+        touches: [],
+        targetTouches: [],
+        changedTouches: [point],
+      }),
+    );
+  });
+
+  await expect(page.locator('#p2')).toHaveClass(/swiper-slide-active/);
+  expect(errors).toEqual([]);
+});
+
+test('settles effects on an RTL document', async ({ page }) => {
+  const errors = await ready(page);
+
+  await page.evaluate(() => {
+    document.documentElement.dir = 'rtl';
+    window.fullscroll.refresh();
+  });
+  await expect(page.locator('[fs]')).toHaveAttribute('fs-ready', '');
+
+  await moveTo(page, 'p2');
+  await expect(page.locator('#p2')).toHaveClass(/swiper-slide-active/);
+  await expect(page.locator('[fs]')).toHaveAttribute('fs-effect-active', 'zoom');
+
+  await moveTo(page, 'h');
+  await page.evaluate(() => window.fullscroll.nextWithinHorizon('spec'));
+  await expect(page.locator('#h2')).toHaveClass(/swiper-slide-active/);
+  const left = await page.evaluate(
+    () => document.querySelector('#h2').getBoundingClientRect().left,
+  );
+  expect(Math.abs(left)).toBeLessThanOrEqual(TOLERANCE);
+  expect(errors).toEqual([]);
+});
+
 test('applies per-card effects inside a horizontal group', async ({ page }) => {
   const errors = await ready(page);
   const horizon = page.locator('#h');

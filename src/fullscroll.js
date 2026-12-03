@@ -52,6 +52,9 @@ export default class FullScroll {
 
     this.root = root;
     this.options = createOptions(options);
+    // 세로 그룹 진입에 쓰이지 않는 가로 기본값을 명시했는지 기억해 경고합니다.
+    this.explicitHorizontalDefault =
+      options.horizontalSwiper?.effect !== undefined && options.effect === undefined;
 
     this.Swiper = this.options.Swiper ?? globalThis.Swiper;
     if (typeof this.Swiper !== 'function') {
@@ -78,6 +81,7 @@ export default class FullScroll {
     this.readyOnce = false;
 
     this.flowView = null;
+    this.activeEffect = null;
     this.transitionVersion = 0;
     this.mediaRestore = null;
     this.flowObserver = null;
@@ -222,32 +226,31 @@ export default class FullScroll {
   }
 
   /**
-   * 슬라이드별 fs-effect가 있는 축은 creative transporter를 씁니다.
-   * 이동 직전에 목적지 슬라이드의 효과 파라미터로 바꿔, 전환 한 번이
-   * 그 슬라이드의 효과로 시작되게 합니다.
+   * 지금 전환에 쓸 축과 효과를 정합니다. 효과를 쓰지 않는 전환이면 null입니다.
    */
-  applyTransitionEffect(origin, destination) {
-    if (!this.runtime) return;
+  resolveTransitionEffect(origin, destination) {
+    if (!this.runtime) return null;
 
     // footer stage 진입·이탈은 기존 계약대로 slide를 유지합니다.
     if (origin.flowFooter || destination.flowFooter) {
-      if (this.runtime.perSlideRoot) {
-        this.applyAxisEffect(this.rootSwiper, this.root, 'slide', 'vertical');
-      }
-      return;
+      if (!this.runtime.perSlideRoot) return null;
+      return { swiper: this.rootSwiper, element: this.root, effect: 'slide', direction: 'vertical' };
     }
 
     const horizontal =
       origin.pageIndex === destination.pageIndex && destination.slideIndex !== null;
     if (horizontal) {
       const horizon = this.horizons.get(destination.pageIndex);
-      if (!horizon?.perSlideEffect) return;
-      const effect = destination.effect ?? horizon.runtimeEffect;
-      this.applyAxisEffect(horizon.swiper, horizon.page, effect, 'horizontal');
-      return;
+      if (!horizon?.perSlideEffect) return null;
+      return {
+        swiper: horizon.swiper,
+        element: horizon.page,
+        effect: destination.effect ?? horizon.runtimeEffect,
+        direction: 'horizontal',
+      };
     }
 
-    if (!this.runtime.perSlideRoot) return;
+    if (!this.runtime.perSlideRoot) return null;
     const horizon = this.horizons.get(destination.pageIndex);
     // 그룹으로 들어올 때는 그룹의 효과만 쓰고, 없으면 축 기본값을 씁니다.
     // 가로 기본값(horizontalSwiper.effect)은 세로 진입에 쓰지 않고, flow 그룹은 slide입니다.
@@ -258,12 +261,21 @@ export default class FullScroll {
         : horizon?.flowSlide
           ? 'slide'
           : horizon?.effect) ?? this.runtime.rootEffect;
-    this.applyAxisEffect(this.rootSwiper, this.root, effect, 'vertical');
+    return { swiper: this.rootSwiper, element: this.root, effect, direction: 'vertical' };
   }
 
-  applyAxisEffect(swiper, element, effect, direction) {
+  /**
+   * 슬라이드별 fs-effect가 있는 축은 creative transporter를 씁니다.
+   * 이동 직전에 목적지 슬라이드의 효과 파라미터로 바꿔, 전환 한 번이
+   * 그 슬라이드의 효과로 시작되게 합니다. 축 효과가 바뀌었으면 effectchange를 보냅니다.
+   */
+  applyTransitionEffect({ swiper, element, effect, direction }, detail) {
     if (swiper?.params) {
-      swiper.params.creativeEffect = creativeEffect(effect, direction);
+      swiper.params.creativeEffect = creativeEffect(
+        effect,
+        direction,
+        this.options.effects[effect] ?? null,
+      );
       // 이전 효과의 인라인 변환에서 새 효과의 시작 상태로 순간 이동시킵니다.
       // 그대로 두면 transition이 지난 효과의 위치에서 새 시작값으로 미끄러집니다.
       if (typeof swiper.setTransition === 'function' && typeof swiper.setTranslate === 'function') {
@@ -275,6 +287,10 @@ export default class FullScroll {
       }
     }
     element?.setAttribute('fs-effect-active', effect);
+
+    if (this.activeEffect === effect) return;
+    this.activeEffect = effect;
+    this.emit('effectchange', detail);
   }
 
   setupControls() {
@@ -345,12 +361,14 @@ export default class FullScroll {
         Swiper: this.Swiper,
         options: this.options,
         readEffect: (value, fallback) => this.readEffect(value, fallback),
+        ignoreHorizontalDefault: this.explicitHorizontalDefault,
         warn: (message) => this.warn(message),
       });
 
       this.runtime = mounted.runtime;
       this.rootSwiper = mounted.rootSwiper;
       this.flowView = mounted.flowView;
+      this.activeEffect = this.runtime.rootEffect;
     } catch (error) {
       this.restoreSnapshots();
       throw error;
@@ -398,6 +416,7 @@ export default class FullScroll {
     this.active = false;
     this.moving = false;
     this.flowView = null;
+    this.activeEffect = null;
     this.routeState.syncMedia(null);
   }
 
@@ -424,11 +443,13 @@ export default class FullScroll {
     const origin = this.routes[this.currentIndex];
     const destination = this.routes[nextIndex];
     const direction = nextIndex > this.currentIndex ? 'next' : 'prev';
+    const transitionEffect = this.resolveTransitionEffect(origin, destination);
     const detail = {
       origin: this.publicRoute(origin),
       destination: this.publicRoute(destination),
       direction,
       trigger,
+      effect: transitionEffect?.effect ?? null,
     };
 
     const transitionVersion = this.transitionVersion;
@@ -440,7 +461,9 @@ export default class FullScroll {
       return false;
     }
 
-    this.applyTransitionEffect(origin, destination);
+    if (transitionEffect) {
+      this.applyTransitionEffect(transitionEffect, detail);
+    }
 
     this.moving = true;
     this.root.setAttribute('fs-moving', '');
@@ -692,6 +715,49 @@ export default class FullScroll {
     const candidates = this.routes.filter((route) => route.pageIndex === pageIndex);
     const candidateIndex = clamp(Number(slideIndex) || 0, 0, candidates.length - 1);
     return this.goToRoute(candidates[candidateIndex].index, options);
+  }
+
+  /**
+   * 페이지 효과를 나중에 바꿉니다. 축 설정이 달라지면 현재 위치를 유지한 채
+   * 런타임을 다시 만들어, 다음 전환부터 새 효과가 적용됩니다.
+   */
+  setEffect(target, effect = null) {
+    if (this.destroyed) return false;
+    if (this.moving) {
+      this.warn('전환이 끝난 뒤에 효과를 바꿀 수 있습니다.');
+      return false;
+    }
+
+    let pageIndex = null;
+    if (typeof target === 'string') {
+      pageIndex = this.anchorMap.get(target) ?? null;
+    } else if (Number.isInteger(target)) {
+      pageIndex = clamp(target, 0, this.pages.length - 1);
+    }
+
+    if (pageIndex === null) {
+      this.warn(`효과를 바꿀 페이지를 찾을 수 없습니다: ${String(target)}`);
+      return false;
+    }
+
+    let resolved = null;
+    if (effect !== null && effect !== undefined) {
+      resolved = String(effect).trim().toLowerCase();
+      if (!isEffectName(resolved)) {
+        this.warn(`effect는 ${EFFECT_NAMES.join(', ')} 중 하나여야 합니다.`);
+        return false;
+      }
+    }
+
+    const page = this.pages[pageIndex];
+    if (resolved) {
+      page.setAttribute('fs-effect', resolved);
+    } else {
+      page.removeAttribute('fs-effect');
+    }
+
+    if (this.active || this.responsive) this.refresh();
+    return true;
   }
 
   nextWithinHorizon(trigger) {

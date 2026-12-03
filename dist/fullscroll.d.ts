@@ -1,6 +1,28 @@
 import type Swiper from 'swiper';
 import type { SwiperOptions } from 'swiper/types';
 
+export type FullScrollEffect =
+  | 'slide'
+  | 'fade'
+  | 'blur'
+  | 'creative'
+  | 'depth'
+  | 'layers'
+  | 'zoom';
+
+export interface FullScrollCreativeEntry {
+  translate?: [string | number, string | number, string | number];
+  rotate?: [number, number, number];
+  scale?: number;
+  opacity?: number;
+}
+
+/** `effects` 옵션으로 프리셋을 덮는 값. 없는 값은 프리셋을 그대로 씁니다. */
+export interface FullScrollEffectOverride {
+  prev?: FullScrollCreativeEntry;
+  next?: FullScrollCreativeEntry;
+}
+
 export interface FullScrollRoute {
   readonly index: number;
   readonly pageIndex: number;
@@ -8,6 +30,7 @@ export interface FullScrollRoute {
   readonly anchor: string | null;
   readonly page: HTMLElement;
   readonly slide: HTMLElement | null;
+  readonly effect: FullScrollEffect | null;
   readonly flow: boolean;
   readonly flowFooter: boolean;
   readonly flowEnterSide: 'prev' | 'next' | null;
@@ -49,7 +72,9 @@ export interface FullScrollOptions {
   history?: boolean;
   /** `[fs-flow]` 요소의 자연 크기 변화를 감지해 그리드를 자동으로 갱신합니다. 기본값 true. */
   observeFlow?: boolean;
-  effect?: 'slide' | 'fade' | 'blur' | 'creative' | 'depth' | 'layers' | 'zoom';
+  effect?: FullScrollEffect;
+  /** 슬라이드별 효과가 있는 축(creative로 마운트되는 축)의 프리셋 값만 덮습니다. */
+  effects?: Partial<Record<FullScrollEffect, FullScrollEffectOverride>>;
   stepReentry?: 'preserve' | 'first' | 'last';
   themeTarget?: string;
   labels?: FullScrollLabels;
@@ -80,6 +105,11 @@ export default class FullScroll {
     slideIndex?: number,
     options?: FullScrollMoveOptions,
   ): Promise<boolean>;
+  /**
+   * 페이지 효과를 바꿉니다. 전환 중에는 `false`이고, 축 설정이 달라지면
+   * 현재 위치를 유지한 채 런타임을 다시 만듭니다.
+   */
+  setEffect(target: string | number, effect?: FullScrollEffect | null): boolean;
   enable(): void;
   disable(): void;
   refresh(): void;

@@ -17,6 +17,12 @@ FullScroll을 다른 사이트에 적용하거나 코어를 수정하는 AI 작�
 - `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. 슬라이드별·그룹 효과가 있는 축에서 footer와 맞닿는 이동만 slide입니다.
 - 그 밖의 `[fs-flow]`가 있는 축은 크기 계산이 달라져 `[fs-effect]`가 `slide`로 고정됩니다. 세로에 flow 페이지가 있으면 세로 전체, flow 슬라이드가 있으면 그 가로 그룹만 해당합니다.
 - `[fs-effect]`는 루트·`[fs-horizon]`·개별 페이지·개별 카드에 붙일 수 있습니다. 전환은 목적지 슬라이드의 값(없으면 그룹 값, 그룹 값도 없으면 축 기본값)을 따르고, 그룹으로 들어올 때는 그룹의 값(없으면 축 기본값)을 씁니다. 그룹 효과가 없으면 들어오는 카드의 효과와 가로 기본값(`horizontalSwiper.effect`)은 쓰지 않습니다. 초기 로드는 축 기본값으로 마운트되고 첫 전환 직전부터 슬라이드별 효과가 적용됩니다. 슬라이드별 효과가 있는 축은 Swiper creative 엔진으로 마운트하고 이동 직전에 목적지 파라미터로 교체합니다. 슬라이드별 효과를 위해 축을 다시 만들지 않습니다.
+- 페이지 효과는 나중에 `setEffect(anchor 또는 페이지 인덱스, effect)`로 바꿀 수 있습니다. 전환 중에는 거부하고, 축 설정이 달라지면 현재 위치를 유지한 채 런타임을 다시 만듭니다.
+- `effects` 옵션은 슬라이드별 효과가 있는 축에서 프리셋 값을 덮습니다. 그런 축이 아닌 `fade`·`blur`·`slide` 전환에는 적용되지 않습니다.
+- 효과가 없는 그룹에 카드 효과나 `horizontalSwiper.effect`만 있으면 그룹으로 들어오는 세로 전환은 축 기본값을 쓰고 둘 다 쓰이지 않습니다. FullScroll은 마운트 때 한 번 경고합니다.
+- `prefers-reduced-motion`에서는 전환 시간이 0이 되고 blur 필터도 적용되지 않습니다.
+- `beforechange`·`transitionstart`·`change`의 `detail.effect`는 그 전환에 쓴 효과이고, 축 효과가 바뀌면 `fullscroll:effectchange`가 발생합니다.
+- 프리셋 프레임 스냅샷(`effects-visual.spec.js`)은 `FS_VISUAL=1`일 때만 로컬 기준 이미지로 비교합니다. CI에서는 건너뜁니다.
 - `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout`이 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하고 별도 JavaScript 연결을 만들지 않습니다.
 - 1.4.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.

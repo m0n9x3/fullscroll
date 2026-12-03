@@ -52,7 +52,7 @@ function markFlowRoutes(routes) {
   }
 }
 
-function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn }) {
+function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn, ignoreHorizontalDefault }) {
   const wrapper = document.createElement('div');
   wrapper.className = 'swiper-wrapper fs-horizon-wrapper';
   horizon.wrapper = wrapper;
@@ -74,13 +74,20 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
   if (hasFlowSlide && hasSlideEffects) {
     warn('fs-flow 슬라이드가 있는 가로 그룹에서는 슬라이드별 fs-effect를 사용할 수 없습니다.');
   }
+  // 그룹 효과가 없으면 그룹으로 들어오는 세로 전환은 축 기본값을 씁니다.
+  if (!hasFlowSlide && !horizon.effect && (hasSlideEffects || ignoreHorizontalDefault)) {
+    warn(
+      '그룹에 fs-effect가 없으면 그룹으로 들어오는 세로 전환은 축 기본값을 쓰고, ' +
+        '카드 효과와 가로 기본값(horizontalSwiper.effect)은 쓰지 않습니다.',
+    );
+  }
   const perSlideEffect = !hasFlowSlide && hasSlideEffects;
   horizon.perSlideEffect = perSlideEffect;
   const effect = hasFlowSlide ? 'slide' : (horizon.effect ?? horizontalEffect);
   horizon.runtimeEffect = effect;
   horizon.page.setAttribute('fs-effect-active', effect);
   const effectConfig = perSlideEffect
-    ? creativeEffectOptions(effect, 'horizontal')
+    ? creativeEffectOptions(effect, 'horizontal', options.effects?.[effect] ?? null)
     : effectOptions(effect, 'horizontal');
 
   const initialSlide =
@@ -113,7 +120,7 @@ function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, perSl
     ? runtime.footerRoute.pageIndex - 1
     : currentRoute.pageIndex;
   const effectConfig = runtime.perSlideRoot
-    ? creativeEffectOptions(runtime.rootEffect, 'vertical')
+    ? creativeEffectOptions(runtime.rootEffect, 'vertical', options.effects?.[runtime.rootEffect] ?? null)
     : effectOptions(runtime.rootEffect, 'vertical');
 
   return new Swiper(runtime.rootViewport, {
@@ -142,6 +149,7 @@ export function mountRuntime({
   Swiper,
   options,
   readEffect,
+  ignoreHorizontalDefault = false,
   warn,
 }) {
   const runtime = createRuntime(root, routes);
@@ -186,7 +194,15 @@ export function mountRuntime({
   try {
     for (const horizon of horizons.values()) {
       runtime.horizons.push(horizon);
-      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn });
+      mountHorizon({
+        horizon,
+        currentRoute,
+        horizontalEffect,
+        Swiper,
+        options,
+        warn,
+        ignoreHorizontalDefault,
+      });
     }
 
     rootSwiper = mountRootSwiper({

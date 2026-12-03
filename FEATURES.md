@@ -79,6 +79,7 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 - 터치·펜: 더 큰 이동축과 `touchThreshold`로 한 칸을 판정합니다. iOS 탄성 스크롤 값은 실제 범위로 보정합니다.
 - 폼 요소와 `[fs-ignore]` 안에서는 키보드·포인터 이동을 가로채지 않습니다.
 - 스크롤 가능한 `textarea`와 `overflow-y: auto|scroll` 영역은 내부 스크롤을 우선합니다.
+- 터치·펜은 손을 뗄 때 한 칸을 판정합니다. 끄는 동안 축을 무리하게 따라 움직이지 않고(`allowTouchMove: false`), 한 제스처는 한 번만 이동합니다.
 - 연속 `popstate`·`hashchange`는 마지막 위치를 적용하고, bfcache `pageshow`, 화면 회전, 동적 뷰포트 변경에서 다시 동기화합니다.
 
 ### 가로 예외
@@ -94,7 +95,29 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 - `[fs-horizon]`의 직계 `[fs-flow]` 슬라이드만 자연 너비가 됩니다.
 - `[fs-flow="prev,next"]`는 경로별 동반 뷰를 만듭니다. 값은 `들어올 때 붙일 이웃, 나갈 때 붙일 이웃` 순서입니다. 2번 슬라이드가 `prev,next`면 1번에서 들어올 때 `1 | 2`, 3번으로 나갈 때 `2 | 3`이 됩니다. 해시, 경로 번호, `fs-active`, 접근성 상태는 원래 슬라이드 단위로 유지됩니다.
 - `[fs-flow]`가 있는 축은 슬라이드 크기가 고정되지 않아 전환 효과가 `slide`로 고정됩니다. 세로에 flow 페이지가 있으면 세로 전체, flow 슬라이드가 있으면 그 가로 그룹만 `slide`가 됩니다. `[fs-flow="footer"]`는 전용 stage에서 움직이므로 세로 페이지의 `[fs-effect]`를 유지합니다.
+- `prefers-reduced-motion`에서는 전환 시간이 0이 되고 blur 필터도 적용되지 않습니다.
+- 효과가 없는 그룹에 카드 효과나 `horizontalSwiper.effect`만 있으면 그룹으로 들어오는 세로 전환은 축 기본값을 쓰고, 둘 다 쓰이지 않습니다. 그래서 마운트 때 한 번 경고합니다.
 - 슬라이드별 `[fs-effect]`는 목적지가 정합니다. 세로 전환은 들어가는 페이지의 값을, 가로 그룹으로 들어올 때는 그룹의 값을, 가로 전환은 들어가는 카드의 값을 씁니다. 가로 전환의 우선순위는 슬라이드·페이지 `[fs-effect]` > 그룹 `[fs-effect]` > 루트·`effect` 옵션이고, 그룹으로 들어올 때는 그룹 `[fs-effect]` > 루트·`effect` 옵션입니다(카드 효과는 무시합니다). 슬라이드별 효과가 하나라도 있는 축은 Swiper creative 엔진으로 마운트되고, 전환 직전에 목적지 파라미터로 교체됩니다. 효과를 지정하지 않은 슬라이드는 그룹 효과를, 그룹 효과도 없으면 축의 기본값을 그대로 씁니다. 그룹 효과가 없는 그룹으로 들어올 때는 들어오는 카드의 효과와 가로 기본값(`horizontalSwiper.effect`)을 쓰지 않습니다. 초기 로드는 축 기본값으로 마운트되고, 첫 전환 직전부터 슬라이드별 효과가 적용됩니다. 슬라이드별 또는 그룹 효과가 있는 축에서 footer 진입·이탈은 slide를 유지합니다.
+
+| 전환 | 이기는 값 |
+| --- | --- |
+| 세로 페이지 이동 | 들어가는 페이지 `[fs-effect]` › 루트 `[fs-effect]` › `effect` › `verticalSwiper.effect` › `slide` |
+| 그룹으로 세로 진입 | 그룹 `[fs-effect]` › 루트 `[fs-effect]` › `effect` › `verticalSwiper.effect` › `slide` (flow 그룹은 `slide`) |
+| 그룹 안 가로 이동 | 들어가는 카드 `[fs-effect]` › 그룹 `[fs-effect]` › 루트 `[fs-effect]` › `effect` › `horizontalSwiper.effect` |
+| footer 진입·이탈 | `slide` 고정 |
+| `[fs-flow]`가 있는 축 | `slide` 고정(footer 제외) |
+
+| 효과 | creative 파라미터 |
+| --- | --- |
+| `slide` | 이전 `-100%`, 다음 `100%` 위치 이동 |
+| `fade` | 이전·다음 opacity 0 (슬라이드별 효과가 없는 축에서는 Fade transport) |
+| `blur` | fade에 `blur(24px)` CSS 층 |
+| `zoom` | scale 0.65/1.25, translateZ -500, opacity 0 |
+| `depth` | prev scale 0.88·translateZ -520, next `94%`·-80 |
+| `layers` | ±`110%`·-260, rotate ±12° |
+| `creative` | prev `-20%`·-240·scale 0.9, next `100%` |
+
+`effects` 옵션은 슬라이드별 효과가 있는 축(creative로 마운트되는 축)에서만 이 표의 값을 덮습니다. 그런 축이 아닌 `fade`·`blur`·`slide` 전환은 Fade transport나 위치 이동을 그대로 씁니다.
 - `observeFlow`가 `ResizeObserver`로 자연 크기 변화를 감지하고 100ms 스로틀로 그리드를 갱신합니다. 이때 `fullscroll:layout` 이벤트가 발생합니다. 자동 갱신을 끄려면 `observeFlow: false`를 넘기고 직접 `refresh()`를 호출합니다.
 - `[fs-flow="footer"]`는 `[fs]`의 마지막 세로 페이지에서만 유효합니다.
 
@@ -151,6 +174,7 @@ new FullScroll('[fs]', {
   dots: false,
   history: true,
   effect: 'slide',
+  effects: { zoom: { next: { scale: 1.4 } } },
   labels: { page: 'Page {index} of {total}' },
   Swiper,
   verticalSwiper: {},
@@ -170,6 +194,7 @@ new FullScroll('[fs]', {
 | `history` | `true` | `fs-anchor`가 있을 때 URL 해시 기록. |
 | `observeFlow` | `true` | 자연 크기 변화 감지와 자동 갱신(100ms 스로틀). |
 | `effect` | `'slide'` | 루트와 별도 지정 없는 가로 그룹의 전환 효과. |
+| `effects` | `{}` | 슬라이드별 효과가 있는 축에서 프리셋 값을 덮습니다. `{ zoom: { next: { scale: 1.4 } } }`처럼 쓰고, 모르는 효과·키는 던집니다. |
 | `stepReentry` | `'preserve'` | 단계 재진입 정책. `preserve`, `first`, `last`. |
 | `themeTarget` | `null` | 현재 `[fs-theme]`을 반영할 외부 요소 선택자. |
 | `labels` | 영어 문구 | `navigation`, `page`, `horizonNavigation`, `horizonPage` 네 `aria-label` 템플릿. `{index}`, `{total}`. |
@@ -186,6 +211,8 @@ await fullscroll.next();
 await fullscroll.prev();
 await fullscroll.moveTo('intro', 2); // intro의 세 번째 가로 슬라이드
 await fullscroll.moveTo(1);          // 두 번째 세로 페이지
+fullscroll.setEffect('intro', 'zoom'); // 다음 전환부터
+fullscroll.setEffect('intro', null);   // 효과 없음
 
 fullscroll.disable();
 fullscroll.enable();
@@ -201,6 +228,7 @@ console.log(FullScroll.version);
 | --- | --- |
 | `next()` · `prev()` | 다음 또는 이전 경로로 이동하고 완료를 기다립니다. |
 | `moveTo(anchor, slide)` | 앵커 문자열 또는 페이지 인덱스로 이동합니다. 두 번째 값으로 가로 슬라이드를 지정합니다. |
+| `setEffect(anchor, effect)` | 페이지 효과를 나중에 바꿉니다. 첫 값은 앵커 또는 페이지 인덱스이고, 전환 중에는 거부합니다. 축 설정이 달라지면 현재 위치를 유지한 채 런타임을 다시 만들고, `null`이면 효과를 지웁니다. |
 | `enable()` · `disable()` | `disable()`은 런타임을 해체해 `[fs-disabled]` 일반 문서로 보여 주고, `enable()`은 현재 위치에서 다시 구성합니다. |
 | `refresh()` | DOM 변경 뒤 경로와 컨트롤을 다시 탐색합니다. |
 | `destroy()` | 래퍼와 이벤트를 정리하고 원래 마크업으로 되돌립니다. |
@@ -208,7 +236,7 @@ console.log(FullScroll.version);
 | `FullScroll.get(selector)` | 루트에 연결된 인스턴스를 반환합니다. 없으면 `null`. |
 | `FullScroll.version` | 버전 문자열. |
 
-`state.routes`는 현재 인식한 전체 세로·가로 공개 route 목록입니다. `refresh()` 뒤에는 추가·제거된 route가 반영된 새 읽기 전용 배열을 반환합니다. `state.current`는 현재 route이며, 최상위 세로 페이지에서는 `slideIndex`가 `null`입니다.
+`state.routes`는 현재 인식한 전체 세로·가로 공개 route 목록입니다. `refresh()` 뒤에는 추가·제거된 route가 반영된 새 읽기 전용 배열을 반환합니다. `state.current`는 현재 route이며, 최상위 세로 페이지에서는 `slideIndex`가 `null`이고, `effect`는 그 페이지에 지정한 효과입니다.
 
 ## 8. 상태와 이벤트
 
@@ -240,7 +268,9 @@ root.addEventListener('fullscroll:change', (event) => {
 });
 ```
 
-지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:layout`, `fullscroll:refresh`, `fullscroll:destroy`.
+지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:effectchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:layout`, `fullscroll:refresh`, `fullscroll:destroy`.
+
+`beforechange`, `transitionstart`, `change`의 `detail.effect`는 그 전환에 쓴 효과(`slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`)이고, 효과를 쓰지 않는 이동이면 `null`입니다. 축 효과가 바뀌면 `effectchange`가 발생합니다.
 
 `ready`, `layout`, `responsive`, `refresh`의 `detail.current`에는 현재 공개 경로가 포함됩니다.
 

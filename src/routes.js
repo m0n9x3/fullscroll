@@ -259,6 +259,7 @@ export function toPublicRoute(route) {
     anchor: route.anchor,
     page: route.page,
     slide: route.slide,
+    effect: route.effect,
     flow: route.flow,
     flowFooter: route.flowFooter,
     flowEnterSide: route.flowEnterSide,

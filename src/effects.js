@@ -57,6 +57,8 @@ const CREATIVE_ENTRY_DEFAULTS = Object.freeze({
   opacity: 1,
 });
 
+export const CREATIVE_OVERRIDE_KEYS = Object.freeze(['translate', 'rotate', 'scale', 'opacity']);
+
 // creative는 rotate/scale/opacity가 항상 있다고 가정합니다. 효과별로 필요한
 // 값만 적고 나머지는 기본값으로 채워, 런타임에 파라미터를 바꿔도 안전하게 합니다.
 function normalizeCreativeEntry(entry = {}) {
@@ -69,11 +71,23 @@ function normalizeCreativeEntry(entry = {}) {
   };
 }
 
+// `effects` 옵션으로 넘긴 값만 프리셋 위에 덮습니다. 덮지 않은 값은 프리셋 그대로입니다.
+function mergeCreativeOverride(entry, override = {}) {
+  if (!override) return entry;
+
+  const merged = { ...entry };
+  if (override.translate !== undefined) merged.translate = [...override.translate];
+  if (override.rotate !== undefined) merged.rotate = [...override.rotate];
+  if (override.scale !== undefined) merged.scale = override.scale;
+  if (override.opacity !== undefined) merged.opacity = override.opacity;
+  return merged;
+}
+
 /**
  * Swiper creative 파라미터로 표현한 효과. 슬라이드별 효과는 이 값들을
  * 전환 직전에 목적지 슬라이드의 값으로 바꿔 한 축에서 섞어 씁니다.
  */
-function creativeParams(effect, direction) {
+function creativeParams(effect, direction, overrides = null) {
   let params;
 
   if (effect === 'slide') {
@@ -99,8 +113,8 @@ function creativeParams(effect, direction) {
     progressMultiplier: 1,
     perspective: true,
     ...params,
-    prev: normalizeCreativeEntry(params.prev),
-    next: normalizeCreativeEntry(params.next),
+    prev: mergeCreativeOverride(normalizeCreativeEntry(params.prev), overrides?.prev),
+    next: mergeCreativeOverride(normalizeCreativeEntry(params.next), overrides?.next),
   };
 }
 
@@ -119,12 +133,12 @@ export function effectOptions(name, direction = 'horizontal') {
     : STATIC_EFFECTS[effect];
 }
 
-export function creativeEffect(name, direction = 'horizontal') {
-  return creativeParams(resolveEffect(name), direction);
+export function creativeEffect(name, direction = 'horizontal', overrides = null) {
+  return creativeParams(resolveEffect(name), direction, overrides);
 }
 
-export function creativeEffectOptions(name, direction = 'horizontal') {
-  return { effect: 'creative', creativeEffect: creativeEffect(name, direction) };
+export function creativeEffectOptions(name, direction = 'horizontal', overrides = null) {
+  return { effect: 'creative', creativeEffect: creativeEffect(name, direction, overrides) };
 }
 
 export const EFFECT_NAMES = Object.freeze([...Object.keys(STATIC_EFFECTS), ...DIRECTIONAL_EFFECTS]);

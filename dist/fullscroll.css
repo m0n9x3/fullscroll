@@ -157,7 +157,8 @@
   [fs] .swiper-wrapper {
     transition-duration: 0ms !important;
   }
-  [fs][fs-effect-active=blur] .swiper-slide {
+  [fs][fs-effect-active=blur] .fs-vertical-wrapper > .swiper-slide,
+  [fs-horizon][fs-effect-active=blur] > .fs-horizon-wrapper > .swiper-slide {
     filter: none;
   }
 }
