@@ -1,7 +1,24 @@
 import { build } from 'esbuild';
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const dist = new URL('../dist/', import.meta.url);
+
+// 체크아웃 줄바꿈(CRLF)이 소스맵에 섞이면 OS마다 dist가 달라집니다.
+// 빌드가 읽는 소스는 항상 LF로 정규화해 결과를 결정적으로 만듭니다.
+const lfSources = {
+  name: 'lf-sources',
+  setup(built) {
+    built.onLoad({ filter: /[\\/]src[\\/].*\.(js|css)$/ }, async ({ path }) => ({
+      contents: (await readFile(path, 'utf8')).replace(/\r\n/g, '\n'),
+      loader: path.endsWith('.css') ? 'css' : 'js',
+    }));
+  },
+};
+
+async function copyLf(from, to) {
+  const contents = await readFile(from, 'utf8');
+  await writeFile(to, contents.replace(/\r\n/g, '\n'), 'utf8');
+}
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
@@ -31,9 +48,15 @@ const bundles = [
 
 await Promise.all(
   bundles.map(({ entry, ...options }) =>
-    build({ entryPoints: [entry], bundle: true, target: ['es2020'], ...options }),
+    build({
+      entryPoints: [entry],
+      bundle: true,
+      target: ['es2020'],
+      plugins: [lfSources],
+      ...options,
+    }),
   ),
 );
 
-await cp('src/fullscroll.d.ts', 'dist/fullscroll.d.ts');
-await cp('src/gsap.d.ts', 'dist/gsap.d.ts');
+await copyLf('src/fullscroll.d.ts', 'dist/fullscroll.d.ts');
+await copyLf('src/gsap.d.ts', 'dist/gsap.d.ts');
