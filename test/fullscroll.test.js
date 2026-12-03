@@ -127,7 +127,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('FullScroll 1.4.0', () => {
+describe('FullScroll 1.5.0', () => {
   it('requires an external Swiper constructor', () => {
     const root = mount();
     const previousSwiper = globalThis.Swiper;

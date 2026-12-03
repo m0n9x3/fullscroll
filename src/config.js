@@ -1,6 +1,6 @@
 import { CREATIVE_OVERRIDE_KEYS, EFFECT_NAMES, isEffectName } from './effects.js';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export const INTERACTIVE_SELECTOR =
   'input, textarea, select, option, button, [contenteditable="true"], [contenteditable=""]';

@@ -2,6 +2,28 @@
 
 FullScroll의 소비자 체감 변경을 정리합니다. 1.3.0은 저장소에 버전 태그가 없어 1.0.0 이후 커밋을 기준으로 묶었습니다.
 
+## [1.5.0] - 2026-12-03
+
+### Added
+
+- 슬라이드별 `[fs-effect]`: 루트·`[fs-horizon]`·개별 세로 페이지·개별 가로 슬라이드에 효과를 지정합니다. 전환은 목적지 슬라이드의 효과로 시작하고, 슬라이드별 효과가 있는 축은 Swiper creative 엔진으로 마운트해 이동 직전에 파라미터만 교체합니다. 축을 다시 만들지 않습니다.
+- `setEffect(anchor 또는 페이지 인덱스, effect)`: 런타임에 페이지 효과를 바꿉니다. `null`이면 효과를 지웁니다. 전환 중에는 `false`를 반환하고, 축 설정이 달라지면 현재 위치를 유지한 채 런타임을 다시 만듭니다.
+- `effects` 옵션: creative 축에서 프리셋의 `prev`·`next` 값(`translate`, `rotate`, `scale`, `opacity`)을 덮습니다. 모르는 효과 이름이나 키는 조용히 무시하지 않고 던집니다.
+- 순수 creative 프리셋 8종: `cover`, `flip`, `page`, `carousel`, `dolly`, `cartwheel`, `pop`, `cube`. 기존 7종과 합쳐 15종입니다.
+- `fullscroll:effectchange`: 축에 적용된 효과가 바뀔 때 발생합니다.
+- 효과를 쓸 수 없는 위치(`[fs-overlay]`의 `[fs-effect]`), 그룹 효과가 없을 때의 카드 효과, flow 축과 슬라이드별 효과의 혼용을 경고합니다.
+- 슬라이드별 효과 브라우저 테스트, 프리셋 프레임 스냅샷(`FS_VISUAL=1`), `examples/effects-axes-demo`.
+
+### Changed
+
+- 전환 효과 결정 순서: 들어가는 슬라이드 › 그룹 › 루트·`effect` 옵션 › 축 기본값. 그룹으로 들어오는 세로 전환은 그룹 효과만 쓰고 카드 효과와 `horizontalSwiper.effect`는 쓰지 않습니다.
+- `origin`이 없는 효과는 `center center`로 정규화해 `page`·`cube`의 회전축이 다음 전환에 남지 않습니다.
+- `beforechange`·`transitionstart`·`change`의 `detail.effect`가 그 전환에 쓴 효과를 담습니다.
+- 빌드 입력을 LF로 정규화해 체크아웃 줄바꿈과 OS에 따라 `dist`가 달라지지 않습니다.
+- `check-build`가 배포물 크기 한도와 데모의 `node_modules` 참조를 검사합니다.
+- 문서·데모를 17편 기준으로 맞추고 `AI_GUIDE.md`에 최소 완성본, 프레임워크 연동, 함정과 진단을 추가했습니다.
+- `FEATURES.md`의 `anchor/2` 설명을 두 번째 슬라이드로 바로잡았습니다. URL 번호는 1부터, API 인덱스는 0부터입니다.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added

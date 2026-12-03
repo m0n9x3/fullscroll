@@ -1,6 +1,6 @@
 # FullScroll AI 작업자 가이드
 
-FullScroll 1.4.0을 다른 사이트에 적용하거나 코어를 수정하는 AI 작업자의 계약입니다. 이 문서만 읽고 마크업을 추정하지 말고, 대상 사이트의 HTML, CSS, JavaScript와 Swiper 버전을 실제 파일에서 먼저 확인합니다.
+FullScroll 1.5.0을 다른 사이트에 적용하거나 코어를 수정하는 AI 작업자의 계약입니다. 이 문서만 읽고 마크업을 추정하지 말고, 대상 사이트의 HTML, CSS, JavaScript와 Swiper 버전을 실제 파일에서 먼저 확인합니다.
 
 | 문서 | 역할 |
 | --- | --- |
@@ -156,7 +156,7 @@ const pageFlow = new FullScroll('[fs]', {
 - 프리셋 프레임 스냅샷(`effects-visual.spec.js`)은 `FS_VISUAL=1`일 때만 로컬 기준 이미지로 비교합니다. CI에서는 건너뜁니다.
 - `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout`이 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하고 별도 JavaScript 연결을 만들지 않습니다.
-- 1.4.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.
+- 1.5.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.
 - 이전 라이브러리나 구버전 API를 위한 호환 계층을 추가하지 않습니다.
 
 ## 3. 적용 순서

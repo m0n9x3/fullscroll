@@ -1,6 +1,6 @@
 # FullScroll 로드맵
 
-1.4.0을 실사용 기준점으로 유지합니다. 일정 약속이 아니라 실제 프로젝트에서 반복 확인된 필요와 회귀 테스트가 있을 때만 범위를 넓힙니다.
+1.5.0을 실사용 기준점으로 유지합니다. 일정 약속이 아니라 실제 프로젝트에서 반복 확인된 필요와 회귀 테스트가 있을 때만 범위를 넓힙니다.
 
 ## 완료
 
@@ -33,14 +33,22 @@
 - `[fs-theme]`, `[fs-step]`, `[fs-video]`
 - 선택적 `@fullscroll/core/gsap`과 세 재진입 정책
 
-### 1.4.0 · 현재 기준점
+### 1.4.0 · 통합 테스트 기준점
 
 - 1.3.0 동작을 유지하면서 통합 테스트와 배포 검사를 보강
 - GSAP scene 취소 복구, context 정리, reduced-motion 보정
 - 실제 Swiper 패키지 통합 테스트와 단일 파일 모바일 데모
 - 문서·데모를 기능 단위로 재구성
 
-## 1.4.x · 현장 안정화
+### 1.5.0 · 연출 확장
+
+- 슬라이드별·그룹별 `[fs-effect]`와 전환마다 목적지 효과로 교체하는 creative transporter
+- `setEffect()` 런타임 효과 변경과 `effects` 프리셋 오버라이드
+- `cover`, `flip`, `page`, `carousel`, `dolly`, `cartwheel`, `pop`, `cube`를 더한 15종 프리셋
+- `fullscroll:effectchange`, 효과 적용 위치 경고, `examples/effects-axes-demo`
+- 빌드 입력 LF 정규화와 배포물·데모 검사 강화
+
+## 1.5.x · 현장 안정화
 
 - Windows 마우스 휠, macOS 트랙패드, 모바일 브라우저의 실기기 샘플 확대
 - 복잡한 중첩 스크롤, textarea, iframe 경계 사례 수집
