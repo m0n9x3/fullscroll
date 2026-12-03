@@ -30,14 +30,7 @@ module.exports = __toCommonJS(index_exports);
 var STATIC_EFFECTS = Object.freeze({
   slide: { effect: "slide" },
   fade: { effect: "fade", fadeEffect: { crossFade: true } },
-  blur: { effect: "fade", fadeEffect: { crossFade: true } },
-  zoom: {
-    effect: "creative",
-    creativeEffect: {
-      prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
-      next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
-    }
-  }
+  blur: { effect: "fade", fadeEffect: { crossFade: true } }
 });
 var DIRECTIONAL_EFFECTS = /* @__PURE__ */ new Set(["creative", "depth", "layers"]);
 function translate(direction, offset, depth = 0) {
@@ -73,11 +66,70 @@ function directionalEffect(effect, direction) {
     }
   };
 }
+var PRESET_EFFECTS = Object.freeze({
+  zoom: () => ({
+    prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
+    next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
+  }),
+  cover: (direction) => ({
+    prev: { translate: translate(direction, 0, -80), scale: 0.94, opacity: 0.55 },
+    next: { translate: translate(direction, "100%", -60) }
+  }),
+  // 90°를 넘겨야 backface가 사라지며 들어오는 면이 드러납니다. 86°에서는
+  // 끝까지 나가는 면이 가려고 마지막에 갑자기 바뀝니다.
+  flip: () => ({
+    prev: { translate: [0, 0, -260], rotate: [-110, 0, 0] },
+    next: { translate: [0, 0, -260], rotate: [110, 0, 0] }
+  }),
+  page: (direction) => direction === "vertical" ? {
+    prev: { origin: "center top", translate: [0, 0, -120], rotate: [80, 0, 0] },
+    next: { scale: 0.97 }
+  } : {
+    prev: { origin: "left center", translate: [0, 0, -120], rotate: [0, 80, 0] },
+    next: { scale: 0.97 }
+  },
+  carousel: (direction) => ({
+    prev: {
+      translate: translate(direction, "-45%", -600),
+      rotate: [0, -150, 0],
+      scale: 0.55,
+      opacity: 0
+    },
+    next: {
+      translate: translate(direction, "45%", -600),
+      rotate: [0, 150, 0],
+      scale: 0.55,
+      opacity: 0
+    }
+  }),
+  dolly: () => ({
+    prev: { translate: [0, 0, -120], scale: 1.45, opacity: 0 },
+    next: { translate: [0, 0, -600], scale: 0.55, opacity: 0 }
+  }),
+  cartwheel: (direction) => ({
+    prev: { translate: translate(direction, "-55%", -300), rotate: [0, 0, -140], scale: 0.75, opacity: 0 },
+    next: { translate: translate(direction, "100%", -200), rotate: [0, 0, 140], scale: 0.9, opacity: 0 }
+  }),
+  pop: () => ({
+    prev: { scale: 1.3, opacity: 0 },
+    next: { scale: 0.7, opacity: 0 }
+  }),
+  cube: (direction) => direction === "vertical" ? {
+    prev: { origin: "center bottom", translate: [0, 0, -140], rotate: [70, 0, 0] },
+    next: { origin: "center top", translate: [0, 0, -140], rotate: [-70, 0, 0] }
+  } : {
+    prev: { origin: "right center", translate: [0, 0, -140], rotate: [0, 70, 0] },
+    next: { origin: "left center", translate: [0, 0, -140], rotate: [0, -70, 0] }
+  }
+});
 var CREATIVE_ENTRY_DEFAULTS = Object.freeze({
   translate: [0, 0, 0],
   rotate: [0, 0, 0],
   scale: 1,
-  opacity: 1
+  opacity: 1,
+  // Swiper는 origin이 있을 때만 transform-origin을 바꿉니다. 효과마다 항상
+  // 넘겨야 page/cube를 지나온 슬라이드에 이전 회전축이 남지 않습니다.
+  origin: "center center"
 });
 var CREATIVE_OVERRIDE_KEYS = Object.freeze(["translate", "rotate", "scale", "opacity"]);
 function normalizeCreativeEntry(entry = {}) {
@@ -86,7 +138,8 @@ function normalizeCreativeEntry(entry = {}) {
     translate: [...entry.translate ?? CREATIVE_ENTRY_DEFAULTS.translate],
     rotate: [...entry.rotate ?? CREATIVE_ENTRY_DEFAULTS.rotate],
     scale: entry.scale ?? CREATIVE_ENTRY_DEFAULTS.scale,
-    opacity: entry.opacity ?? CREATIVE_ENTRY_DEFAULTS.opacity
+    opacity: entry.opacity ?? CREATIVE_ENTRY_DEFAULTS.opacity,
+    origin: entry.origin ?? CREATIVE_ENTRY_DEFAULTS.origin
   };
 }
 function mergeCreativeOverride(entry, override = {}) {
@@ -110,31 +163,35 @@ function creativeParams(effect, direction, overrides = null) {
       prev: { opacity: 0 },
       next: { opacity: 0 }
     };
-  } else if (effect === "zoom") {
-    params = STATIC_EFFECTS.zoom.creativeEffect;
+  } else if (Object.hasOwn(PRESET_EFFECTS, effect)) {
+    params = PRESET_EFFECTS[effect](direction);
   } else {
     params = directionalEffect(effect, direction).creativeEffect;
   }
+  const { prev, next, ...presetParams } = params;
   return {
     // Swiper가 extendParams로 채워 주는 값들입니다. 런타임에 통째로 교체할 때도
     // 이 값들이 없으면 progressMultiplier가 undefined가 되어 변환이 NaN이 됩니다.
     limitProgress: 1,
     progressMultiplier: 1,
     perspective: true,
-    ...params,
-    prev: mergeCreativeOverride(normalizeCreativeEntry(params.prev), overrides?.prev),
-    next: mergeCreativeOverride(normalizeCreativeEntry(params.next), overrides?.next)
+    ...presetParams,
+    prev: mergeCreativeOverride(normalizeCreativeEntry(prev), overrides?.prev),
+    next: mergeCreativeOverride(normalizeCreativeEntry(next), overrides?.next)
   };
 }
 function isEffectName(value) {
-  return typeof value === "string" && (Object.hasOwn(STATIC_EFFECTS, value) || DIRECTIONAL_EFFECTS.has(value));
+  return typeof value === "string" && (Object.hasOwn(STATIC_EFFECTS, value) || Object.hasOwn(PRESET_EFFECTS, value) || DIRECTIONAL_EFFECTS.has(value));
 }
 function resolveEffect(value, fallback = "slide") {
   return isEffectName(value) ? value : fallback;
 }
 function effectOptions(name, direction = "horizontal") {
   const effect = resolveEffect(name);
-  return DIRECTIONAL_EFFECTS.has(effect) ? directionalEffect(effect, direction) : STATIC_EFFECTS[effect];
+  return STATIC_EFFECTS[effect] ?? {
+    effect: "creative",
+    creativeEffect: creativeParams(effect, direction)
+  };
 }
 function creativeEffect(name, direction = "horizontal", overrides = null) {
   return creativeParams(resolveEffect(name), direction, overrides);
@@ -142,7 +199,11 @@ function creativeEffect(name, direction = "horizontal", overrides = null) {
 function creativeEffectOptions(name, direction = "horizontal", overrides = null) {
   return { effect: "creative", creativeEffect: creativeEffect(name, direction, overrides) };
 }
-var EFFECT_NAMES = Object.freeze([...Object.keys(STATIC_EFFECTS), ...DIRECTIONAL_EFFECTS]);
+var EFFECT_NAMES = Object.freeze([
+  ...Object.keys(STATIC_EFFECTS),
+  ...Object.keys(PRESET_EFFECTS),
+  ...DIRECTIONAL_EFFECTS
+]);
 
 // src/config.js
 var VERSION = "1.4.0";

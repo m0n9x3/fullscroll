@@ -241,3 +241,55 @@ test('applies per-card effects inside a horizontal group', async ({ page }) => {
   expect(Math.abs(depth.left)).toBeLessThanOrEqual(TOLERANCE);
   expect(errors).toEqual([]);
 });
+
+test('resets the hinge when a page effect hands over to flip', async ({ page }) => {
+  const errors = await ready(page);
+
+  await page.evaluate(() => {
+    window.fullscroll.setEffect('p4', 'flip');
+    window.fullscroll.setEffect('p5', 'page');
+  });
+
+  await moveTo(page, 'p5');
+  const hinge = await page.evaluate(
+    () => document.querySelector('#p4').style.transformOrigin,
+  );
+  // Firefox는 세 번째 z 값을 덧붙여 'center top 0px'로 직렬화합니다.
+  expect(hinge).toMatch(/^center top( 0px)?$/);
+
+  await moveTo(page, 'p4');
+
+  await expect(page.locator('#p4')).toHaveClass(/swiper-slide-active/);
+  await expect(page.locator('[fs]')).toHaveAttribute('fs-effect-active', 'flip');
+
+  const mixed = await page.evaluate(() => ({
+    origin: document.querySelector('#p4').style.transformOrigin,
+    rotate: window.fullscroll.rootSwiper.params.creativeEffect.next.rotate,
+  }));
+  expect(mixed.origin).toMatch(/^center center( 0px)?$/);
+  expect(mixed.rotate).toEqual([110, 0, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('swaps a page to a pure preset pair at runtime', async ({ page }) => {
+  const errors = await ready(page);
+
+  await page.evaluate(() => window.fullscroll.setEffect('p5', 'flip'));
+  await moveTo(page, 'p5');
+
+  await expect(page.locator('#p5')).toHaveClass(/swiper-slide-active/);
+  await expect(page.locator('[fs]')).toHaveAttribute('fs-effect-active', 'flip');
+
+  const state = await page.evaluate(() => {
+    const params = window.fullscroll.rootSwiper.params.creativeEffect;
+    return {
+      rotate: params.next.rotate,
+      translate: params.next.translate,
+      left: document.querySelector('#p5').getBoundingClientRect().left,
+    };
+  });
+  expect(state.rotate).toEqual([110, 0, 0]);
+  expect(state.translate).toEqual([0, 0, -260]);
+  expect(Math.abs(state.left)).toBeLessThanOrEqual(TOLERANCE);
+  expect(errors).toEqual([]);
+});

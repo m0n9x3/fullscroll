@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Swiper from 'swiper/bundle';
 import FullScroll from '../src/fullscroll.js';
+import { EFFECT_NAMES, creativeEffect, effectOptions } from '../src/effects.js';
 
 const activeInstances = new Set();
 
@@ -2677,5 +2678,57 @@ describe('flow geometry observer', () => {
     // 이동이 끝난 뒤 보류된 갱신을 한 번 적용한다.
     expect(layout).toHaveBeenCalledTimes(1);
     expect(instance.rootSwiper.update).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('effect presets', () => {
+  const presets = ['cover', 'flip', 'page', 'carousel', 'dolly', 'cartwheel', 'pop', 'cube'];
+
+  it('lists every preset', () => {
+    for (const name of presets) expect(EFFECT_NAMES).toContain(name);
+  });
+
+  it('maps every preset to a creative pair', () => {
+    for (const name of presets) {
+      const options = effectOptions(name, 'horizontal');
+      expect(options.effect).toBe('creative');
+      expect(options.creativeEffect.prev).toBeTypeOf('object');
+      expect(options.creativeEffect.next).toBeTypeOf('object');
+    }
+  });
+
+  it('keeps the hinge presets on their origin and axis', () => {
+    expect(effectOptions('page').creativeEffect.prev.origin).toBe('left center');
+    expect(effectOptions('page', 'vertical').creativeEffect.prev.origin).toBe('center top');
+    expect(effectOptions('cube').creativeEffect.next.origin).toBe('left center');
+    expect(effectOptions('cube', 'vertical').creativeEffect.prev.rotate).toEqual([70, 0, 0]);
+    expect(effectOptions('flip').creativeEffect.next.rotate).toEqual([110, 0, 0]);
+    expect(effectOptions('pop').creativeEffect.next.opacity).toBe(0);
+    expect(effectOptions('flip').creativeEffect.prev.origin).toBe('center center');
+    expect(effectOptions('page').creativeEffect.next.origin).toBe('center center');
+    expect(effectOptions('cover', 'vertical').creativeEffect.next.translate).toEqual([0, '100%', -60]);
+  });
+});
+
+describe('effect paths', () => {
+  const creative = [
+    'zoom', 'cover', 'flip', 'page', 'carousel', 'dolly', 'cartwheel', 'pop', 'cube',
+    'creative', 'depth', 'layers',
+  ];
+
+  it('lists every effect once', () => {
+    expect(EFFECT_NAMES).toHaveLength(15);
+    expect(new Set(EFFECT_NAMES).size).toBe(15);
+  });
+
+  it('gives the mount and per-slide paths the same creative params', () => {
+    for (const name of creative) {
+      for (const direction of ['horizontal', 'vertical']) {
+        expect(effectOptions(name, direction)).toEqual({
+          effect: 'creative',
+          creativeEffect: creativeEffect(name, direction),
+        });
+      }
+    }
   });
 });

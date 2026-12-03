@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>가로·세로 효과 · FullScroll</title>
+    <link rel="stylesheet" href="../vendor/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../../dist/fullscroll.css">
+    <link rel="stylesheet" href="../demo-kit.css">
+    <style>
+      .screen {
+        justify-content: center;
+        gap: clamp(16px, 3vh, 32px);
+        padding-top: calc(56px + 48px);
+        padding-bottom: 48px;
+      }
+
+      .copy h2 {
+        font-size: clamp(28px, 3.6vw, 44px);
+        line-height: 1.05;
+      }
+
+      .lead {
+        max-width: 44ch;
+      }
+
+      @media (max-width: 900px) {
+        .screen {
+          padding-top: calc(56px + 64px);
+        }
+      }
+
+      .axes {
+        display: grid;
+        gap: 8px;
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .axes li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        color: inherit;
+        font: 500 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .axes code {
+        color: #ffd166;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="rail" fs-ignore>
+      <a href="../docs/">전체 데모</a>
+      <span class="rail__title">가로·세로 효과</span>
+      <span class="rail__hint">↓ 세로 페이지, → 가로 카드에서 같은 프리셋</span>
+    </header>
+
+    <main fs fs-effect="cover">
+      <section class="screen" fs-anchor="intro">
+        <p class="slate"><span>SCENE 00</span><span>안내</span></p>
+        <div class="copy">
+          <h1>같은 프리셋,<br>두 개의 축</h1>
+          <p class="lead">세로 페이지 여덟 장과 가로 카드 여덟 장에 같은 여덟 프리셋을 하나씩 겁니다. 전환은 목적지 슬라이드의 효과를 따릅니다.</p>
+          <ul class="axes">
+            <li><span>세로 페이지</span><code>cover · flip · page · carousel · dolly · cartwheel · pop · cube</code></li>
+            <li><span>가로 카드</span><code>같은 순서, 같은 파라미터</code></li>
+          </ul>
+          <p class="cue">↓ 다음 화면 · → 가로 그룹</p>
+        </div>
+      </section>
+
+      <section class="screen screen--raise" fs-anchor="v-cover" fs-effect="cover">
+        <p class="slate"><span>SCENE 01</span><span>세로 · cover</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="cover"</p>
+          <h2>들어오는 화면이<br>나가는 화면을 덮습니다</h2>
+          <p class="lead">나가는 화면은 제자리에서 살짝 줄며 어두워지고, 들어오는 화면이 그 위로 미끄러집니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--amber" fs-anchor="v-flip" fs-effect="flip">
+        <p class="slate"><span>SCENE 02</span><span>세로 · flip</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="flip"</p>
+          <h2>카드가<br>앞으로 접혀 들어옵니다</h2>
+          <p class="lead">110°로 X축을 넘겨 들어오는 면이 90°를 지나면서 드러납니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--light" fs-anchor="v-page" fs-effect="page">
+        <p class="slate"><span>SCENE 03</span><span>세로 · page</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="page"</p>
+          <h2>위 모서리를 축으로<br>페이지가 들립니다</h2>
+          <p class="lead">나가는 페이지가 위 모서리에 매달려 접혀 들어가고, 아래에서 다음 페이지가 드러납니다.</p>
+        </div>
+      </section>
+
+      <section class="screen" fs-anchor="v-carousel" fs-effect="carousel">
+        <p class="slate"><span>SCENE 04</span><span>세로 · carousel</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="carousel"</p>
+          <h2>두 면이<br>회전 목마처럼 돕니다</h2>
+          <p class="lead">나가는 면과 들어오는 면이 ±45% 벌어진 채 ±150° 회전합니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--raise" fs-anchor="v-dolly" fs-effect="dolly">
+        <p class="slate"><span>SCENE 05</span><span>세로 · dolly</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="dolly"</p>
+          <h2>나가는 면은<br>앞으로 지나갑니다</h2>
+          <p class="lead">나가는 면은 커지며 사라지고, 들어오는 면은 깊이에서 커져 나옵니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--amber" fs-anchor="v-cartwheel" fs-effect="cartwheel">
+        <p class="slate"><span>SCENE 06</span><span>세로 · cartwheel</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="cartwheel"</p>
+          <h2>크게 구르며<br>지나갑니다</h2>
+          <p class="lead">Z축으로 ±140° 회전하면서 위아래로 크게 이동합니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--light" fs-anchor="v-pop" fs-effect="pop">
+        <p class="slate"><span>SCENE 07</span><span>세로 · pop</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="pop"</p>
+          <h2>서로 다른 크기로<br>겹쳐 바뀝니다</h2>
+          <p class="lead">나가는 면은 1.3배로, 들어오는 면은 0.7배에서 시작해 페이드로 교차합니다.</p>
+        </div>
+      </section>
+
+      <section class="screen" fs-anchor="v-cube" fs-effect="cube">
+        <p class="slate"><span>SCENE 08</span><span>세로 · cube</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="cube"</p>
+          <h2>이웃한 두 면이<br>맞닿아 돕니다</h2>
+          <p class="lead">위·아래 모서리를 축으로 ±70°씩 돌아, 큐브의 두 면을 근사합니다.</p>
+        </div>
+      </section>
+
+      <section fs-horizon fs-anchor="h" fs-effect="slide" aria-label="가로 카드 여덟 장">
+        <article class="screen screen--raise" fs-anchor="h-cover" fs-effect="cover">
+          <p class="slate"><span>SCENE 09</span><span>가로 1 / 8 · cover</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 cover</p>
+            <h2>가로에서도<br>같은 cover</h2>
+            <p class="lead">카드가 오른쪽에서 들어와 왼쪽 카드를 덮습니다.</p>
+          </div>
+        </article>
+
+        <article class="screen screen--amber" fs-anchor="h-flip" fs-effect="flip">
+          <p class="slate"><span>SCENE 10</span><span>가로 2 / 8 · flip</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 flip</p>
+            <h2>가로에서도<br>같은 flip</h2>
+            <p class="lead">카드가 아래에서 접혀 들어옵니다.</p>
+          </div>
+        </article>
+
+        <article class="screen screen--light" fs-anchor="h-page" fs-effect="page">
+          <p class="slate"><span>SCENE 11</span><span>가로 3 / 8 · page</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 page</p>
+            <h2>왼쪽 모서리를 축으로<br>페이지가 들립니다</h2>
+            <p class="lead">나가는 카드가 왼쪽 모서리에 매달려 접힙니다.</p>
+          </div>
+        </article>
+
+        <article class="screen" fs-anchor="h-carousel" fs-effect="carousel">
+          <p class="slate"><span>SCENE 12</span><span>가로 4 / 8 · carousel</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 carousel</p>
+            <h2>가로에서 두 면이<br>회전 목마처럼 돕니다</h2>
+            <p class="lead">좌우로 벌어진 두 카드가 ±150° 회전합니다.</p>
+          </div>
+        </article>
+
+        <article class="screen screen--raise" fs-anchor="h-dolly" fs-effect="dolly">
+          <p class="slate"><span>SCENE 13</span><span>가로 5 / 8 · dolly</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 dolly</p>
+            <h2>가로에서도<br>앞으로 지나갑니다</h2>
+            <p class="lead">나가는 카드가 커지며 사라지고, 다음 카드가 깊이에서 나옵니다.</p>
+          </div>
+        </article>
+
+        <article class="screen screen--amber" fs-anchor="h-cartwheel" fs-effect="cartwheel">
+          <p class="slate"><span>SCENE 14</span><span>가로 6 / 8 · cartwheel</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 cartwheel</p>
+            <h2>가로에서도<br>크게 구릅니다</h2>
+            <p class="lead">±140° 회전과 좌우 이동이 함께 일어납니다.</p>
+          </div>
+        </article>
+
+        <article class="screen screen--light" fs-anchor="h-pop" fs-effect="pop">
+          <p class="slate"><span>SCENE 15</span><span>가로 7 / 8 · pop</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 pop</p>
+            <h2>가로에서도<br>겹쳐 바뀝니다</h2>
+            <p class="lead">1.3배와 0.7배가 페이드로 교차합니다.</p>
+          </div>
+        </article>
+
+        <article class="screen" fs-anchor="h-cube" fs-effect="cube">
+          <p class="slate"><span>SCENE 16</span><span>가로 8 / 8 · cube</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 가로 cube</p>
+            <h2>가로에서도<br>두 면이 맞닿아 돕니다</h2>
+            <p class="lead">좌우 모서리를 축으로 ±70°씩 돌아 큐브를 근사합니다.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="../vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="../../dist/fullscroll.js"></script>
+    <script>
+      window.fullscrollAxesDemo = new FullScroll('[fs]', {
+        Swiper,
+        speed: 900,
+        dots: true,
+        history: true,
+      });
+    </script>
+  </body>
+</html>

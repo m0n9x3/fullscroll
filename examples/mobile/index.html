@@ -688,12 +688,12 @@
     </main>
 
     <script data-bundle="fullscroll">(() => {
-  var sn = Object.defineProperty;
-  var nn = (e, t, s) => t in e ? sn(e, t, { enumerable: !0, configurable: !0, writable: !0, value: s }) : e[t] = s;
-  var ce = (e, t, s) => nn(e, typeof t != "symbol" ? t + "" : t, s);
+  var nn = Object.defineProperty;
+  var rn = (e, t, s) => t in e ? nn(e, t, { enumerable: !0, configurable: !0, writable: !0, value: s }) : e[t] = s;
+  var de = (e, t, s) => rn(e, typeof t != "symbol" ? t + "" : t, s);
 
   // node_modules/swiper/shared/utils.mjs
-  function me(e = "") {
+  function ge(e = "") {
     return e.trim().split(" ").filter((t) => !!t.trim());
   }
   function zt(e) {
@@ -708,17 +708,17 @@
       }
     });
   }
-  function de(e, t = 0) {
+  function fe(e, t = 0) {
     return setTimeout(e, t);
   }
   function Z() {
     return Date.now();
   }
-  function rn(e) {
+  function an(e) {
     return window.getComputedStyle(e, null);
   }
   function Ne(e, t = "x") {
-    let s = rn(e), n = s.transform || s.webkitTransform;
+    let s = an(e), n = s.transform || s.webkitTransform;
     if (!n || n === "none")
       return 0;
     let i = new DOMMatrixReadOnly(n);
@@ -727,14 +727,14 @@
   function ze(e) {
     return typeof e == "object" && e !== null && !!e.constructor && Object.prototype.toString.call(e).slice(8, -1) === "Object";
   }
-  function an(e) {
+  function on(e) {
     return typeof HTMLElement < "u" && e instanceof HTMLElement ? !0 : !!e && typeof e == "object" && (e.nodeType === 1 || e.nodeType === 11);
   }
   function se(e, ...t) {
     let s = Object(e);
     for (let n = 0; n < t.length; n += 1) {
       let i = t[n];
-      if (i == null || an(i))
+      if (i == null || on(i))
         continue;
       let r = i, c = Object.keys(Object(r)).filter((l) => l !== "__proto__" && l !== "constructor" && l !== "prototype");
       for (let l of c) {
@@ -747,7 +747,7 @@
     }
     return s;
   }
-  function ge(e, t, s) {
+  function ve(e, t, s) {
     e.style.setProperty(t, s);
   }
   function ne(e) {
@@ -765,7 +765,7 @@
     let s = [...e.children];
     return e instanceof HTMLSlotElement && s.push(...e.assignedElements()), t ? s.filter((n) => n.matches(t)) : s;
   }
-  function on(e, t) {
+  function ln(e, t) {
     let s = [t];
     for (; s.length > 0; ) {
       let n = s.shift();
@@ -777,7 +777,7 @@
   }
   function Ot(e, t) {
     let s = t.contains(e);
-    return !s && t instanceof HTMLSlotElement && (s = [...t.assignedElements()].includes(e), s || (s = on(e, t))), s;
+    return !s && t instanceof HTMLSlotElement && (s = [...t.assignedElements()].includes(e), s || (s = ln(e, t))), s;
   }
   function He(e) {
     try {
@@ -787,9 +787,9 @@
   }
   function U(e, t = []) {
     let s = document.createElement(e);
-    return s.classList.add(...Array.isArray(t) ? t : me(t)), s;
+    return s.classList.add(...Array.isArray(t) ? t : ge(t)), s;
   }
-  function Te(e) {
+  function Me(e) {
     let t = e.getBoundingClientRect();
     return {
       top: t.top - (e.clientTop || 0),
@@ -808,20 +808,20 @@
       (!t || n.matches(t)) && s.push(n), n = n.nextElementSibling;
     return s;
   }
-  function ve(e, t) {
+  function ye(e, t) {
     return window.getComputedStyle(e, null).getPropertyValue(t);
   }
-  function ye(e) {
+  function be(e) {
     if (!(!e || !e.parentNode))
       return [...e.parentNode.children].indexOf(e);
   }
-  function oe(e, t) {
+  function le(e, t) {
     let s = [], n = e.parentElement;
     for (; n; )
       (!t || n.matches(t)) && s.push(n), n = n.parentElement;
     return s;
   }
-  function be(e, t) {
+  function Se(e, t) {
     t && e.addEventListener("transitionend", function(n) {
       n.target === e && t.call(e, n);
     }, { once: !0 });
@@ -835,7 +835,7 @@
   function X(e) {
     return (Array.isArray(e) ? e : [e]).filter((t) => !!t);
   }
-  function Se(e) {
+  function Ee(e) {
     return (t) => Math.abs(t) > 0 && e.browser && e.browser.need3dFix && Math.abs(t) % 90 === 0 ? t + 1e-3 : t;
   }
   function te(e, t = "") {
@@ -845,35 +845,35 @@
 
   // node_modules/swiper/shared/swiper-core.mjs
   var lt;
-  function ln() {
+  function cn() {
     return typeof window > "u" ? { touch: !1 } : {
       touch: "ontouchstart" in window || navigator.maxTouchPoints > 0
     };
   }
   function Ft() {
-    return lt || (lt = ln()), lt;
+    return lt || (lt = cn()), lt;
   }
   var ct;
-  function cn({ userAgent: e } = {}) {
+  function dn({ userAgent: e } = {}) {
     if (typeof window > "u")
       return { ios: !1, android: !1 };
     let t = Ft(), s = navigator.platform, n = e || navigator.userAgent, i = { ios: !1, android: !1 }, r = /(Android);?[\s/]+([\d.]+)?/.test(n), c = /(iPhone\sOS|iOS|iPod)/.test(n), l = /iPad/.test(n), o = s === "MacIntel" && t.touch && navigator.maxTouchPoints > 1, h = l || o;
     return r && !(s === "Win32") && (i.os = "android", i.android = !0), (h || c) && (i.os = "ios", i.ios = !0), i;
   }
   function Vt(e = {}) {
-    return ct || (ct = cn(e)), ct;
+    return ct || (ct = dn(e)), ct;
   }
   var dt;
-  function dn() {
+  function fn() {
     if (typeof window > "u")
       return { isSafari: !1, isWebView: !1, need3dFix: !1 };
     let e = Vt(), t = navigator.userAgent, s = t.toLowerCase(), n = s.includes("safari") && !s.includes("chrome") && !s.includes("android"), i = /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(t), r = n || i && e.ios;
     return { isSafari: n, isWebView: i, need3dFix: r };
   }
   function Gt() {
-    return dt || (dt = dn()), dt;
+    return dt || (dt = fn()), dt;
   }
-  var je = (e, t) => {
+  var Ue = (e, t) => {
     if (!e || e.destroyed || !e.params)
       return;
     let s = () => e.isElement ? "swiper-slide" : `.${e.params.slideClass}`, n = t.closest(s());
@@ -916,7 +916,7 @@
       for (let c = Math.max(i - t, 0); c <= Math.min(r + t, s - 1); c += 1)
         c !== i && (c > r || c < i) && ft(e, c);
   };
-  function fn(e, t = "window", s) {
+  function un(e, t = "window", s) {
     if (!e || t === "container" && !s)
       return;
     let n = !1, i = t === "window" ? window.innerHeight : s.clientHeight, r = Object.keys(e).map((c) => {
@@ -934,7 +934,7 @@
     return n || "max";
   }
   var $t = (e, t) => !!(e.grid && t.grid && t.grid.rows > 1);
-  function un() {
+  function hn() {
     let e = this, { realIndex: t, initialized: s, params: n, el: i } = e, r = n.breakpoints;
     if (!r || r && Object.keys(r).length === 0)
       return;
@@ -960,8 +960,8 @@
       allowSlidePrev: e.params.allowSlidePrev
     }), S && !E ? e.disable() : !S && E && e.enable(), e.currentBreakpoint = o, e.emit("_beforeBreakpoint", f), s && (m ? (e.loopDestroy(), e.loopCreate(t), e.updateSlides()) : !b && w ? (e.loopCreate(t), e.updateSlides()) : b && !w && e.loopDestroy()), e.emit("breakpoint", f);
   }
-  var hn = { setBreakpoint: un, getBreakpoint: fn };
-  function pn() {
+  var pn = { setBreakpoint: hn, getBreakpoint: un };
+  function mn() {
     let e = this, { isLocked: t, params: s } = e, { slidesOffsetBefore: n } = s;
     if (n) {
       let i = e.slides.length - 1, r = e.slidesGrid[i] + e.slidesSizesGrid[i] + n * 2;
@@ -970,8 +970,8 @@
       e.isLocked = e.snapGrid.length === 1;
     s.allowSlideNext === !0 && (e.allowSlideNext = !e.isLocked), s.allowSlidePrev === !0 && (e.allowSlidePrev = !e.isLocked), t && t !== e.isLocked && (e.isEnd = !1), t !== e.isLocked && e.emit(e.isLocked ? "lock" : "unlock");
   }
-  var mn = { checkOverflow: pn };
-  function gn(e, t) {
+  var gn = { checkOverflow: mn };
+  function vn(e, t) {
     let s = [];
     return e.forEach((n) => {
       typeof n == "object" ? Object.keys(n).forEach((i) => {
@@ -979,8 +979,8 @@
       }) : typeof n == "string" && s.push(t + n);
     }), s;
   }
-  function vn() {
-    let e = this, { classNames: t, params: s, rtl: n, el: i, device: r } = e, c = gn([
+  function yn() {
+    let e = this, { classNames: t, params: s, rtl: n, el: i, device: r } = e, c = vn([
       "initialized",
       s.direction,
       { "free-mode": e.params.freeMode && s.freeMode.enabled },
@@ -996,11 +996,11 @@
     ], s.containerModifierClass);
     t.push(...c), i.classList.add(...t), e.emitContainerClasses();
   }
-  function yn() {
+  function bn() {
     let e = this, { el: t, classNames: s } = e;
     !t || typeof t == "string" || (t.classList.remove(...s), e.emitContainerClasses());
   }
-  var bn = { addClasses: vn, removeClasses: yn }, Bt = {
+  var Sn = { addClasses: yn, removeClasses: bn }, Bt = {
     init: !0,
     direction: "horizontal",
     oneWayMovement: !1,
@@ -1116,7 +1116,7 @@
     runCallbacksOnInit: !0,
     // Internals
     _emitClasses: !1
-  }, Sn = {
+  }, En = {
     on(e, t, s) {
       let n = this;
       if (!n.eventsListeners || n.destroyed || typeof t != "function")
@@ -1177,19 +1177,19 @@
       }), t;
     }
   };
-  function En(e) {
+  function xn(e) {
     let t = this;
     t.destroyed || t.enabled && (t.allowClick || (t.params.preventClicks && e.preventDefault(), t.params.preventClicksPropagation && t.animating && (e.stopPropagation(), e.stopImmediatePropagation())));
   }
-  function xn() {
+  function Tn() {
     let e = this;
     e.destroyed || e.documentTouchHandlerProceeded || (e.documentTouchHandlerProceeded = !0, e.params.touchReleaseOnEdges && (e.el.style.touchAction = "auto"));
   }
-  function Tn(e) {
+  function Mn(e) {
     let t = this;
-    t.destroyed || (je(t, e.target), !(t.params.cssMode || t.params.slidesPerView !== "auto" && !t.params.autoHeight) && t.update());
+    t.destroyed || (Ue(t, e.target), !(t.params.cssMode || t.params.slidesPerView !== "auto" && !t.params.autoHeight) && t.update());
   }
-  function Mn() {
+  function wn() {
     let e = this, { params: t, el: s } = e;
     if (s && s.offsetWidth === 0)
       return;
@@ -1210,7 +1210,7 @@
     }
     e.allowSlidePrev = i, e.allowSlideNext = n, e.params.watchOverflow && r !== e.snapGrid && e.checkOverflow();
   }
-  function wn() {
+  function In() {
     let e = this;
     if (e.destroyed)
       return;
@@ -1221,7 +1221,7 @@
     let i, r = e.maxTranslate() - e.minTranslate();
     r === 0 ? i = 0 : i = (e.translate - e.minTranslate()) / r, i !== e.progress && e.updateProgress(s ? -e.translate : e.translate), e.emit("setTranslate", e.translate, !1);
   }
-  function In(e) {
+  function Cn(e) {
     let t = this;
     if (t.destroyed)
       return;
@@ -1248,7 +1248,7 @@
       let b = n.path ?? (n.composedPath && n.composedPath());
       t.updateClickedSlide(b && b[0], b), t.emit("tap click", n), f < 300 && u - s.lastClickTime < 300 && t.emit("doubleTap doubleClick", n);
     }
-    if (s.lastClickTime = Z(), de(() => {
+    if (s.lastClickTime = Z(), fe(() => {
       t.destroyed || (t.allowClick = !0);
     }), !s.isTouched || !s.isMoved || !t.swipeDirection || c.diff === 0 && !s.loopSwapReset || s.currentTranslate === s.startTranslate && !s.loopSwapReset) {
       s.isTouched = !1, s.isMoved = !1, s.startMoving = !1;
@@ -1284,7 +1284,7 @@
       t.navigation && (n.target === t.navigation.nextEl || n.target === t.navigation.prevEl) ? n.target === t.navigation.nextEl ? t.slideTo(a + m) : t.slideTo(a) : (t.swipeDirection === "next" && t.slideTo(S !== null ? S : a + m), t.swipeDirection === "prev" && t.slideTo(y !== null ? y : a));
     }
   }
-  function Cn(e) {
+  function Pn(e) {
     let t = this;
     if (t.destroyed)
       return;
@@ -1399,7 +1399,7 @@
       }
     !n.followFinger || n.cssMode || ((n.freeMode && n.freeMode.enabled && t.freeMode || n.watchSlidesProgress) && (t.updateActiveIndex(), t.updateSlidesClasses()), n.freeMode && n.freeMode.enabled && t.freeMode && t.freeMode.onTouchMove(), t.updateProgress(s.currentTranslate), t.setTranslate(s.currentTranslate ?? 0));
   }
-  function Pn(e, t) {
+  function An(e, t) {
     function s(n) {
       if (!n || n === document || n === window)
         return null;
@@ -1417,7 +1417,7 @@
     let { params: n } = e, i = n.edgeSwipeDetection, r = n.edgeSwipeThreshold;
     return i && (s <= r || s >= window.innerWidth - r) ? i === "prevent" ? (t.preventDefault(), !0) : !1 : !0;
   }
-  function An(e) {
+  function Ln(e) {
     let t = this;
     if (t.destroyed)
       return;
@@ -1445,7 +1445,7 @@
     let h = !!i.noSwipingClass && i.noSwipingClass !== "", u = s.composedPath ? s.composedPath() : s.path;
     h && s.target && s.target.shadowRoot && u && (l = u[0]);
     let f = i.noSwipingSelector ? i.noSwipingSelector : `.${i.noSwipingClass}`, g = !!(s.target && s.target.shadowRoot);
-    if (i.noSwiping && (g ? Pn(f, l) : l.closest(f))) {
+    if (i.noSwiping && (g ? An(f, l) : l.closest(f))) {
       t.allowClick = !0;
       return;
     }
@@ -1483,22 +1483,22 @@
       capture: c
     }), document[l]("touchend", e.onTouchEnd, { passive: !0 }), document[l]("pointerup", e.onTouchEnd, { passive: !0 }), document[l]("pointercancel", e.onTouchEnd, { passive: !0 }), document[l]("touchcancel", e.onTouchEnd, { passive: !0 }), document[l]("pointerout", e.onTouchEnd, { passive: !0 }), document[l]("pointerleave", e.onTouchEnd, { passive: !0 }), document[l]("contextmenu", e.onTouchEnd, { passive: !0 }), (s.preventClicks || s.preventClicksPropagation) && n[l]("click", e.onClick, !0), s.cssMode && i[l]("scroll", e.onScroll);
     let h = (u) => {
-      e[o](u, Mn, !0);
+      e[o](u, wn, !0);
     };
     s.updateOnWindowResize ? h(r.ios || r.android ? "resize orientationchange observerUpdate" : "resize observerUpdate") : h("observerUpdate"), n[l]("load", e.onLoad, { capture: !0 });
   };
-  function Ln() {
-    let e = this, { params: t } = e;
-    e.onTouchStart = An.bind(e), e.onTouchMove = Cn.bind(e), e.onTouchEnd = In.bind(e), e.onDocumentTouchStart = xn.bind(e), t.cssMode && (e.onScroll = wn.bind(e)), e.onClick = En.bind(e), e.onLoad = Tn.bind(e), Yt(e, "on");
-  }
   function zn() {
+    let e = this, { params: t } = e;
+    e.onTouchStart = Ln.bind(e), e.onTouchMove = Pn.bind(e), e.onTouchEnd = Cn.bind(e), e.onDocumentTouchStart = Tn.bind(e), t.cssMode && (e.onScroll = In.bind(e)), e.onClick = xn.bind(e), e.onLoad = Mn.bind(e), Yt(e, "on");
+  }
+  function On() {
     Yt(this, "off");
   }
-  var On = {
-    attachEvents: Ln,
-    detachEvents: zn
+  var Rn = {
+    attachEvents: zn,
+    detachEvents: On
   };
-  function Rn(e) {
+  function Dn(e) {
     let t = this;
     if (!t.params.simulateTouch || t.params.watchOverflow && t.isLocked || t.params.cssMode)
       return;
@@ -1507,17 +1507,17 @@
       t.__preventObserver__ = !1;
     });
   }
-  function Dn() {
+  function $n() {
     let e = this;
     e.params.watchOverflow && e.isLocked || e.params.cssMode || (e.isElement && (e.__preventObserver__ = !0), e[e.params.touchEventsTarget === "container" ? "el" : "wrapperEl"].style.cursor = "", e.isElement && requestAnimationFrame(() => {
       e.__preventObserver__ = !1;
     }));
   }
-  var $n = {
-    setGrabCursor: Rn,
-    unsetGrabCursor: Dn
+  var kn = {
+    setGrabCursor: Dn,
+    unsetGrabCursor: $n
   };
-  function kn(e, t) {
+  function Nn(e, t) {
     let s = this, { params: n, slidesEl: i } = s;
     if (!n.loop || s.virtual && s.params.virtual?.enabled)
       return;
@@ -1561,7 +1561,7 @@
       initial: t
     });
   }
-  function Nn() {
+  function Hn() {
     let e = this, { params: t, slidesEl: s } = e;
     if (!t.loop || !s || e.virtual && e.params.virtual?.enabled)
       return;
@@ -1576,7 +1576,7 @@
       s.append(i);
     }), e.recalcSlides(), e.slideTo(e.realIndex, 0);
   }
-  function Hn(e = {}) {
+  function Fn(e = {}) {
     let { slideRealIndex: t, slideTo: s = !0, direction: n, setTranslate: i, activeSlideIndex: r, initial: c, byController: l, byMousewheel: o } = e, h = r, u = this;
     if (!u.params.loop)
       return;
@@ -1669,12 +1669,12 @@
     }
     u.emit("loopFix");
   }
-  var Fn = {
-    loopCreate: kn,
-    loopFix: Hn,
-    loopDestroy: Nn
+  var Vn = {
+    loopCreate: Nn,
+    loopFix: Fn,
+    loopDestroy: Hn
   };
-  function Vn(e, t) {
+  function Gn(e, t) {
     return function(n = {}) {
       let i = Object.keys(n)[0], r = n[i];
       if (typeof r != "object" || r === null) {
@@ -1688,7 +1688,7 @@
       typeof e[i] == "object" && !("enabled" in e[i]) && (e[i].enabled = !0), e[i] || (e[i] = { enabled: !1 }), se(t, n);
     };
   }
-  var Gn = ({ swiper: e, extendParams: t, on: s }) => {
+  var Bn = ({ swiper: e, extendParams: t, on: s }) => {
     let n = [], i = (l, o = {}) => {
       let h = window.MutationObserver || window.WebkitMutationObserver;
       if (!h)
@@ -1713,7 +1713,7 @@
     }, r = () => {
       if (e.params.observer) {
         if (e.params.observeParents) {
-          let l = oe(e.hostEl);
+          let l = le(e.hostEl);
           for (let o = 0; o < l.length; o += 1)
             i(l[o]);
         }
@@ -1731,7 +1731,7 @@
       observeParents: !1,
       observeSlideChildren: !1
     }), s("init", r), s("destroy", c);
-  }, Bn = ({ swiper: e, on: t, emit: s }) => {
+  }, Yn = ({ swiper: e, on: t, emit: s }) => {
     let n = null, i = null, r = () => {
       !e || e.destroyed || !e.initialized || (s("beforeResize"), s("resize"));
     }, c = () => {
@@ -1761,7 +1761,7 @@
       l(), window.removeEventListener("resize", r), window.removeEventListener("orientationchange", o);
     });
   };
-  function Yn(e, t = !0, s) {
+  function Xn(e, t = !0, s) {
     let n = this, { enabled: i, params: r, animating: c } = n;
     if (!i || n.destroyed)
       return n;
@@ -1779,7 +1779,7 @@
     }
     return r.rewind && n.isEnd ? n.slideTo(0, e, t, s) : n.slideTo(n.activeIndex + o, e, t, s);
   }
-  function Xn(e, t = !0, s) {
+  function Wn(e, t = !0, s) {
     let n = this, { params: i, snapGrid: r, slidesGrid: c, rtlTranslate: l, enabled: o, animating: h } = n;
     if (!o || n.destroyed)
       return n;
@@ -1811,12 +1811,12 @@
       }), !0;
     return n.slideTo(y, e, t, s);
   }
-  function Wn(e, t = !0, s) {
+  function _n(e, t = !0, s) {
     let n = this;
     if (!n.destroyed)
       return typeof e > "u" && (e = n.params.speed), n.slideTo(n.activeIndex, e, t, s);
   }
-  function _n(e = 0, t, s = !0, n, i) {
+  function qn(e = 0, t, s = !0, n, i) {
     typeof e == "string" && (e = parseInt(e, 10));
     let r = this, c = e;
     c < 0 && (c = 0);
@@ -1856,7 +1856,7 @@
       !r || r.destroyed || P.target === this && (r.wrapperEl.removeEventListener("transitionend", r.onSlideToWrapperTransitionEnd), r.onSlideToWrapperTransitionEnd = null, delete r.onSlideToWrapperTransitionEnd, r.transitionEnd(s, p));
     }), r.wrapperEl.addEventListener("transitionend", r.onSlideToWrapperTransitionEnd)), !0;
   }
-  function qn() {
+  function jn() {
     let e = this;
     if (e.destroyed)
       return;
@@ -1867,13 +1867,13 @@
     if (t.loop) {
       if (e.animating)
         return;
-      l = parseInt(n.getAttribute("data-swiper-slide-index"), 10), t.centeredSlides ? e.slideToLoop(l) : c > (h ? (e.slides.length - r) / 2 - (e.params.grid.rows - 1) : e.slides.length - r) ? (e.loopFix(), c = e.getSlideIndex(q(s, `${o}[data-swiper-slide-index="${l}"]`)[0]), de(() => {
+      l = parseInt(n.getAttribute("data-swiper-slide-index"), 10), t.centeredSlides ? e.slideToLoop(l) : c > (h ? (e.slides.length - r) / 2 - (e.params.grid.rows - 1) : e.slides.length - r) ? (e.loopFix(), c = e.getSlideIndex(q(s, `${o}[data-swiper-slide-index="${l}"]`)[0]), fe(() => {
         e.slideTo(c);
       })) : e.slideTo(c);
     } else
       e.slideTo(c);
   }
-  function jn(e, t = !0, s, n = 0.5) {
+  function Un(e, t = !0, s, n = 0.5) {
     let i = this;
     if (i.destroyed)
       return;
@@ -1888,7 +1888,7 @@
     }
     return r = Math.max(r, 0), r = Math.min(r, i.slidesGrid.length - 1), i.slideTo(r, e, t, s);
   }
-  function Un(e = 0, t, s = !0, n) {
+  function Kn(e = 0, t, s = !0, n) {
     typeof e == "string" && (e = parseInt(e, 10));
     let i = this;
     if (i.destroyed)
@@ -1927,16 +1927,16 @@
       i.slideTo(c, t, s, n);
     }), i;
   }
-  var Kn = {
-    slideTo: _n,
-    slideToLoop: Un,
-    slideNext: Yn,
-    slidePrev: Xn,
-    slideReset: Wn,
-    slideToClosest: jn,
-    slideToClickedSlide: qn
+  var Zn = {
+    slideTo: qn,
+    slideToLoop: Kn,
+    slideNext: Xn,
+    slidePrev: Wn,
+    slideReset: _n,
+    slideToClosest: Un,
+    slideToClickedSlide: jn
   };
-  function Zn(e, t) {
+  function Qn(e, t) {
     let s = this;
     s.params.cssMode || (s.wrapperEl.style.transitionDuration = `${e}ms`, s.wrapperEl.style.transitionDelay = e === 0 ? "0ms" : ""), s.emit("setTransition", e, t);
   }
@@ -1944,20 +1944,20 @@
     let { activeIndex: i, previousIndex: r } = e, c = s;
     c || (i > r ? c = "next" : i < r ? c = "prev" : c = "reset"), e.emit(`transition${n}`), t && c === "reset" ? e.emit(`slideResetTransition${n}`) : t && i !== r && (e.emit(`slideChangeTransition${n}`), c === "next" ? e.emit(`slideNextTransition${n}`) : e.emit(`slidePrevTransition${n}`));
   }
-  function Qn(e = !0, t) {
+  function Jn(e = !0, t) {
     let s = this, { params: n } = s;
     s.animating = !1, !n.cssMode && (s.setTransition(0), Xt({ swiper: s, runCallbacks: e, direction: t, step: "End" }));
   }
-  function Jn(e = !0, t) {
+  function ei(e = !0, t) {
     let s = this, { params: n } = s;
     n.cssMode || (n.autoHeight && s.updateAutoHeight(), Xt({ swiper: s, runCallbacks: e, direction: t, step: "Start" }));
   }
-  var ei = {
-    setTransition: Zn,
-    transitionStart: Jn,
-    transitionEnd: Qn
+  var ti = {
+    setTransition: Qn,
+    transitionStart: ei,
+    transitionEnd: Jn
   };
-  function ti(e = this.isHorizontal() ? "x" : "y") {
+  function si(e = this.isHorizontal() ? "x" : "y") {
     let t = this, { params: s, rtlTranslate: n, translate: i, wrapperEl: r } = t;
     if (s.virtualTranslate)
       return n ? -i : i;
@@ -1966,19 +1966,19 @@
     let c = Ne(r, e);
     return c += t.cssOverflowAdjustment(), n && (c = -c), c || 0;
   }
-  function si() {
+  function ni() {
     return -this.snapGrid[this.snapGrid.length - 1];
   }
-  function ni() {
+  function ii() {
     return -this.snapGrid[0];
   }
-  function ii(e, t) {
+  function ri(e, t) {
     let s = this, { rtlTranslate: n, params: i, wrapperEl: r, progress: c } = s, l = 0, o = 0, h = 0;
     s.isHorizontal() ? l = n ? -e : e : o = e, i.roundLengths && (l = Math.floor(l), o = Math.floor(o)), s.previousTranslate = s.translate, s.translate = s.isHorizontal() ? l : o, i.cssMode ? r[s.isHorizontal() ? "scrollLeft" : "scrollTop"] = s.isHorizontal() ? -l : -o : i.virtualTranslate || (s.isHorizontal() ? l -= s.cssOverflowAdjustment() : o -= s.cssOverflowAdjustment(), r.style.transform = `translate3d(${l}px, ${o}px, ${h}px)`);
     let u, f = s.maxTranslate() - s.minTranslate();
     f === 0 ? u = 0 : u = (e - s.minTranslate()) / f, u !== c && s.updateProgress(e), s.emit("setTranslate", s.translate, t);
   }
-  function ri(e = 0, t = this.params.speed, s = !0, n = !0, i) {
+  function ai(e = 0, t = this.params.speed, s = !0, n = !0, i) {
     let r = this, { params: c, wrapperEl: l } = r;
     if (r.animating && c.preventInteractionOnTransition)
       return !1;
@@ -1994,25 +1994,25 @@
       !r || r.destroyed || g.target === this && (r.wrapperEl.removeEventListener("transitionend", r.onTranslateToWrapperTransitionEnd), r.onTranslateToWrapperTransitionEnd = null, delete r.onTranslateToWrapperTransitionEnd, r.animating = !1, s && r.emit("transitionEnd"));
     }), r.wrapperEl.addEventListener("transitionend", r.onTranslateToWrapperTransitionEnd))), !0;
   }
-  var ai = {
-    getTranslate: ti,
-    setTranslate: ii,
-    minTranslate: ni,
-    maxTranslate: si,
-    translateTo: ri
+  var oi = {
+    getTranslate: si,
+    setTranslate: ri,
+    minTranslate: ii,
+    maxTranslate: ni,
+    translateTo: ai
   };
-  function oi(e) {
+  function li(e) {
     let { slidesGrid: t, params: s } = e, n = e.rtlTranslate ? e.translate : -e.translate, i;
     for (let r = 0; r < t.length; r += 1)
       typeof t[r + 1] < "u" ? n >= t[r] && n < t[r + 1] - (t[r + 1] - t[r]) / 2 ? i = r : n >= t[r] && n < t[r + 1] && (i = r + 1) : n >= t[r] && (i = r);
     return s.normalizeSlideIndex && (i < 0 || typeof i > "u") && (i = 0), i;
   }
-  function li(e) {
+  function ci(e) {
     let t = this, s = t.rtlTranslate ? t.translate : -t.translate, { snapGrid: n, params: i, activeIndex: r, realIndex: c, snapIndex: l } = t, o = e, h, u = (d) => {
       let a = t.virtual.slides, v = d - (t.virtual.slidesBefore ?? 0);
       return v < 0 && (v = a.length + v), v >= a.length && (v -= a.length), v;
     };
-    if (typeof o > "u" && (o = oi(t)), n.indexOf(s) >= 0)
+    if (typeof o > "u" && (o = li(t)), n.indexOf(s) >= 0)
       h = n.indexOf(s);
     else {
       let d = Math.min(i.slidesPerGroupSkip, o);
@@ -2046,7 +2046,7 @@
       activeIndex: o
     }), t.initialized && ht(t), t.emit("activeIndexChange"), t.emit("snapIndexChange"), (t.initialized || t.params.runCallbacksOnInit) && (c !== g && t.emit("realIndexChange"), t.emit("slideChange"));
   }
-  function ci(e) {
+  function di(e) {
     let t = this, s = [], n = t.virtual && t.params.virtual?.enabled, i = 0, r;
     typeof e == "number" ? t.setTransition(e) : e === !0 && t.setTransition(t.params.speed);
     let c = (l) => n ? t.slides[t.getSlideIndexByData(l)] : t.slides[l];
@@ -2074,7 +2074,7 @@
       }
     (i || i === 0) && (t.wrapperEl.style.height = `${i}px`);
   }
-  function di(e, t) {
+  function fi(e, t) {
     let s = this, n = s.params, i = e.closest(`.${n.slideClass}, swiper-slide`);
     !i && s.isElement && t && t.length > 1 && t.includes(e) && [...t.slice(t.indexOf(e) + 1, t.length)].forEach((l) => {
       !i && l.matches && l.matches(`.${n.slideClass}, swiper-slide`) && (i = l);
@@ -2095,7 +2095,7 @@
     }
     n.slideToClickedSlide && s.clickedIndex !== void 0 && s.clickedIndex !== s.activeIndex && s.slideToClickedSlide();
   }
-  function fi(e) {
+  function ui(e) {
     let t = this;
     if (typeof e > "u") {
       let u = t.rtlTranslate ? -1 : 1;
@@ -2120,15 +2120,15 @@
       isEnd: c
     }), (s.watchSlidesProgress || s.centeredSlides && s.autoHeight) && t.updateSlidesProgress(e), r && !o && t.emit("reachBeginning toEdge"), c && !h && t.emit("reachEnd toEdge"), (o && !r || h && !c) && t.emit("fromEdge"), t.emit("progress", i);
   }
-  function ui() {
+  function hi() {
     let e = this, t, s, n = e.el;
-    typeof e.params.width < "u" && e.params.width !== null ? t = e.params.width : t = n.clientWidth, typeof e.params.height < "u" && e.params.height !== null ? s = e.params.height : s = n.clientHeight, !(t === 0 && e.isHorizontal() || s === 0 && e.isVertical()) && (t = t - parseInt(ve(n, "padding-left") || "0", 10) - parseInt(ve(n, "padding-right") || "0", 10), s = s - parseInt(ve(n, "padding-top") || "0", 10) - parseInt(ve(n, "padding-bottom") || "0", 10), Number.isNaN(t) && (t = 0), Number.isNaN(s) && (s = 0), Object.assign(e, {
+    typeof e.params.width < "u" && e.params.width !== null ? t = e.params.width : t = n.clientWidth, typeof e.params.height < "u" && e.params.height !== null ? s = e.params.height : s = n.clientHeight, !(t === 0 && e.isHorizontal() || s === 0 && e.isVertical()) && (t = t - parseInt(ye(n, "padding-left") || "0", 10) - parseInt(ye(n, "padding-right") || "0", 10), s = s - parseInt(ye(n, "padding-top") || "0", 10) - parseInt(ye(n, "padding-bottom") || "0", 10), Number.isNaN(t) && (t = 0), Number.isNaN(s) && (s = 0), Object.assign(e, {
       width: t,
       height: s,
       size: e.isHorizontal() ? t : s
     }));
   }
-  function hi() {
+  function pi() {
     let e = this;
     function t(T, L) {
       return parseFloat(T.getPropertyValue(e.getDirectionLabel(L)) || "0");
@@ -2138,14 +2138,14 @@
       return;
     typeof b == "string" && b.indexOf("%") >= 0 ? b = parseFloat(b.replace("%", "")) / 100 * m : typeof b == "string" && (b = parseFloat(b)), e.virtualSize = -b - v - S, h.forEach((T) => {
       r ? T.style.marginLeft = "" : T.style.marginRight = "", T.style.marginBottom = "", T.style.marginTop = "";
-    }), s.centeredSlides && s.cssMode && (ge(n, "--swiper-centered-offset-before", ""), ge(n, "--swiper-centered-offset-after", "")), s.cssMode && (ge(n, "--swiper-slides-offset-before", `${v}px`), ge(n, "--swiper-slides-offset-after", `${S}px`));
+    }), s.centeredSlides && s.cssMode && (ve(n, "--swiper-centered-offset-before", ""), ve(n, "--swiper-centered-offset-after", "")), s.cssMode && (ve(n, "--swiper-slides-offset-before", `${v}px`), ve(n, "--swiper-slides-offset-after", `${S}px`));
     let P = s.grid && s.grid.rows > 1 && e.grid;
     P ? e.grid.initSlides(h) : e.grid && e.grid.unsetSlides();
     let I = 0, O = s.slidesPerView === "auto" && s.breakpoints && Object.keys(s.breakpoints).filter((T) => typeof s.breakpoints[T]?.slidesPerView < "u").length > 0;
     for (let T = 0; T < u; T += 1) {
       I = 0;
       let L = h[T];
-      if (!(L && (P && e.grid.updateSlide(T, L, h), ve(L, "display") === "none"))) {
+      if (!(L && (P && e.grid.updateSlide(T, L, h), ye(L, "display") === "none"))) {
         if (l && s.slidesPerView === "auto")
           s.virtual?.slidesPerViewAutoSlideSize && (I = s.virtual.slidesPerViewAutoSlideSize), I && L && (s.roundLengths && (I = Math.floor(I)), L.style[e.getDirectionLabel("width")] = `${I}px`);
         else if (s.slidesPerView === "auto") {
@@ -2231,7 +2231,7 @@
       slidesGrid: g,
       slidesSizesGrid: d
     }), s.centeredSlides && s.cssMode && !s.centeredSlidesBounds) {
-      ge(n, "--swiper-centered-offset-before", `${-f[0]}px`), ge(n, "--swiper-centered-offset-after", `${e.size / 2 - d[d.length - 1] / 2}px`);
+      ve(n, "--swiper-centered-offset-before", `${-f[0]}px`), ve(n, "--swiper-centered-offset-after", `${e.size / 2 - d[d.length - 1] / 2}px`);
       let T = -e.snapGrid[0], L = -e.slidesGrid[0];
       e.snapGrid = e.snapGrid.map((A) => A + T), e.slidesGrid = e.slidesGrid.map((A) => A + L);
     }
@@ -2243,7 +2243,7 @@
   var ut = (e, t, s) => {
     t && !e.classList.contains(s) ? e.classList.add(s) : !t && e.classList.contains(s) && e.classList.remove(s);
   };
-  function pi() {
+  function mi() {
     let e = this, { slides: t, params: s, slidesEl: n, activeIndex: i } = e, r = !!(e.virtual && s.virtual?.enabled), c = e.grid && s.grid && s.grid.rows > 1, l = (f) => q(n, `.${s.slideClass}${f}, swiper-slide${f}`)[0], o, h, u;
     if (r)
       if (s.loop) {
@@ -2256,7 +2256,7 @@
       ut(f, f === o, s.slideActiveClass), ut(f, f === u, s.slideNextClass), ut(f, f === h, s.slidePrevClass);
     }), e.emitSlidesClasses();
   }
-  function mi() {
+  function gi() {
     let e = this, t = e.slides, s = e.isElement ? e.isHorizontal() ? e.wrapperEl.offsetLeft : e.wrapperEl.offsetTop : 0;
     for (let n = 0; n < t.length; n += 1)
       t[n].swiperSlideOffset = (e.isHorizontal() ? t[n].offsetLeft : t[n].offsetTop) - s - e.cssOverflowAdjustment();
@@ -2264,7 +2264,7 @@
   var Nt = (e, t, s) => {
     t && !e.classList.contains(s) ? e.classList.add(s) : !t && e.classList.contains(s) && e.classList.remove(s);
   };
-  function gi(e = this && this.translate || 0) {
+  function vi(e = this && this.translate || 0) {
     let t = this, s = t.params, { slides: n, rtlTranslate: i, snapGrid: r } = t;
     if (n.length === 0)
       return;
@@ -2280,36 +2280,36 @@
       y && (t.visibleSlides.push(h), t.visibleSlidesIndexes.push(o)), Nt(h, y, s.slideVisibleClass), Nt(h, S, s.slideFullyVisibleClass), h.progress = i ? -g : g, h.originalProgress = i ? -d : d;
     }
   }
-  var vi = {
-    updateSize: ui,
-    updateSlides: hi,
-    updateAutoHeight: ci,
-    updateSlidesOffset: mi,
-    updateSlidesProgress: gi,
-    updateProgress: fi,
-    updateSlidesClasses: pi,
-    updateActiveIndex: li,
-    updateClickedSlide: di
-  }, yi = {
-    eventsEmitter: Sn,
-    update: vi,
-    translate: ai,
-    transition: ei,
-    slide: Kn,
-    loop: Fn,
-    grabCursor: $n,
-    events: On,
-    breakpoints: hn,
-    checkOverflow: mn,
-    classes: bn
-  }, pt = {}, ie = class ie {
+  var yi = {
+    updateSize: hi,
+    updateSlides: pi,
+    updateAutoHeight: di,
+    updateSlidesOffset: gi,
+    updateSlidesProgress: vi,
+    updateProgress: ui,
+    updateSlidesClasses: mi,
+    updateActiveIndex: ci,
+    updateClickedSlide: fi
+  }, bi = {
+    eventsEmitter: En,
+    update: yi,
+    translate: oi,
+    transition: ti,
+    slide: Zn,
+    loop: Vn,
+    grabCursor: kn,
+    events: Rn,
+    breakpoints: pn,
+    checkOverflow: gn,
+    classes: Sn
+  }, pt = {}, re = class re {
     constructor(...t) {
       let s, n;
       if (t.length === 1 && t[0] !== null && typeof t[0] == "object" && Object.prototype.toString.call(t[0]).slice(8, -1) === "Object" ? n = t[0] : [s, n] = t, n || (n = {}), n = se({}, n), s && !n.el && (n.el = s), n.el && typeof n.el == "string" && typeof document < "u" && document.querySelectorAll(n.el).length > 1) {
         let l = [];
         return document.querySelectorAll(n.el).forEach((o) => {
           let h = se({}, n, { el: o });
-          l.push(new ie(h));
+          l.push(new re(h));
         }), l;
       }
       let i = this;
@@ -2322,7 +2322,7 @@
         l({
           params: n,
           swiper: i,
-          extendParams: Vn(n, r),
+          extendParams: Gn(n, r),
           on: i.on.bind(i),
           once: i.once.bind(i),
           off: i.off.bind(i),
@@ -2435,8 +2435,8 @@
       return Math.trunc(this.translate / 2 ** 23) * 2 ** 23;
     }
     getSlideIndex(t) {
-      let { slidesEl: s, params: n } = this, i = q(s, `.${n.slideClass}, swiper-slide`), r = ye(i[0]);
-      return ye(t) - (r ?? 0);
+      let { slidesEl: s, params: n } = this, i = q(s, `.${n.slideClass}, swiper-slide`), r = be(i[0]);
+      return be(t) - (r ?? 0);
     }
     getSlideIndexByData(t) {
       return this.getSlideIndex(this.slides.find((s) => Number(s.getAttribute("data-swiper-slide-index")) === t));
@@ -2525,7 +2525,7 @@
         return;
       let { snapGrid: s, params: n } = t;
       n.breakpoints && t.setBreakpoint(), [...t.el.querySelectorAll('[loading="lazy"]')].forEach((c) => {
-        c.complete && je(t, c);
+        c.complete && Ue(t, c);
       }), t.updateSize(), t.updateSlides(), t.updateProgress(), t.updateSlidesClasses();
       function i() {
         let c = t.rtlTranslate ? t.translate * -1 : t.translate, l = Math.min(Math.max(c, t.maxTranslate()), t.minTranslate());
@@ -2589,9 +2589,9 @@
         hostEl: s.isElement ? h : i,
         mounted: !0,
         // RTL
-        rtl: i.dir.toLowerCase() === "rtl" || ve(i, "direction") === "rtl",
-        rtlTranslate: s.params.direction === "horizontal" && (i.dir.toLowerCase() === "rtl" || ve(i, "direction") === "rtl"),
-        wrongRTL: ve(o, "display") === "-webkit-box"
+        rtl: i.dir.toLowerCase() === "rtl" || ye(i, "direction") === "rtl",
+        rtlTranslate: s.params.direction === "horizontal" && (i.dir.toLowerCase() === "rtl" || ye(i, "direction") === "rtl"),
+        wrongRTL: ye(o, "display") === "-webkit-box"
       }), !0;
     }
     /**
@@ -2604,8 +2604,8 @@
       s.emit("beforeInit"), s.params.breakpoints && s.setBreakpoint(), s.addClasses(), s.updateSize(), s.updateSlides(), s.params.watchOverflow && s.checkOverflow(), s.params.grabCursor && s.enabled && s.setGrabCursor(), s.params.loop && s.virtual && s.params.virtual?.enabled ? s.slideTo((s.params.initialSlide ?? 0) + (s.virtual.slidesBefore ?? 0), 0, s.params.runCallbacksOnInit, !1, !0) : s.slideTo(s.params.initialSlide, 0, s.params.runCallbacksOnInit, !1, !0), s.params.loop && s.loopCreate(void 0, !0), s.attachEvents();
       let i = [...s.el.querySelectorAll('[loading="lazy"]')];
       return s.isElement && i.push(...s.hostEl.querySelectorAll('[loading="lazy"]')), i.forEach((r) => {
-        r.complete ? je(s, r) : r.addEventListener("load", (c) => {
-          je(s, c.target);
+        r.complete ? Ue(s, r) : r.addEventListener("load", (c) => {
+          Ue(s, c.target);
         });
       }), ht(s), s.initialized = !0, ht(s), s.emit("init"), s.emit("afterInit"), s;
     }
@@ -2628,34 +2628,34 @@
       se(pt, t);
     }
     static installModule(t) {
-      ie.prototype.__modules__ || (ie.prototype.__modules__ = []);
-      let s = ie.prototype.__modules__;
+      re.prototype.__modules__ || (re.prototype.__modules__ = []);
+      let s = re.prototype.__modules__;
       typeof t == "function" && s.indexOf(t) < 0 && s.push(t);
     }
     static use(t) {
-      return Array.isArray(t) ? (t.forEach((s) => ie.installModule(s)), ie) : (ie.installModule(t), ie);
+      return Array.isArray(t) ? (t.forEach((s) => re.installModule(s)), re) : (re.installModule(t), re);
     }
   };
-  ce(ie, "extendedDefaults"), ce(ie, "defaults");
-  var fe = ie;
-  Object.defineProperty(fe, "extendedDefaults", {
+  de(re, "extendedDefaults"), de(re, "defaults");
+  var ue = re;
+  Object.defineProperty(ue, "extendedDefaults", {
     get() {
       return pt;
     }
   });
-  Object.defineProperty(fe, "defaults", {
+  Object.defineProperty(ue, "defaults", {
     get() {
       return Bt;
     }
   });
-  var Ht = yi, bi = fe.prototype;
+  var Ht = bi, Si = ue.prototype;
   Object.keys(Ht).forEach((e) => {
     let t = Ht[e];
     Object.keys(t).forEach((s) => {
-      bi[s] = t[s];
+      Si[s] = t[s];
     });
   });
-  fe.use([Bn, Gn]);
+  ue.use([Yn, Bn]);
 
   // node_modules/swiper/modules/virtual.mjs
   var Wt = ({ swiper: e, extendParams: t, on: s, emit: n }) => {
@@ -2771,8 +2771,8 @@
               J.remove();
             });
           }
-      let j = b ? -T.length : 0, le = b ? T.length * 2 : T.length;
-      for (let Y = j; Y < le; Y += 1)
+      let j = b ? -T.length : 0, ce = b ? T.length * 2 : T.length;
+      for (let Y = j; Y < ce; Y += 1)
         if (Y >= H && Y <= N) {
           let _ = B(Y);
           typeof O > "u" || a ? V.push(_) : (Y > O && V.push(_), Y < I && F.push(_));
@@ -2856,7 +2856,7 @@
         h();
       }, 100)) : h());
     }), s("init update resize", () => {
-      r().enabled && e.params.cssMode && ge(e.wrapperEl, "--swiper-virtual-size", `${e.virtualSize}px`);
+      r().enabled && e.params.cssMode && ve(e.wrapperEl, "--swiper-virtual-size", `${e.virtualSize}px`);
     }), Object.assign(e.virtual, {
       appendSlide: u,
       prependSlide: f,
@@ -2892,9 +2892,9 @@
         return;
       if (g.onlyInViewport && (a || v || S || y || p || m)) {
         let w = !1;
-        if (oe(e.el, `.${e.params.slideClass}, swiper-slide`).length > 0 && oe(e.el, `.${e.params.slideActiveClass}`).length === 0)
+        if (le(e.el, `.${e.params.slideClass}, swiper-slide`).length > 0 && le(e.el, `.${e.params.slideActiveClass}`).length === 0)
           return;
-        let x = e.el, P = x.clientWidth, I = x.clientHeight, O = window.innerWidth, T = window.innerHeight, L = Te(x);
+        let x = e.el, P = x.clientWidth, I = x.clientHeight, O = window.innerWidth, T = window.innerHeight, L = Me(x);
         h && (L.left -= x.scrollLeft);
         let A = [
           [L.left, L.top],
@@ -3042,11 +3042,11 @@
               o.splice(0);
             else if (o.length >= 15 && N && C.time - N.time < 500 && N.delta - C.delta >= 1 && C.delta <= 6) {
               let G = I > 0 ? 0.8 : 0.2;
-              c = C, o.splice(0), i = de(() => {
+              c = C, o.splice(0), i = fe(() => {
                 e.destroyed || !e.params || e.slideToClosest(e.params.speed, !0, void 0, G);
               }, 0);
             }
-            i || (i = de(() => {
+            i || (i = fe(() => {
               if (e.destroyed || !e.params)
                 return;
               let G = 0.5;
@@ -3215,13 +3215,13 @@
   };
 
   // node_modules/swiper/shared/classes-to-selector.mjs
-  function re(e = "") {
+  function ae(e = "") {
     return `.${e.trim().replace(/([.:!+/()[\]#>~*^$|=,'"@{}\\])/g, "\\$1").replace(/ /g, ".")}`;
   }
 
   // node_modules/swiper/modules/pagination.mjs
-  var Si = (e) => !!e.virtual && !!e.params.virtual?.enabled, Ei = (e) => !!e.params.freeMode?.enabled, Kt = (e) => {
-    if (Si(e))
+  var Ei = (e) => !!e.virtual && !!e.params.virtual?.enabled, xi = (e) => !!e.params.freeMode?.enabled, Kt = (e) => {
+    if (Ei(e))
       return e.virtual.slides.length;
     let t = e.params.grid?.rows;
     return e.grid && t && t > 1 ? e.slides.length / Math.ceil(t) : e.slides.length;
@@ -3283,11 +3283,11 @@
         return "previous";
     }
     function f(p) {
-      let b = p.target.closest(re(l().bulletClass));
+      let b = p.target.closest(ae(l().bulletClass));
       if (!b)
         return;
       p.preventDefault();
-      let E = (ye(b) ?? 0) * (e.params.slidesPerGroup ?? 1);
+      let E = (be(b) ?? 0) * (e.params.slidesPerGroup ?? 1);
       if (e.params.loop) {
         if (e.realIndex === E)
           return;
@@ -3322,7 +3322,7 @@
           A.classList.remove(...C);
         }), b.length > 1)
           I.forEach((A) => {
-            let C = ye(A);
+            let C = be(A);
             C === E ? A.classList.add(...m.bulletActiveClass.split(" ")) : e.isElement && A.setAttribute("part", "bullet"), m.dynamicBullets && C !== void 0 && (C >= O && C <= T && A.classList.add(...`${m.bulletActiveClass}-main`.split(" ")), C === O && h(A, "prev"), C === T && h(A, "next"));
           });
         else {
@@ -3344,15 +3344,15 @@
         }
       }
       b.forEach((I, O) => {
-        if (m.type === "fraction" && (I.querySelectorAll(re(m.currentClass)).forEach((T) => {
+        if (m.type === "fraction" && (I.querySelectorAll(ae(m.currentClass)).forEach((T) => {
           T.textContent = String(m.formatFractionCurrent(E + 1));
-        }), I.querySelectorAll(re(m.totalClass)).forEach((T) => {
+        }), I.querySelectorAll(ae(m.totalClass)).forEach((T) => {
           T.textContent = String(m.formatFractionTotal(P));
         })), m.type === "progressbar") {
           let T;
           m.progressbarOpposite ? T = e.isHorizontal() ? "vertical" : "horizontal" : T = e.isHorizontal() ? "horizontal" : "vertical";
           let L = (E + 1) / P, A = 1, C = 1;
-          T === "horizontal" ? A = L : C = L, I.querySelectorAll(re(m.progressbarFillClass)).forEach((R) => {
+          T === "horizontal" ? A = L : C = L, I.querySelectorAll(ae(m.progressbarFillClass)).forEach((R) => {
             R.style.transform = `translate3d(0,0,0) scaleX(${A}) scaleY(${C})`, R.style.transitionDuration = `${e.params.speed}ms`;
           });
         }
@@ -3366,12 +3366,12 @@
       let m = Kt(e), b = X(e.pagination.el), E = "";
       if (p.type === "bullets") {
         let w = e.params.loop ? Math.ceil(m / (e.params.slidesPerGroup ?? 1)) : e.snapGrid.length;
-        e.params.freeMode && Ei(e) && w > m && (w = m);
+        e.params.freeMode && xi(e) && w > m && (w = m);
         for (let x = 0; x < w; x += 1)
           p.renderBullet ? E += p.renderBullet.call(e, x, p.bulletClass) : E += `<${p.bulletElement} ${e.isElement ? 'part="bullet"' : ""} class="${p.bulletClass}"></${p.bulletElement}>`;
       }
       p.type === "fraction" && (p.renderFraction ? E = p.renderFraction.call(e, p.currentClass, p.totalClass) : E = `<span class="${p.currentClass}"></span> / <span class="${p.totalClass}"></span>`), p.type === "progressbar" && (p.renderProgressbar ? E = p.renderProgressbar.call(e, p.progressbarFillClass) : E = `<span class="${p.progressbarFillClass}"></span>`), e.pagination.bullets = [], b.forEach((w) => {
-        p.type !== "custom" && te(w, E || ""), p.type === "bullets" && e.pagination.bullets.push(...Array.from(w.querySelectorAll(re(p.bulletClass))));
+        p.type !== "custom" && te(w, E || ""), p.type === "bullets" && e.pagination.bullets.push(...Array.from(w.querySelectorAll(ae(p.bulletClass))));
       }), p.type !== "custom" && n("paginationRender", b[0]);
     }
     function a() {
@@ -3383,7 +3383,7 @@
       if (typeof p.el == "string" && e.isElement && (m = e.el.querySelector(p.el)), !m && typeof p.el == "string" && (m = [...document.querySelectorAll(p.el)]), m || (m = p.el), !m || Array.isArray(m) && m.length === 0)
         return;
       if (e.params.uniqueNavElements && typeof p.el == "string" && Array.isArray(m) && m.length > 1 && (m = [...e.el.querySelectorAll(p.el)], m.length > 1)) {
-        let E = m.find((w) => oe(w, ".swiper")[0] === e.el);
+        let E = m.find((w) => le(w, ".swiper")[0] === e.el);
         E && (m = E);
       }
       Array.isArray(m) && m.length === 1 && (m = m[0]), Object.assign(e.pagination, {
@@ -3503,7 +3503,7 @@
     }
     function S(T) {
       let { scrollbar: L, rtlTranslate: A } = e, { el: C } = L, R;
-      R = (v(T) - Te(C)[e.isHorizontal() ? "left" : "top"] - (l !== null ? l : o / 2)) / (h - o), R = Math.max(Math.min(R, 1), 0), A && (R = 1 - R);
+      R = (v(T) - Me(C)[e.isHorizontal() ? "left" : "top"] - (l !== null ? l : o / 2)) / (h - o), R = Math.max(Math.min(R, 1), 0), A && (R = 1 - R);
       let M = e.minTranslate() + (e.maxTranslate() - e.minTranslate()) * R;
       e.updateProgress(M), e.setTranslate(M), e.updateActiveIndex(), e.updateSlidesClasses();
     }
@@ -3517,7 +3517,7 @@
     }
     function m(T) {
       let L = f(), { scrollbar: A, wrapperEl: C } = e, { el: R } = A;
-      i && (i = !1, e.params.cssMode && (e.wrapperEl.style.scrollSnapType = "", C.style.transitionDuration = ""), L.hide && (c && clearTimeout(c), c = de(() => {
+      i && (i = !1, e.params.cssMode && (e.wrapperEl.style.scrollSnapType = "", C.style.transitionDuration = ""), L.hide && (c && clearTimeout(c), c = fe(() => {
         R.style.opacity = "0", R.style.transitionDuration = "400ms";
       }, 1e3)), n("scrollbarDragEnd", T), L.snapOnRelease && e.slideToClosest());
     }
@@ -3549,14 +3549,14 @@
       let R = C;
       R.classList.add(e.isHorizontal() ? A.horizontalClass : A.verticalClass);
       let M = null;
-      R && (M = R.querySelector(re(A.dragClass)), M || (M = U("div", A.dragClass), R.append(M))), Object.assign(T, {
+      R && (M = R.querySelector(ae(A.dragClass)), M || (M = U("div", A.dragClass), R.append(M))), Object.assign(T, {
         el: R,
         dragEl: M
-      }), A.draggable && E(), R && R.classList[e.enabled ? "remove" : "add"](...me(A.lockClass));
+      }), A.draggable && E(), R && R.classList[e.enabled ? "remove" : "add"](...ge(A.lockClass));
     }
     function P() {
       let T = f(), L = e.scrollbar.el;
-      L && L.classList.remove(...me(e.isHorizontal() ? T.horizontalClass : T.verticalClass)), w();
+      L && L.classList.remove(...ge(e.isHorizontal() ? T.horizontalClass : T.verticalClass)), w();
     }
     s("changeDirection", () => {
       if (!e.scrollbar || !e.scrollbar.el)
@@ -3575,16 +3575,16 @@
       d(L);
     }), s("enable disable", () => {
       let { el: T } = e.scrollbar;
-      T && T.classList[e.enabled ? "remove" : "add"](...me(f().lockClass));
+      T && T.classList[e.enabled ? "remove" : "add"](...ge(f().lockClass));
     }), s("destroy", () => {
       P();
     });
     let I = () => {
       let T = f();
-      e.el.classList.remove(...me(T.scrollbarDisabledClass)), e.scrollbar.el && e.scrollbar.el.classList.remove(...me(T.scrollbarDisabledClass)), x(), a(), g();
+      e.el.classList.remove(...ge(T.scrollbarDisabledClass)), e.scrollbar.el && e.scrollbar.el.classList.remove(...ge(T.scrollbarDisabledClass)), x(), a(), g();
     }, O = () => {
       let T = f();
-      e.el.classList.add(...me(T.scrollbarDisabledClass)), e.scrollbar.el && e.scrollbar.el.classList.add(...me(T.scrollbarDisabledClass)), P();
+      e.el.classList.add(...ge(T.scrollbarDisabledClass)), e.scrollbar.el && e.scrollbar.el.classList.add(...ge(T.scrollbarDisabledClass)), P();
     };
     Object.assign(e.scrollbar, {
       enable: I,
@@ -3755,7 +3755,7 @@
           let V = D.target;
           d.slideEl = V?.closest(`.${e.params.slideClass}, swiper-slide`) ?? void 0, d.slideEl || (d.slideEl = e.slides[e.activeIndex]);
           let B = d.slideEl?.querySelector(`.${F.containerClass}`) ?? null;
-          if (B && (B = B.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = B ?? void 0, B ? d.imageWrapEl = oe(B, `.${F.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0, !d.imageWrapEl) {
+          if (B && (B = B.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = B ?? void 0, B ? d.imageWrapEl = le(B, `.${F.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0, !d.imageWrapEl) {
             d.imageEl = void 0;
             return;
           }
@@ -3812,8 +3812,8 @@
         return;
       }
       a.isMoved || (a.width = d.imageEl.offsetWidth || d.imageEl.clientWidth, a.height = d.imageEl.offsetHeight || d.imageEl.clientHeight, a.startX = Ne(d.imageWrapEl, "x") || 0, a.startY = Ne(d.imageWrapEl, "y") || 0, d.slideWidth = d.slideEl.offsetWidth, d.slideHeight = d.slideEl.offsetHeight, d.imageWrapEl.style.transitionDuration = "0ms");
-      let j = a.width * B.scale, le = a.height * B.scale;
-      a.minX = Math.min(d.slideWidth / 2 - j / 2, 0), a.maxX = -a.minX, a.minY = Math.min(d.slideHeight / 2 - le / 2, 0), a.maxY = -a.minY, a.touchesCurrent.x = g.length > 0 ? g[0].pageX : D.pageX, a.touchesCurrent.y = g.length > 0 ? g[0].pageY : D.pageY, Math.max(Math.abs(a.touchesCurrent.x - (a.touchesStart.x ?? 0)), Math.abs(a.touchesCurrent.y - (a.touchesStart.y ?? 0))) > 5 && (e.allowClick = !1);
+      let j = a.width * B.scale, ce = a.height * B.scale;
+      a.minX = Math.min(d.slideWidth / 2 - j / 2, 0), a.maxX = -a.minX, a.minY = Math.min(d.slideHeight / 2 - ce / 2, 0), a.maxY = -a.minY, a.touchesCurrent.x = g.length > 0 ? g[0].pageX : D.pageX, a.touchesCurrent.y = g.length > 0 ? g[0].pageY : D.pageY, Math.max(Math.abs(a.touchesCurrent.x - (a.touchesStart.x ?? 0)), Math.abs(a.touchesCurrent.y - (a.touchesStart.y ?? 0))) > 5 && (e.allowClick = !1);
       let _ = a.startX ?? 0, J = a.startY ?? 0;
       if (!a.isMoved && !c) {
         if (e.isHorizontal() && (Math.floor(a.minX) === Math.floor(_) && a.touchesCurrent.x < (a.touchesStart.x ?? 0) || Math.floor(a.maxX) === Math.floor(_) && a.touchesCurrent.x > (a.touchesStart.x ?? 0))) {
@@ -3826,8 +3826,8 @@
         }
       }
       D.cancelable && D.preventDefault(), D.stopPropagation(), L(), a.isMoved = !0;
-      let K = (B.scale - r) / (d.maxRatio - i().minRatio), { originX: ee, originY: pe } = d;
-      a.currentX = a.touchesCurrent.x - (a.touchesStart.x ?? 0) + _ + K * (a.width - ee * 2), a.currentY = a.touchesCurrent.y - (a.touchesStart.y ?? 0) + J + K * (a.height - pe * 2), a.currentX < a.minX && (a.currentX = a.minX + 1 - (a.minX - a.currentX + 1) ** 0.8), a.currentX > a.maxX && (a.currentX = a.maxX - 1 + (a.currentX - a.maxX + 1) ** 0.8), a.currentY < a.minY && (a.currentY = a.minY + 1 - (a.minY - a.currentY + 1) ** 0.8), a.currentY > a.maxY && (a.currentY = a.maxY - 1 + (a.currentY - a.maxY + 1) ** 0.8), v.prevPositionX || (v.prevPositionX = a.touchesCurrent.x), v.prevPositionY || (v.prevPositionY = a.touchesCurrent.y), v.prevTime || (v.prevTime = Date.now()), v.x = (a.touchesCurrent.x - v.prevPositionX) / (Date.now() - v.prevTime) / 2, v.y = (a.touchesCurrent.y - v.prevPositionY) / (Date.now() - v.prevTime) / 2, Math.abs(a.touchesCurrent.x - v.prevPositionX) < 2 && (v.x = 0), Math.abs(a.touchesCurrent.y - v.prevPositionY) < 2 && (v.y = 0), v.prevPositionX = a.touchesCurrent.x, v.prevPositionY = a.touchesCurrent.y, v.prevTime = Date.now(), d.imageWrapEl.style.transform = `translate3d(${a.currentX}px, ${a.currentY}px,0)`;
+      let K = (B.scale - r) / (d.maxRatio - i().minRatio), { originX: ee, originY: me } = d;
+      a.currentX = a.touchesCurrent.x - (a.touchesStart.x ?? 0) + _ + K * (a.width - ee * 2), a.currentY = a.touchesCurrent.y - (a.touchesStart.y ?? 0) + J + K * (a.height - me * 2), a.currentX < a.minX && (a.currentX = a.minX + 1 - (a.minX - a.currentX + 1) ** 0.8), a.currentX > a.maxX && (a.currentX = a.maxX - 1 + (a.currentX - a.maxX + 1) ** 0.8), a.currentY < a.minY && (a.currentY = a.minY + 1 - (a.minY - a.currentY + 1) ** 0.8), a.currentY > a.maxY && (a.currentY = a.maxY - 1 + (a.currentY - a.maxY + 1) ** 0.8), v.prevPositionX || (v.prevPositionX = a.touchesCurrent.x), v.prevPositionY || (v.prevPositionY = a.touchesCurrent.y), v.prevTime || (v.prevTime = Date.now()), v.x = (a.touchesCurrent.x - v.prevPositionX) / (Date.now() - v.prevTime) / 2, v.y = (a.touchesCurrent.y - v.prevPositionY) / (Date.now() - v.prevTime) / 2, Math.abs(a.touchesCurrent.x - v.prevPositionX) < 2 && (v.x = 0), Math.abs(a.touchesCurrent.y - v.prevPositionY) < 2 && (v.y = 0), v.prevPositionX = a.touchesCurrent.x, v.prevPositionY = a.touchesCurrent.y, v.prevTime = Date.now(), d.imageWrapEl.style.transform = `translate3d(${a.currentX}px, ${a.currentY}px,0)`;
     }
     function R() {
       let D = e.zoom;
@@ -3838,12 +3838,12 @@
         return;
       }
       a.isTouched = !1, a.isMoved = !1;
-      let F = 300, V = 300, B = v.x ?? 0, j = v.y ?? 0, le = B * F, Y = a.currentX + le, _ = j * V, J = a.currentY + _;
+      let F = 300, V = 300, B = v.x ?? 0, j = v.y ?? 0, ce = B * F, Y = a.currentX + ce, _ = j * V, J = a.currentY + _;
       B !== 0 && (F = Math.abs((Y - a.currentX) / B)), j !== 0 && (V = Math.abs((J - a.currentY) / j));
       let K = Math.max(F, V);
       a.currentX = Y, a.currentY = J;
-      let ee = a.width * D.scale, pe = a.height * D.scale;
-      a.minX = Math.min(d.slideWidth / 2 - ee / 2, 0), a.maxX = -a.minX, a.minY = Math.min(d.slideHeight / 2 - pe / 2, 0), a.maxY = -a.minY, a.currentX = Math.max(Math.min(a.currentX, a.maxX), a.minX), a.currentY = Math.max(Math.min(a.currentY, a.maxY), a.minY), d.imageWrapEl.style.transitionDuration = `${K}ms`, d.imageWrapEl.style.transform = `translate3d(${a.currentX}px, ${a.currentY}px,0)`;
+      let ee = a.width * D.scale, me = a.height * D.scale;
+      a.minX = Math.min(d.slideWidth / 2 - ee / 2, 0), a.maxX = -a.minX, a.minY = Math.min(d.slideHeight / 2 - me / 2, 0), a.maxY = -a.minY, a.currentX = Math.max(Math.min(a.currentX, a.maxX), a.minX), a.currentY = Math.max(Math.min(a.currentY, a.maxY), a.minY), d.imageWrapEl.style.transitionDuration = `${K}ms`, d.imageWrapEl.style.transform = `translate3d(${a.currentX}px, ${a.currentY}px,0)`;
     }
     function M() {
       let D = e.zoom;
@@ -3857,7 +3857,7 @@
         l = !0, o.x = D.clientX, o.y = D.clientY, a.startX = V.e, a.startY = V.f, a.width = d.imageEl.offsetWidth || d.imageEl.clientWidth, a.height = d.imageEl.offsetHeight || d.imageEl.clientHeight, d.slideWidth = d.slideEl.offsetWidth, d.slideHeight = d.slideEl.offsetHeight;
         return;
       }
-      let B = (D.clientX - o.x) * h, j = (D.clientY - o.y) * h, le = a.width * r, Y = a.height * r, _ = d.slideWidth, J = d.slideHeight, K = Math.min(_ / 2 - le / 2, 0), ee = -K, pe = Math.min(J / 2 - Y / 2, 0), We = -pe, Ce = Math.max(Math.min(a.startX + B, ee), K), Pe = Math.max(Math.min(a.startY + j, We), pe);
+      let B = (D.clientX - o.x) * h, j = (D.clientY - o.y) * h, ce = a.width * r, Y = a.height * r, _ = d.slideWidth, J = d.slideHeight, K = Math.min(_ / 2 - ce / 2, 0), ee = -K, me = Math.min(J / 2 - Y / 2, 0), _e = -me, Ce = Math.max(Math.min(a.startX + B, ee), K), Pe = Math.max(Math.min(a.startY + j, _e), me);
       d.imageWrapEl.style.transitionDuration = "0ms", d.imageWrapEl.style.transform = `translate3d(${Ce}px, ${Pe}px, 0)`, o.x = D.clientX, o.y = D.clientY, a.startX = Ce, a.startY = Pe, a.currentX = Ce, a.currentY = Pe;
     }
     function k(D) {
@@ -3868,17 +3868,17 @@
           Lt && Lt.enabled && e.virtual ? d.slideEl = q(e.slidesEl, `.${e.params.slideActiveClass}`)[0] ?? void 0 : d.slideEl = e.slides[e.activeIndex];
         }
         let Le = d.slideEl?.querySelector(`.${V.containerClass}`) ?? null;
-        Le && (Le = Le.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = Le ?? void 0, Le ? d.imageWrapEl = oe(Le, `.${V.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0;
+        Le && (Le = Le.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = Le ?? void 0, Le ? d.imageWrapEl = le(Le, `.${V.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0;
       }
       if (!d.imageEl || !d.imageWrapEl || !d.slideEl)
         return;
       d.maxRatio = p(), e.params.cssMode && (e.wrapperEl.style.overflow = "hidden", e.wrapperEl.style.touchAction = "none"), d.slideEl.classList.add(`${V.zoomedSlideClass}`);
-      let B, j, le, Y, _, J, K, ee, pe, We, Ce, Pe, _e, qe, nt, it, rt, at, tn = D && typeof D != "number";
-      typeof a.touchesStart.x > "u" && tn ? (B = D.pageX, j = D.pageY) : (B = a.touchesStart.x, j = a.touchesStart.y);
+      let B, j, ce, Y, _, J, K, ee, me, _e, Ce, Pe, qe, je, nt, it, rt, at, sn = D && typeof D != "number";
+      typeof a.touchesStart.x > "u" && sn ? (B = D.pageX, j = D.pageY) : (B = a.touchesStart.x, j = a.touchesStart.y);
       let ot = r, Ae = typeof D == "number" ? D : null;
       r === 1 && Ae && (B = void 0, j = void 0, a.touchesStart.x = void 0, a.touchesStart.y = void 0);
       let At = p();
-      F.scale = Ae || At, r = Ae || At, D && !(r === 1 && Ae) ? (rt = d.slideEl.offsetWidth, at = d.slideEl.offsetHeight, le = Te(d.slideEl).left + window.scrollX, Y = Te(d.slideEl).top + window.scrollY, _ = le + rt / 2 - (B ?? 0), J = Y + at / 2 - (j ?? 0), pe = d.imageEl.offsetWidth || d.imageEl.clientWidth, We = d.imageEl.offsetHeight || d.imageEl.clientHeight, Ce = pe * F.scale, Pe = We * F.scale, _e = Math.min(rt / 2 - Ce / 2, 0), qe = Math.min(at / 2 - Pe / 2, 0), nt = -_e, it = -qe, ot > 0 && Ae && typeof a.currentX == "number" && typeof a.currentY == "number" ? (K = a.currentX * F.scale / ot, ee = a.currentY * F.scale / ot) : (K = _ * F.scale, ee = J * F.scale), K < _e && (K = _e), K > nt && (K = nt), ee < qe && (ee = qe), ee > it && (ee = it)) : (K = 0, ee = 0), Ae && F.scale === 1 && (d.originX = 0, d.originY = 0), a.currentX = K, a.currentY = ee, d.imageWrapEl.style.transitionDuration = "300ms", d.imageWrapEl.style.transform = `translate3d(${K}px, ${ee}px,0)`, d.imageEl.style.transitionDuration = "300ms", d.imageEl.style.transform = `translate3d(0,0,0) scale(${F.scale})`;
+      F.scale = Ae || At, r = Ae || At, D && !(r === 1 && Ae) ? (rt = d.slideEl.offsetWidth, at = d.slideEl.offsetHeight, ce = Me(d.slideEl).left + window.scrollX, Y = Me(d.slideEl).top + window.scrollY, _ = ce + rt / 2 - (B ?? 0), J = Y + at / 2 - (j ?? 0), me = d.imageEl.offsetWidth || d.imageEl.clientWidth, _e = d.imageEl.offsetHeight || d.imageEl.clientHeight, Ce = me * F.scale, Pe = _e * F.scale, qe = Math.min(rt / 2 - Ce / 2, 0), je = Math.min(at / 2 - Pe / 2, 0), nt = -qe, it = -je, ot > 0 && Ae && typeof a.currentX == "number" && typeof a.currentY == "number" ? (K = a.currentX * F.scale / ot, ee = a.currentY * F.scale / ot) : (K = _ * F.scale, ee = J * F.scale), K < qe && (K = qe), K > nt && (K = nt), ee < je && (ee = je), ee > it && (ee = it)) : (K = 0, ee = 0), Ae && F.scale === 1 && (d.originX = 0, d.originY = 0), a.currentX = K, a.currentY = ee, d.imageWrapEl.style.transitionDuration = "300ms", d.imageWrapEl.style.transform = `translate3d(${K}px, ${ee}px,0)`, d.imageEl.style.transitionDuration = "300ms", d.imageEl.style.transform = `translate3d(0,0,0) scale(${F.scale})`;
     }
     function $() {
       let D = e.zoom, F = i();
@@ -3886,7 +3886,7 @@
         let V = e.params.virtual;
         V && V.enabled && e.virtual ? d.slideEl = q(e.slidesEl, `.${e.params.slideActiveClass}`)[0] ?? void 0 : d.slideEl = e.slides[e.activeIndex];
         let B = d.slideEl?.querySelector(`.${F.containerClass}`) ?? null;
-        B && (B = B.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = B ?? void 0, B ? d.imageWrapEl = oe(B, `.${F.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0;
+        B && (B = B.querySelectorAll("picture, img, svg, canvas, .swiper-zoom-target")[0] ?? null), d.imageEl = B ?? void 0, B ? d.imageWrapEl = le(B, `.${F.containerClass}`)[0] ?? void 0 : d.imageWrapEl = void 0;
       }
       !d.imageEl || !d.imageWrapEl || !d.slideEl || (d.maxRatio = p(), e.params.cssMode && (e.wrapperEl.style.overflow = "", e.wrapperEl.style.touchAction = ""), D.scale = 1, r = 1, a.currentX = void 0, a.currentY = void 0, a.touchesStart.x = void 0, a.touchesStart.y = void 0, d.imageWrapEl.style.transitionDuration = "300ms", d.imageWrapEl.style.transform = "translate3d(0,0,0)", d.imageEl.style.transitionDuration = "300ms", d.imageEl.style.transform = "translate3d(0,0,0) scale(1)", d.slideEl.classList.remove(`${F.zoomedSlideClass}`), d.slideEl = void 0, d.originX = 0, d.originY = 0, F.panOnMouseMove && (o = { x: 0, y: 0 }, l && (l = !1, a.startX = 0, a.startY = 0)));
     }
@@ -3942,12 +3942,12 @@
   };
 
   // node_modules/swiper/modules/controller.mjs
-  var Ue = class {
+  var Ke = class {
     constructor(t, s) {
-      ce(this, "x");
-      ce(this, "y");
-      ce(this, "lastIndex");
-      ce(this, "binarySearch");
+      de(this, "x");
+      de(this, "y");
+      de(this, "lastIndex");
+      de(this, "binarySearch");
       let n, i, r;
       this.binarySearch = (c, l) => {
         for (i = -1, n = c.length; n - i > 1; )
@@ -3976,7 +3976,7 @@
       return e.params.controller;
     }
     function i(o) {
-      e.controller.spline = e.params.loop ? new Ue(e.slidesGrid, o.slidesGrid) : new Ue(e.snapGrid, o.snapGrid);
+      e.controller.spline = e.params.loop ? new Ke(e.slidesGrid, o.slidesGrid) : new Ke(e.snapGrid, o.snapGrid);
     }
     function r(o, h) {
       let u = e.controller.control, f, g, d = e.constructor;
@@ -3996,9 +3996,9 @@
     function c(o, h) {
       let u = e.constructor, f = e.controller.control;
       function g(d) {
-        d.destroyed || (d.setTransition(o, e), o !== 0 && (d.transitionStart(), d.params.autoHeight && de(() => {
+        d.destroyed || (d.setTransition(o, e), o !== 0 && (d.transitionStart(), d.params.autoHeight && fe(() => {
           d.updateAutoHeight();
-        }), be(d.wrapperEl, () => {
+        }), Se(d.wrapperEl, () => {
           f && d.transitionEnd();
         })));
       }
@@ -4048,7 +4048,7 @@
   };
 
   // node_modules/swiper/modules/a11y.mjs
-  var xi = (e) => !!e.virtual && !!e.params.virtual?.enabled, ss = ({ swiper: e, extendParams: t, on: s }) => {
+  var Ti = (e) => !!e.virtual && !!e.params.virtual?.enabled, ss = ({ swiper: e, extendParams: t, on: s }) => {
     t({
       a11y: {
         enabled: !0,
@@ -4132,12 +4132,12 @@
       if (M.keyCode !== 13 && M.keyCode !== 32)
         return;
       let z = l(), k = e.params.pagination, $ = M.target;
-      if (!(e.pagination && e.pagination.el && ($ === e.pagination.el || e.pagination.el.contains($)) && !$.matches(re(k?.bulletClass)))) {
+      if (!(e.pagination && e.pagination.el && ($ === e.pagination.el || e.pagination.el.contains($)) && !$.matches(ae(k?.bulletClass)))) {
         if (e.navigation && e.navigation.prevEl && e.navigation.nextEl) {
           let H = X(e.navigation.prevEl);
           X(e.navigation.nextEl).includes($) && (e.isEnd && !e.params.loop || e.slideNext(), e.isEnd ? o(z.lastSlideMessage) : o(z.nextSlideMessage)), H.includes($) && (e.isBeginning && !e.params.loop || e.slidePrev(), e.isBeginning ? o(z.firstSlideMessage) : o(z.prevSlideMessage));
         }
-        e.pagination && $.matches(re(k?.bulletClass)) && $.click();
+        e.pagination && $.matches(ae(k?.bulletClass)) && $.click();
       }
     }
     function b() {
@@ -4159,7 +4159,7 @@
         return;
       let z = e.params.pagination;
       e.pagination.bullets.forEach((k) => {
-        z.clickable && (u(k), z.renderBullet || (g(k, "button"), a(k, M.paginationBulletMessage.replace(/\{\{index\}\}/, String((ye(k) ?? 0) + 1))))), k.matches(re(z.bulletActiveClass)) ? k.setAttribute("aria-current", "true") : k.removeAttribute("aria-current");
+        z.clickable && (u(k), z.renderBullet || (g(k, "button"), a(k, M.paginationBulletMessage.replace(/\{\{index\}\}/, String((be(k) ?? 0) + 1))))), k.matches(ae(z.bulletActiveClass)) ? k.setAttribute("aria-current", "true") : k.removeAttribute("aria-current");
       });
     }
     let P = (M, z, k) => {
@@ -4182,7 +4182,7 @@
       if (!$ || !e.slides.includes($))
         return;
       r = $;
-      let H = xi(e), N = (H ? parseInt($.getAttribute("data-swiper-slide-index") || "0", 10) : e.slides.indexOf($)) === e.activeIndex, G = e.params.watchSlidesProgress && e.visibleSlides && e.visibleSlides.includes($);
+      let H = Ti(e), N = (H ? parseInt($.getAttribute("data-swiper-slide-index") || "0", 10) : e.slides.indexOf($)) === e.activeIndex, G = e.params.watchSlidesProgress && e.visibleSlides && e.visibleSlides.includes($);
       if (N || G)
         return;
       let W = M.sourceCapabilities;
@@ -4723,13 +4723,13 @@
           e.slideToClosest();
           return;
         }
-        a.momentumBounce && b && E !== void 0 ? (e.updateProgress(E), e.setTransition(y), e.setTranslate(m), e.transitionStart(!0, e.swipeDirection), e.animating = !0, be(h, () => {
+        a.momentumBounce && b && E !== void 0 ? (e.updateProgress(E), e.setTransition(y), e.setTranslate(m), e.transitionStart(!0, e.swipeDirection), e.animating = !0, Se(h, () => {
           !e || e.destroyed || !g.allowMomentumBounce || (s("momentumBounce"), e.setTransition(d.speed), setTimeout(() => {
-            e.setTranslate(E), be(h, () => {
+            e.setTranslate(E), Se(h, () => {
               !e || e.destroyed || e.transitionEnd();
             });
           }, 0));
-        })) : e.velocity ? (s("_freeModeNoMomentumRelease"), e.updateProgress(m), e.setTransition(y), e.setTranslate(m), e.transitionStart(!0, e.swipeDirection), e.animating || (e.animating = !0, be(h, () => {
+        })) : e.velocity ? (s("_freeModeNoMomentumRelease"), e.updateProgress(m), e.setTransition(y), e.setTranslate(m), e.transitionStart(!0, e.swipeDirection), e.animating || (e.animating = !0, Se(h, () => {
           !e || e.destroyed || e.transitionEnd();
         }))) : e.updateProgress(m), e.updateActiveIndex(), e.updateSlidesClasses();
       } else if (a.sticky) {
@@ -4804,7 +4804,7 @@
   };
 
   // node_modules/swiper/modules/manipulation.mjs
-  function Ti(e, t) {
+  function Mi(e, t) {
     let s = this, { params: n, activeIndex: i, slidesEl: r } = s, c = i;
     n.loop && (c -= s.loopedSlides ?? 0, s.loopDestroy(), s.recalcSlides());
     let l = s.slides.length;
@@ -4833,7 +4833,7 @@
       r.append(h[u]);
     s.recalcSlides(), n.loop && s.loopCreate(), (!n.observer || s.isElement) && s.update(), n.loop ? s.slideTo(o + (s.loopedSlides ?? 0), 0, !1) : s.slideTo(o, 0, !1);
   }
-  function Mi(e) {
+  function wi(e) {
     let t = this, { params: s, slidesEl: n } = t;
     s.loop && t.loopDestroy();
     let i = (r) => {
@@ -4854,7 +4854,7 @@
       i(e);
     t.recalcSlides(), s.loop && t.loopCreate(), (!s.observer || t.isElement) && t.update();
   }
-  function wi(e) {
+  function Ii(e) {
     let t = this, { params: s, activeIndex: n, slidesEl: i } = t;
     s.loop && t.loopDestroy();
     let r = n + 1, c = (l) => {
@@ -4876,13 +4876,13 @@
       c(e);
     t.recalcSlides(), s.loop && t.loopCreate(), (!s.observer || t.isElement) && t.update(), t.slideTo(r, 0, !1);
   }
-  function Ii() {
+  function Ci() {
     let e = this, t = [];
     for (let s = 0; s < e.slides.length; s += 1)
       t.push(s);
     e.removeSlide(t);
   }
-  function Ci(e) {
+  function Pi(e) {
     let t = this, { params: s, activeIndex: n } = t, i = n;
     s.loop && (i -= t.loopedSlides ?? 0, t.loopDestroy());
     let r = i;
@@ -4900,16 +4900,16 @@
   }
   var cs = ({ swiper: e }) => {
     Object.assign(e, {
-      appendSlide: Mi.bind(e),
-      prependSlide: wi.bind(e),
-      addSlide: Ti.bind(e),
-      removeSlide: Ci.bind(e),
-      removeAllSlides: Ii.bind(e)
+      appendSlide: wi.bind(e),
+      prependSlide: Ii.bind(e),
+      addSlide: Mi.bind(e),
+      removeSlide: Pi.bind(e),
+      removeAllSlides: Ci.bind(e)
     });
   };
 
   // node_modules/swiper/shared/effect-init.mjs
-  function ae(e) {
+  function oe(e) {
     let { effect: t, swiper: s, on: n, setTranslate: i, setTransition: r, overwriteParams: c, perspective: l, recreateShadows: o, getEffectParams: h } = e;
     n("beforeInit", () => {
       if (s.params.effect !== t)
@@ -4940,13 +4940,13 @@
   }
 
   // node_modules/swiper/shared/effect-target.mjs
-  function ue(e, t) {
+  function he(e, t) {
     let s = ne(t);
     return s !== t && (s.style.backfaceVisibility = "hidden", s.style.setProperty("-webkit-backface-visibility", "hidden")), s;
   }
 
   // node_modules/swiper/shared/effect-virtual-transition-end.mjs
-  function Ee({ swiper: e, duration: t, transformElements: s, allSlides: n }) {
+  function xe({ swiper: e, duration: t, transformElements: s, allSlides: n }) {
     let { activeIndex: i } = e, r = (c) => {
       if (!c.parentElement)
         return e.slides.find((l) => l.shadowRoot && l.shadowRoot === c.parentNode);
@@ -4959,7 +4959,7 @@
         let h = o.classList.contains("swiper-slide-transform") ? r(o) : o;
         return !!h && e.getSlideIndex(h) === i;
       }), l.forEach((o) => {
-        be(o, () => {
+        Se(o, () => {
           if (c || !e || e.destroyed)
             return;
           c = !0, e.animating = !1;
@@ -4980,7 +4980,7 @@
     function n() {
       return e.params.fadeEffect;
     }
-    ae({
+    oe({
       effect: "fade",
       swiper: e,
       on: s,
@@ -4991,7 +4991,7 @@
           e.params.virtualTranslate || (f -= e.translate);
           let g = 0;
           e.isHorizontal() || (g = f, f = 0);
-          let d = h.progress ?? 0, a = l.crossFade ? Math.max(1 - Math.abs(d), 0) : 1 + Math.min(Math.max(d, -1), 0), v = ue(l, h);
+          let d = h.progress ?? 0, a = l.crossFade ? Math.max(1 - Math.abs(d), 0) : 1 + Math.min(Math.max(d, -1), 0), v = he(l, h);
           v.style.opacity = String(a), v.style.transform = `translate3d(${f}px, ${g}px, 0px)`;
         }
       },
@@ -4999,7 +4999,7 @@
         let l = e.slides.map((o) => ne(o));
         l.forEach((o) => {
           o.style.transitionDuration = `${c}ms`;
-        }), Ee({ swiper: e, duration: c, transformElements: l, allSlides: !0 });
+        }), xe({ swiper: e, duration: c, transformElements: l, allSlides: !0 });
       },
       overwriteParams: () => ({
         slidesPerView: 1,
@@ -5028,12 +5028,12 @@
       let f = u ? o.querySelector(".swiper-slide-shadow-left") : o.querySelector(".swiper-slide-shadow-top"), g = u ? o.querySelector(".swiper-slide-shadow-right") : o.querySelector(".swiper-slide-shadow-bottom");
       f || (f = U("div", `swiper-slide-shadow-cube swiper-slide-shadow-${u ? "left" : "top"}`.split(" ")), o.append(f)), g || (g = U("div", `swiper-slide-shadow-cube swiper-slide-shadow-${u ? "right" : "bottom"}`.split(" ")), o.append(g)), f && (f.style.opacity = String(Math.max(-h, 0))), g && (g.style.opacity = String(Math.max(h, 0)));
     };
-    ae({
+    oe({
       effect: "cube",
       swiper: e,
       on: s,
       setTranslate: () => {
-        let { el: o, wrapperEl: h, slides: u, width: f, height: g, rtlTranslate: d, size: a } = e, v = Se(e), S = n(), y = e.isHorizontal(), p = !!(e.virtual && e.params.virtual?.enabled), m = 0, b = null;
+        let { el: o, wrapperEl: h, slides: u, width: f, height: g, rtlTranslate: d, size: a } = e, v = Ee(e), S = n(), y = e.isHorizontal(), p = !!(e.virtual && e.params.virtual?.enabled), m = 0, b = null;
         S.shadow && (y ? (b = e.wrapperEl.querySelector(".swiper-cube-shadow"), b || (b = U("div", "swiper-cube-shadow"), e.wrapperEl.append(b)), b.style.height = `${f}px`) : (b = o.querySelector(".swiper-cube-shadow"), b || (b = U("div", "swiper-cube-shadow"), o.append(b))));
         for (let E = 0; E < u.length; E += 1) {
           let w = u[E], x = E;
@@ -5087,7 +5087,7 @@
   };
 
   // node_modules/swiper/shared/create-shadow.mjs
-  function he(e, t, s) {
+  function pe(e, t, s) {
     let n = `swiper-slide-shadow${s ? `-${s}` : ""}${e ? ` swiper-slide-shadow-${e}` : ""}`, i = ne(t), r = `.${n.split(" ").join(".")}`, c = i.querySelector(r);
     if (c)
       return c;
@@ -5108,20 +5108,20 @@
     }
     let i = (o, h) => {
       let u = e.isHorizontal() ? o.querySelector(".swiper-slide-shadow-left") : o.querySelector(".swiper-slide-shadow-top"), f = e.isHorizontal() ? o.querySelector(".swiper-slide-shadow-right") : o.querySelector(".swiper-slide-shadow-bottom");
-      u || (u = he("flip", o, e.isHorizontal() ? "left" : "top")), f || (f = he("flip", o, e.isHorizontal() ? "right" : "bottom")), u && (u.style.opacity = String(Math.max(-h, 0))), f && (f.style.opacity = String(Math.max(h, 0)));
+      u || (u = pe("flip", o, e.isHorizontal() ? "left" : "top")), f || (f = pe("flip", o, e.isHorizontal() ? "right" : "bottom")), u && (u.style.opacity = String(Math.max(-h, 0))), f && (f.style.opacity = String(Math.max(h, 0)));
     };
-    ae({
+    oe({
       effect: "flip",
       swiper: e,
       on: s,
       setTranslate: () => {
-        let { slides: o, rtlTranslate: h } = e, u = n(), f = Se(e);
+        let { slides: o, rtlTranslate: h } = e, u = n(), f = Ee(e);
         for (let g = 0; g < o.length; g += 1) {
           let d = o[g], a = d.progress ?? 0;
           u.limitRotation && (a = Math.max(Math.min(a, 1), -1));
           let v = d.swiperSlideOffset ?? 0, y = -180 * a, p = 0, m = e.params.cssMode ? -v - e.translate : -v, b = 0;
           e.isHorizontal() ? h && (y = -y) : (b = m, m = 0, p = -y, y = 0), d.style.zIndex = String(-Math.abs(Math.round(a)) + o.length), u.slideShadows && i(d, a);
-          let E = `translate3d(${m}px, ${b}px, 0px) rotateX(${f(p)}deg) rotateY(${f(y)}deg)`, w = ue(u, d);
+          let E = `translate3d(${m}px, ${b}px, 0px) rotateX(${f(p)}deg) rotateY(${f(y)}deg)`, w = he(u, d);
           w.style.transform = E;
         }
       },
@@ -5131,7 +5131,7 @@
           u.style.transitionDuration = `${o}ms`, u.querySelectorAll(".swiper-slide-shadow-top, .swiper-slide-shadow-right, .swiper-slide-shadow-bottom, .swiper-slide-shadow-left").forEach((f) => {
             f.style.transitionDuration = `${o}ms`;
           });
-        }), Ee({ swiper: e, duration: o, transformElements: h });
+        }), xe({ swiper: e, duration: o, transformElements: h });
       },
       recreateShadows: () => {
         let o = n();
@@ -5167,19 +5167,19 @@
     function n() {
       return e.params.coverflowEffect;
     }
-    ae({
+    oe({
       effect: "coverflow",
       swiper: e,
       on: s,
       setTranslate: () => {
-        let { width: c, height: l, slides: o, slidesSizesGrid: h } = e, u = n(), f = e.isHorizontal(), g = e.translate, d = f ? -g + c / 2 : -g + l / 2, a = f ? u.rotate : -u.rotate, v = u.depth, S = Se(e);
+        let { width: c, height: l, slides: o, slidesSizesGrid: h } = e, u = n(), f = e.isHorizontal(), g = e.translate, d = f ? -g + c / 2 : -g + l / 2, a = f ? u.rotate : -u.rotate, v = u.depth, S = Ee(e);
         for (let y = 0, p = o.length; y < p; y += 1) {
           let m = o[y], b = h[y], E = m.swiperSlideOffset ?? 0, w = (d - E - b / 2) / b, x = typeof u.modifier == "function" ? u.modifier(w) : w * u.modifier, P = f ? a * x : 0, I = f ? 0 : a * x, O = -v * Math.abs(x), T = typeof u.stretch == "string" && u.stretch.indexOf("%") !== -1 ? parseFloat(u.stretch) / 100 * b : u.stretch, L = f ? 0 : T * x, A = f ? T * x : 0, C = 1 - (1 - u.scale) * Math.abs(x);
           Math.abs(A) < 1e-3 && (A = 0), Math.abs(L) < 1e-3 && (L = 0), Math.abs(O) < 1e-3 && (O = 0), Math.abs(P) < 1e-3 && (P = 0), Math.abs(I) < 1e-3 && (I = 0), Math.abs(C) < 1e-3 && (C = 0);
-          let R = `translate3d(${A}px,${L}px,${O}px)  rotateX(${S(I)}deg) rotateY(${S(P)}deg) scale(${C})`, M = ue(u, m);
+          let R = `translate3d(${A}px,${L}px,${O}px)  rotateX(${S(I)}deg) rotateY(${S(P)}deg) scale(${C})`, M = he(u, m);
           if (M.style.transform = R, m.style.zIndex = String(-Math.abs(Math.round(x)) + 1), u.slideShadows) {
             let z = f ? m.querySelector(".swiper-slide-shadow-left") : m.querySelector(".swiper-slide-shadow-top"), k = f ? m.querySelector(".swiper-slide-shadow-right") : m.querySelector(".swiper-slide-shadow-bottom");
-            z || (z = he("coverflow", m, f ? "left" : "top")), k || (k = he("coverflow", m, f ? "right" : "bottom")), z && (z.style.opacity = String(x > 0 ? x : 0)), k && (k.style.opacity = String(-x > 0 ? -x : 0));
+            z || (z = pe("coverflow", m, f ? "left" : "top")), k || (k = pe("coverflow", m, f ? "right" : "bottom")), z && (z.style.opacity = String(x > 0 ? x : 0)), k && (k.style.opacity = String(-x > 0 ? -x : 0));
           }
         }
       },
@@ -5223,12 +5223,12 @@
       return e.params.creativeEffect;
     }
     let i = (l) => typeof l == "string" ? l : `${l}px`;
-    ae({
+    oe({
       effect: "creative",
       swiper: e,
       on: s,
       setTranslate: () => {
-        let { slides: l, wrapperEl: o, slidesSizesGrid: h } = e, u = n(), { progressMultiplier: f } = u, g = e.params.centeredSlides, d = Se(e);
+        let { slides: l, wrapperEl: o, slidesSizesGrid: h } = e, u = n(), { progressMultiplier: f } = u, g = e.params.centeredSlides, d = Ee(e);
         if (g) {
           let a = h[0] / 2 - (e.params.slidesOffsetBefore ?? 0);
           o.style.transform = `translateX(calc(50% - ${a}px))`;
@@ -5256,12 +5256,12 @@
           let P = b.join(", "), I = `rotateX(${d(E[0])}deg) rotateY(${d(E[1])}deg) rotateZ(${d(E[2])}deg)`, O = p < 0 ? `scale(${1 + (1 - x.scale) * p * f})` : `scale(${1 - (1 - x.scale) * p * f})`, T = p < 0 ? 1 + (1 - x.opacity) * p * f : 1 - (1 - x.opacity) * p * f, L = `translate3d(${P}) ${I} ${O}`;
           if (w && x.shadow || !w) {
             let C = v.querySelector(".swiper-slide-shadow");
-            if (!C && x.shadow && (C = he("creative", v)), C) {
+            if (!C && x.shadow && (C = pe("creative", v)), C) {
               let R = u.shadowPerProgress ? y * (1 / u.limitProgress) : y;
               C.style.opacity = String(Math.min(Math.max(Math.abs(R), 0), 1));
             }
           }
-          let A = ue(u, v);
+          let A = he(u, v);
           A.style.transform = L, A.style.opacity = String(T), x.origin && (A.style.transformOrigin = x.origin);
         }
       },
@@ -5271,7 +5271,7 @@
           h.style.transitionDuration = `${l}ms`, h.querySelectorAll(".swiper-slide-shadow").forEach((u) => {
             u.style.transitionDuration = `${l}ms`;
           });
-        }), Ee({ swiper: e, duration: l, transformElements: o, allSlides: !0 });
+        }), xe({ swiper: e, duration: l, transformElements: o, allSlides: !0 });
       },
       perspective: () => n().perspective,
       overwriteParams: () => ({
@@ -5294,7 +5294,7 @@
     function n() {
       return e.params.cardsEffect;
     }
-    ae({
+    oe({
       effect: "cards",
       swiper: e,
       on: s,
@@ -5319,10 +5319,10 @@
       `;
           if (h.slideShadows) {
             let C = a.querySelector(".swiper-slide-shadow");
-            C || (C = he("cards", a)), C && (C.style.opacity = String(Math.min(Math.max((Math.abs(S) - 0.5) / 0.5, 0), 1)));
+            C || (C = pe("cards", a)), C && (C.style.opacity = String(Math.min(Math.max((Math.abs(S) - 0.5) / 0.5, 0), 1)));
           }
           a.style.zIndex = String(-Math.abs(Math.round(v)) + c.length);
-          let A = ue(h, a);
+          let A = he(h, a);
           A.style.transform = L;
         }
       },
@@ -5332,7 +5332,7 @@
           o.style.transitionDuration = `${c}ms`, o.querySelectorAll(".swiper-slide-shadow").forEach((h) => {
             h.style.transitionDuration = `${c}ms`;
           });
-        }), Ee({ swiper: e, duration: c, transformElements: l });
+        }), xe({ swiper: e, duration: c, transformElements: l });
       },
       perspective: () => !0,
       overwriteParams: () => ({
@@ -5346,7 +5346,7 @@
   };
 
   // node_modules/swiper/swiper-bundle.mjs
-  var Pi = [
+  var Ai = [
     Wt,
     _t,
     qt,
@@ -5371,30 +5371,23 @@
     ps,
     ms
   ];
-  fe.use(Pi);
+  ue.use(Ai);
 
   // src/effects.js
-  var Ze = Object.freeze({
+  var gt = Object.freeze({
     slide: { effect: "slide" },
     fade: { effect: "fade", fadeEffect: { crossFade: !0 } },
-    blur: { effect: "fade", fadeEffect: { crossFade: !0 } },
-    zoom: {
-      effect: "creative",
-      creativeEffect: {
-        prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
-        next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
-      }
-    }
-  }), gt = /* @__PURE__ */ new Set(["creative", "depth", "layers"]);
-  function Me(e, t, s = 0) {
+    blur: { effect: "fade", fadeEffect: { crossFade: !0 } }
+  }), ys = /* @__PURE__ */ new Set(["creative", "depth", "layers"]);
+  function ie(e, t, s = 0) {
     return e === "vertical" ? [0, t, s] : [t, 0, s];
   }
-  function ys(e, t) {
+  function Li(e, t) {
     return e === "creative" ? {
       effect: "creative",
       creativeEffect: {
-        prev: { translate: Me(t, "-20%", -240), scale: 0.9, opacity: 0 },
-        next: { translate: Me(t, "100%"), opacity: 0 }
+        prev: { translate: ie(t, "-20%", -240), scale: 0.9, opacity: 0 },
+        next: { translate: ie(t, "100%"), opacity: 0 }
       }
     } : e === "depth" ? {
       effect: "creative",
@@ -5402,30 +5395,89 @@
         perspective: !0,
         limitProgress: 1,
         prev: { translate: [0, 0, -520], scale: 0.88, opacity: 0.14 },
-        next: { translate: Me(t, "94%", -80), scale: 0.98, opacity: 0 }
+        next: { translate: ie(t, "94%", -80), scale: 0.98, opacity: 0 }
       }
     } : {
       effect: "creative",
       creativeEffect: {
         limitProgress: 2,
-        prev: { translate: Me(t, "-110%", -260), rotate: [0, 0, -12], opacity: 0 },
-        next: { translate: Me(t, "110%", -260), rotate: [0, 0, 12], opacity: 0 }
+        prev: { translate: ie(t, "-110%", -260), rotate: [0, 0, -12], opacity: 0 },
+        next: { translate: ie(t, "110%", -260), rotate: [0, 0, 12], opacity: 0 }
       }
     };
   }
-  var Ke = Object.freeze({
+  var Ze = Object.freeze({
+    zoom: () => ({
+      prev: { translate: [0, 0, -500], scale: 0.65, opacity: 0 },
+      next: { translate: [0, 0, -500], scale: 1.25, opacity: 0 }
+    }),
+    cover: (e) => ({
+      prev: { translate: ie(e, 0, -80), scale: 0.94, opacity: 0.55 },
+      next: { translate: ie(e, "100%", -60) }
+    }),
+    // 90°를 넘겨야 backface가 사라지며 들어오는 면이 드러납니다. 86°에서는
+    // 끝까지 나가는 면이 가려고 마지막에 갑자기 바뀝니다.
+    flip: () => ({
+      prev: { translate: [0, 0, -260], rotate: [-110, 0, 0] },
+      next: { translate: [0, 0, -260], rotate: [110, 0, 0] }
+    }),
+    page: (e) => e === "vertical" ? {
+      prev: { origin: "center top", translate: [0, 0, -120], rotate: [80, 0, 0] },
+      next: { scale: 0.97 }
+    } : {
+      prev: { origin: "left center", translate: [0, 0, -120], rotate: [0, 80, 0] },
+      next: { scale: 0.97 }
+    },
+    carousel: (e) => ({
+      prev: {
+        translate: ie(e, "-45%", -600),
+        rotate: [0, -150, 0],
+        scale: 0.55,
+        opacity: 0
+      },
+      next: {
+        translate: ie(e, "45%", -600),
+        rotate: [0, 150, 0],
+        scale: 0.55,
+        opacity: 0
+      }
+    }),
+    dolly: () => ({
+      prev: { translate: [0, 0, -120], scale: 1.45, opacity: 0 },
+      next: { translate: [0, 0, -600], scale: 0.55, opacity: 0 }
+    }),
+    cartwheel: (e) => ({
+      prev: { translate: ie(e, "-55%", -300), rotate: [0, 0, -140], scale: 0.75, opacity: 0 },
+      next: { translate: ie(e, "100%", -200), rotate: [0, 0, 140], scale: 0.9, opacity: 0 }
+    }),
+    pop: () => ({
+      prev: { scale: 1.3, opacity: 0 },
+      next: { scale: 0.7, opacity: 0 }
+    }),
+    cube: (e) => e === "vertical" ? {
+      prev: { origin: "center bottom", translate: [0, 0, -140], rotate: [70, 0, 0] },
+      next: { origin: "center top", translate: [0, 0, -140], rotate: [-70, 0, 0] }
+    } : {
+      prev: { origin: "right center", translate: [0, 0, -140], rotate: [0, 70, 0] },
+      next: { origin: "left center", translate: [0, 0, -140], rotate: [0, -70, 0] }
+    }
+  }), Ve = Object.freeze({
     translate: [0, 0, 0],
     rotate: [0, 0, 0],
     scale: 1,
-    opacity: 1
+    opacity: 1,
+    // Swiper는 origin이 있을 때만 transform-origin을 바꿉니다. 효과마다 항상
+    // 넘겨야 page/cube를 지나온 슬라이드에 이전 회전축이 남지 않습니다.
+    origin: "center center"
   }), vt = Object.freeze(["translate", "rotate", "scale", "opacity"]);
   function gs(e = {}) {
     return {
       ...e,
-      translate: [...e.translate ?? Ke.translate],
-      rotate: [...e.rotate ?? Ke.rotate],
-      scale: e.scale ?? Ke.scale,
-      opacity: e.opacity ?? Ke.opacity
+      translate: [...e.translate ?? Ve.translate],
+      rotate: [...e.rotate ?? Ve.rotate],
+      scale: e.scale ?? Ve.scale,
+      opacity: e.opacity ?? Ve.opacity,
+      origin: e.origin ?? Ve.origin
     };
   }
   function vs(e, t = {}) {
@@ -5433,45 +5485,54 @@
     let s = { ...e };
     return t.translate !== void 0 && (s.translate = [...t.translate]), t.rotate !== void 0 && (s.rotate = [...t.rotate]), t.scale !== void 0 && (s.scale = t.scale), t.opacity !== void 0 && (s.opacity = t.opacity), s;
   }
-  function Ai(e, t, s = null) {
+  function bs(e, t, s = null) {
     let n;
-    return e === "slide" ? n = {
-      prev: { translate: Me(t, "-100%") },
-      next: { translate: Me(t, "100%") }
+    e === "slide" ? n = {
+      prev: { translate: ie(t, "-100%") },
+      next: { translate: ie(t, "100%") }
     } : e === "fade" || e === "blur" ? n = {
       prev: { opacity: 0 },
       next: { opacity: 0 }
-    } : e === "zoom" ? n = Ze.zoom.creativeEffect : n = ys(e, t).creativeEffect, {
+    } : Object.hasOwn(Ze, e) ? n = Ze[e](t) : n = Li(e, t).creativeEffect;
+    let { prev: i, next: r, ...c } = n;
+    return {
       // Swiper가 extendParams로 채워 주는 값들입니다. 런타임에 통째로 교체할 때도
       // 이 값들이 없으면 progressMultiplier가 undefined가 되어 변환이 NaN이 됩니다.
       limitProgress: 1,
       progressMultiplier: 1,
       perspective: !0,
-      ...n,
-      prev: vs(gs(n.prev), s?.prev),
-      next: vs(gs(n.next), s?.next)
+      ...c,
+      prev: vs(gs(i), s?.prev),
+      next: vs(gs(r), s?.next)
     };
   }
-  function xe(e) {
-    return typeof e == "string" && (Object.hasOwn(Ze, e) || gt.has(e));
+  function Te(e) {
+    return typeof e == "string" && (Object.hasOwn(gt, e) || Object.hasOwn(Ze, e) || ys.has(e));
   }
-  function bs(e, t = "slide") {
-    return xe(e) ? e : t;
+  function Ss(e, t = "slide") {
+    return Te(e) ? e : t;
   }
   function yt(e, t = "horizontal") {
-    let s = bs(e);
-    return gt.has(s) ? ys(s, t) : Ze[s];
+    let s = Ss(e);
+    return gt[s] ?? {
+      effect: "creative",
+      creativeEffect: bs(s, t)
+    };
   }
   function bt(e, t = "horizontal", s = null) {
-    return Ai(bs(e), t, s);
+    return bs(Ss(e), t, s);
   }
   function St(e, t = "horizontal", s = null) {
     return { effect: "creative", creativeEffect: bt(e, t, s) };
   }
-  var we = Object.freeze([...Object.keys(Ze), ...gt]);
+  var we = Object.freeze([
+    ...Object.keys(gt),
+    ...Object.keys(Ze),
+    ...ys
+  ]);
 
   // src/config.js
-  var xt = "1.4.0", Qe = 'input, textarea, select, option, button, [contenteditable="true"], [contenteditable=""]', Ss = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]', Es = Object.freeze({
+  var xt = "1.4.0", Qe = 'input, textarea, select, option, button, [contenteditable="true"], [contenteditable=""]', Es = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]', xs = Object.freeze({
     navigation: "Page navigation",
     page: "Page {index} of {total}",
     horizonNavigation: "Horizontal navigation of page {index}",
@@ -5490,12 +5551,12 @@
     stepReentry: "preserve",
     themeTarget: null,
     Swiper: null,
-    labels: Es,
+    labels: xs,
     verticalSwiper: {},
     horizontalSwiper: {},
     effects: {}
-  }), Li = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
-  function Ge(e, t = {}) {
+  }), zi = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
+  function Be(e, t = {}) {
     return e.replace(
       /\{(\w+)\}/g,
       (s, n) => Object.hasOwn(t, n) ? String(t[n]) : s
@@ -5505,16 +5566,16 @@
     if (e === null || typeof e != "object" || Array.isArray(e))
       throw new TypeError(`[FullScroll] ${t}\uC740 \uAC1D\uCCB4\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
   }
-  function Ve(e, t, { positive: s = !1 } = {}) {
+  function Ge(e, t, { positive: s = !1 } = {}) {
     if (!(Number.isFinite(e) && (s ? e > 0 : e >= 0))) {
       let i = s ? "0\uBCF4\uB2E4 \uD070 \uC720\uD55C\uD55C \uC22B\uC790" : "0 \uC774\uC0C1\uC758 \uC720\uD55C\uD55C \uC22B\uC790";
       throw new TypeError(`[FullScroll] ${t}\uC740 ${i}\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
     }
   }
-  function zi(e) {
+  function Oi(e) {
     Ie(e, "effects");
     for (let [t, s] of Object.entries(e)) {
-      if (!xe(t))
+      if (!Te(t))
         throw new TypeError(`[FullScroll] effects\uC758 ${t}\uC740 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
       Ie(s, `effects.${t}`);
       for (let [n, i] of Object.entries(s)) {
@@ -5529,7 +5590,7 @@
       }
     }
   }
-  function xs(e = {}) {
+  function Ts(e = {}) {
     Ie(e, "options"), e.verticalSwiper !== void 0 && Ie(e.verticalSwiper, "verticalSwiper"), e.horizontalSwiper !== void 0 && Ie(e.horizontalSwiper, "horizontalSwiper"), e.labels !== void 0 && Ie(e.labels, "labels");
     let t = {
       ...Et,
@@ -5543,20 +5604,20 @@
         ...e.horizontalSwiper ?? {}
       },
       labels: {
-        ...Es,
+        ...xs,
         ...e.labels ?? {}
       },
       effects: {
         ...e.effects ?? {}
       }
     };
-    if (Ve(t.speed, "speed"), Ve(t.breakpoint, "breakpoint"), Ve(t.wheelThreshold, "wheelThreshold", { positive: !0 }), Ve(t.wheelIdle, "wheelIdle", { positive: !0 }), Ve(t.touchThreshold, "touchThreshold", { positive: !0 }), typeof t.easing != "string" || !t.easing.trim())
+    if (Ge(t.speed, "speed"), Ge(t.breakpoint, "breakpoint"), Ge(t.wheelThreshold, "wheelThreshold", { positive: !0 }), Ge(t.wheelIdle, "wheelIdle", { positive: !0 }), Ge(t.touchThreshold, "touchThreshold", { positive: !0 }), typeof t.easing != "string" || !t.easing.trim())
       throw new TypeError("[FullScroll] easing\uC740 \uBE44\uC5B4 \uC788\uC9C0 \uC54A\uC740 \uBB38\uC790\uC5F4\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.");
     if (typeof t.dots != "boolean" || typeof t.history != "boolean" || typeof t.observeFlow != "boolean")
       throw new TypeError("[FullScroll] dots, history, observeFlow\uB294 boolean\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.");
-    if (!Li.has(t.stepReentry))
+    if (!zi.has(t.stepReentry))
       throw new TypeError("[FullScroll] stepReentry\uB294 preserve, first, last \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.");
-    zi(t.effects);
+    Oi(t.effects);
     for (let [s, n] of Object.entries(t.labels))
       if (typeof n != "string" || !n.trim())
         throw new TypeError(`[FullScroll] labels.${s}\uB294 \uBE44\uC5B4 \uC788\uC9C0 \uC54A\uC740 \uBB38\uC790\uC5F4\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
@@ -5571,27 +5632,27 @@
     }
     return e instanceof HTMLElement ? e : null;
   }
-  function Ms(e) {
+  function ws(e) {
     return Array.from(e.children).filter(
       (t) => t.tagName === "SECTION" || t.hasAttribute("fs-page")
     );
   }
-  function Oi(e) {
+  function Ri(e) {
     return Array.from(e.children).filter((t) => t instanceof HTMLElement);
   }
-  function ws(e) {
+  function Is(e) {
     let t = [], s = [];
-    for (let n of Oi(e))
+    for (let n of Ri(e))
       n.hasAttribute("fs-overlay") ? s.push(n) : t.push(n);
     return { slides: t, overlays: s };
   }
   function Je(e) {
     return Array.from(e.attributes, ({ name: t, value: s }) => [t, s]);
   }
-  var Ri = Object.freeze(
+  var Di = Object.freeze(
     "class style inert fs-active fs-disabled fs-direction fs-effect-active fs-flow-active fs-moving fs-ready fs-responsive fs-step-current fs-theme fs-view".split(" ")
-  ), Di = /* @__PURE__ */ new Set(["swiper", "fs-root", "fs-horizon-runtime"]), Ts = Object.freeze(["--fs-speed", "--fs-easing", "--fs-progress"]);
-  function $i(e) {
+  ), $i = /* @__PURE__ */ new Set(["swiper", "fs-root", "fs-horizon-runtime"]), Ms = Object.freeze(["--fs-speed", "--fs-easing", "--fs-progress"]);
+  function ki(e) {
     let t = document.createElement("div");
     t.setAttribute("style", e);
     let s = /* @__PURE__ */ new Map();
@@ -5602,14 +5663,14 @@
       ]);
     return s;
   }
-  function ki(e) {
-    return Di.has(e) || e.startsWith("swiper-");
+  function Ni(e) {
+    return $i.has(e) || e.startsWith("swiper-");
   }
-  function Ni(e, t) {
+  function Hi(e, t) {
     let s = new Set(String(t ?? "").split(/\s+/).filter(Boolean)), n = new Set(e.classList);
     for (let r of s) n.add(r);
     for (let r of Array.from(n))
-      !s.has(r) && ki(r) && n.delete(r);
+      !s.has(r) && Ni(r) && n.delete(r);
     let i = Array.from(n).join(" ");
     if (!i) {
       e.hasAttribute("class") && e.removeAttribute("class");
@@ -5617,15 +5678,15 @@
     }
     e.getAttribute("class") !== i && e.setAttribute("class", i);
   }
-  function Hi(e, t) {
+  function Fi(e, t) {
     if (e.length !== t.size) return !1;
     for (let [s, [n, i]] of t)
       if (e.getPropertyValue(s) !== n || e.getPropertyPriority(s) !== i) return !1;
     return !0;
   }
-  function Fi(e, t) {
-    let s = t ? $i(t) : /* @__PURE__ */ new Map(), n = e.style;
-    for (let i of Ts) {
+  function Vi(e, t) {
+    let s = t ? ki(t) : /* @__PURE__ */ new Map(), n = e.style;
+    for (let i of Ms) {
       if (!s.has(i)) {
         n.removeProperty(i);
         continue;
@@ -5634,18 +5695,18 @@
       (n.getPropertyValue(i) !== r || n.getPropertyPriority(i) !== c) && n.setProperty(i, r, c);
     }
     for (let [i, [r, c]] of s)
-      Ts.includes(i) || n.getPropertyValue(i) === "" && n.setProperty(i, r, c);
-    Hi(n, s) && (t ? e.getAttribute("style") !== t && e.setAttribute("style", t) : e.hasAttribute("style") && e.removeAttribute("style"));
+      Ms.includes(i) || n.getPropertyValue(i) === "" && n.setProperty(i, r, c);
+    Fi(n, s) && (t ? e.getAttribute("style") !== t && e.setAttribute("style", t) : e.hasAttribute("style") && e.removeAttribute("style"));
   }
   function et(e, t) {
     let s = new Map(t);
-    for (let n of Ri) {
+    for (let n of Di) {
       if (n === "class") {
-        Ni(e, s.get(n) ?? null);
+        Hi(e, s.get(n) ?? null);
         continue;
       }
       if (n === "style") {
-        Fi(e, s.get(n) ?? null);
+        Vi(e, s.get(n) ?? null);
         continue;
       }
       if (!s.has(n)) {
@@ -5667,8 +5728,8 @@
   }
 
   // src/controls.js
-  var Vi = "[fs-prev], [fs-next], [fs-move], [fs-current], [fs-total], [fs-progress]";
-  function Gi(e) {
+  var Gi = "[fs-prev], [fs-next], [fs-move], [fs-current], [fs-total], [fs-progress]";
+  function Bi(e) {
     let t = e.getAttribute("fs-move")?.trim();
     if (t) return t;
     let s = e.getAttribute("href");
@@ -5679,14 +5740,14 @@
       return null;
     }
   }
-  function Bi(e) {
+  function Yi(e) {
     return e instanceof HTMLButtonElement || e instanceof HTMLInputElement;
   }
   function tt(e, t) {
     return e.attributes.find(([s]) => s === t)?.[1] ?? null;
   }
-  function Is({ isActive: e, resolveRoute: t, onPrev: s, onNext: n, onMove: i, warn: r }) {
-    let c = Array.from(document.querySelectorAll(Vi)), l = /* @__PURE__ */ new Map(), o = [], h = /* @__PURE__ */ new Map();
+  function Cs({ isActive: e, resolveRoute: t, onPrev: s, onNext: n, onMove: i, warn: r }) {
+    let c = Array.from(document.querySelectorAll(Gi)), l = /* @__PURE__ */ new Map(), o = [], h = /* @__PURE__ */ new Map();
     for (let y of c)
       l.set(y, {
         attributes: Je(y),
@@ -5723,7 +5784,7 @@
       });
     });
     let d = c.filter((y) => y.hasAttribute("fs-move")).map((y) => {
-      let p = Gi(y), m = p ? t(p) : null;
+      let p = Bi(y), m = p ? t(p) : null;
       return m === null && r(`fs-move \uB300\uC0C1\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: ${p ?? "(\uBE44\uC5B4 \uC788\uC74C)"}`), u(y, (b) => {
         !e() || m === null || (b.preventDefault(), i(m));
       }), { element: y, routeIndex: m };
@@ -5734,7 +5795,7 @@
         let P = l.get(x);
         if (x.hasAttribute("fs-current") && x.replaceChildren(String(E)), x.hasAttribute("fs-total") && x.replaceChildren(String(b)), x.hasAttribute("fs-progress") && (x.style.setProperty("--fs-progress", String(w)), g(x, P, "aria-valuemin", "1"), g(x, P, "aria-valuemax", String(b)), g(x, P, "aria-valuenow", String(E)), g(x, P, "aria-valuetext", `${E} / ${b}`), x instanceof HTMLProgressElement ? (f(x, "max", String(b || 1)), f(x, "value", String(E))) : x.hasAttribute("role") || f(x, "role", "progressbar")), x.hasAttribute("fs-prev") || x.hasAttribute("fs-next")) {
           let I = tt(P, "disabled") !== null || tt(P, "aria-disabled") === "true", O = !y || I || b === 0 || x.hasAttribute("fs-prev") && p <= 0 || x.hasAttribute("fs-next") && p >= b - 1;
-          g(x, P, "aria-disabled", O ? "true" : null), Bi(x) && f(x, "disabled", O ? "" : null);
+          g(x, P, "aria-disabled", O ? "true" : null), Yi(x) && f(x, "disabled", O ? "" : null);
         }
       }
       for (let { element: x, routeIndex: P } of d) {
@@ -5765,11 +5826,11 @@
   }
 
   // src/gestures.js
-  function Cs(e) {
+  function Ps(e) {
     let t = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1;
     return e.deltaY * t;
   }
-  function Ps(e, t, s, n) {
+  function As(e, t, s, n) {
     let i = t - e.x, r = s - e.y, c = Math.abs(i), l = Math.abs(r);
     if (Math.max(c, l) < n)
       return null;
@@ -5781,8 +5842,8 @@
   }
 
   // src/scroll.js
-  var Yi = /^(auto|scroll|overlay)$/;
-  function Xi(e) {
+  var Xi = /^(auto|scroll|overlay)$/;
+  function Wi(e) {
     return e instanceof Element ? e : e?.parentElement ?? null;
   }
   function st(e) {
@@ -5790,33 +5851,33 @@
     let t = Math.max(0, e.scrollHeight - e.clientHeight);
     return Q(e.scrollTop, 0, t);
   }
-  function Wi(e, t) {
+  function _i(e, t) {
     return !e || e.scrollHeight <= e.clientHeight + 1 ? !1 : t > 0 ? st(e) + e.clientHeight < e.scrollHeight - 1 : st(e) > 1;
   }
-  function _i(e) {
+  function qi(e) {
     if (!(e instanceof HTMLElement)) return !1;
     if (e.hasAttribute("fs-scroll")) return !0;
     let t = window.getComputedStyle?.(e), s = t?.overflowY || t?.overflow || "";
-    return Yi.test(s) && e.scrollHeight > e.clientHeight + 1;
+    return Xi.test(s) && e.scrollHeight > e.clientHeight + 1;
   }
   function Mt(e, t) {
-    let s = [], n = Xi(t);
+    let s = [], n = Wi(t);
     for (; n && n !== e; )
-      _i(n) && s.push(n), n = n.parentElement;
+      qi(n) && s.push(n), n = n.parentElement;
     return s;
   }
   function wt(e, t) {
-    return e.some((s) => Wi(s, t));
-  }
-  function As(e) {
-    return e.map((t) => [t, st(t)]);
+    return e.some((s) => _i(s, t));
   }
   function Ls(e) {
+    return e.map((t) => [t, st(t)]);
+  }
+  function zs(e) {
     return e.some(
       ([t, s]) => s !== null && Math.abs(st(t) - s) > 1
     );
   }
-  function zs(e) {
+  function Os(e) {
     let t = e?.slide ?? e?.page;
     if (!t) return;
     let s = [];
@@ -5826,7 +5887,7 @@
   }
 
   // src/input.js
-  function Os({
+  function Rs({
     root: e,
     options: t,
     isActive: s,
@@ -5854,10 +5915,10 @@
     }
     function b(M) {
       if (!s() || M.ctrlKey || Re(e, M.target, "[fs-ignore]")) return;
-      let z = Cs(M), k = Math.sign(z);
+      let z = Ps(M), k = Math.sign(z);
       if (!k) return;
       let $ = performance.now();
-      if (Re(e, M.target, Ss)) return;
+      if (Re(e, M.target, Es)) return;
       let H = Mt(e, M.target);
       if (wt(H, k)) {
         d = $, h = 0;
@@ -5889,14 +5950,14 @@
         x: z.clientX,
         y: z.clientY,
         scrollAreas: $,
-        scrollSnapshot: As($)
+        scrollSnapshot: Ls($)
       };
     }
     function P(M, z, k) {
-      let $ = Ps(M, z, k, t.touchThreshold);
+      let $ = As(M, z, k, t.touchThreshold);
       if (!$) return;
       let { direction: H, vertical: N } = $;
-      if (!(N && M.scrollAreas.length > 0 && (Ls(M.scrollSnapshot) || wt(M.scrollAreas, H)))) {
+      if (!(N && M.scrollAreas.length > 0 && (zs(M.scrollSnapshot) || wt(M.scrollAreas, H)))) {
         if (!N && i()?.only) {
           c(H, "touch");
           return;
@@ -5953,12 +6014,12 @@
   }
 
   // src/routes.js
-  var qi = /* @__PURE__ */ new Set(["prev", "next"]), ji = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
+  var ji = /* @__PURE__ */ new Set(["prev", "next"]), Ui = /* @__PURE__ */ new Set(["preserve", "first", "last"]);
   function It(e, t) {
     let s = e.getAttribute("fs-effect")?.trim().toLowerCase() || null;
-    return s ? xe(s) ? s : (t(`[fs-effect]\uB294 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`), null) : null;
+    return s ? Te(s) ? s : (t(`[fs-effect]\uB294 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`), null) : null;
   }
-  function Ui(e, t, { allowRelations: s = !0, allowFooter: n = !1 } = {}) {
+  function Ki(e, t, { allowRelations: s = !0, allowFooter: n = !1 } = {}) {
     let r = {
       flow: e.hasAttribute("fs-flow"),
       flowFooter: !1,
@@ -5971,17 +6032,17 @@
     if (!s)
       return t("fs-flow\uC758 \uBC29\uD5A5\uAC12\uC740 fs-horizon\uC758 \uC9C1\uACC4 fs-flow \uC2AC\uB77C\uC774\uB4DC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), r;
     let l = c.split(",").map((o) => o.trim());
-    return l.length > 2 || l.some((o) => o && !qi.has(o)) ? (t("fs-flow\uC5D0\uB294 prev, next \uB610\uB294 prev,next \uD615\uC2DD\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), r) : (r.flowEnterSide = l[0] || null, r.flowExitSide = l[1] || null, r);
+    return l.length > 2 || l.some((o) => o && !ji.has(o)) ? (t("fs-flow\uC5D0\uB294 prev, next \uB610\uB294 prev,next \uD615\uC2DD\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."), r) : (r.flowEnterSide = l[0] || null, r.flowExitSide = l[1] || null, r);
   }
-  function Ki(e, t) {
+  function Zi(e, t) {
     let s = e.getAttribute("fs-step"), n = e.getAttribute("fs-step-reentry")?.trim().toLowerCase() || null, i = { stepMax: 0, stepReentry: null };
     if (s !== null) {
       let r = Number.parseInt(s, 10);
       !Number.isInteger(r) || r < 2 || String(r) !== s.trim() ? t("fs-step\uC740 2 \uC774\uC0C1\uC758 \uC815\uC218\uC5EC\uC57C \uD569\uB2C8\uB2E4.") : i.stepMax = r;
     }
-    return n && (ji.has(n) ? i.stepReentry = n : t("fs-step-reentry\uB294 preserve, first, last \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.")), i;
+    return n && (Ui.has(n) ? i.stepReentry = n : t("fs-step-reentry\uB294 preserve, first, last \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.")), i;
   }
-  function Rs({
+  function Ds({
     routes: e,
     page: t,
     pageIndex: s,
@@ -5993,10 +6054,10 @@
     effect: o = null,
     warn: h
   }) {
-    let u = Ui(i ?? t, h, {
+    let u = Ki(i ?? t, h, {
       allowRelations: i !== null,
       allowFooter: i === null && s === n - 1
-    }), f = Ki(i ?? t, h);
+    }), f = Zi(i ?? t, h);
     return {
       index: e.length,
       page: t,
@@ -6013,8 +6074,8 @@
       ...u
     };
   }
-  function Ds(e, t) {
-    let s = Ms(e), n = [], i = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
+  function $s(e, t) {
+    let s = ws(e), n = [], i = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
     if (s.length === 0)
       throw new Error("[FullScroll] [fs] \uBC14\uB85C \uC544\uB798\uC5D0 section \uB610\uB294 [fs-page] \uC694\uC18C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.");
     return s.forEach((c, l) => {
@@ -6023,12 +6084,12 @@
         throw new Error("[FullScroll] fs-horizon \uC911\uCCA9\uC740 \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
       let h = c.getAttribute("fs-anchor")?.trim() || null;
       h && (i.has(h) ? (t(`\uC911\uBCF5\uB41C fs-anchor="${h}"\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uCCAB \uBC88\uC9F8 \uC575\uCEE4\uB9CC \uC0AC\uC6A9\uD569\uB2C8\uB2E4.`), h = null) : i.set(h, l));
-      let { slides: u, overlays: f } = c.hasAttribute("fs-horizon") ? ws(c) : { slides: [], overlays: [] }, g = u.length >= 2;
+      let { slides: u, overlays: f } = c.hasAttribute("fs-horizon") ? Is(c) : { slides: [], overlays: [] }, g = u.length >= 2;
       if (c.hasAttribute("fs-flow") && g && t(
         "fs-flow\uB294 fs-horizon\uC758 \uC9C1\uACC4 \uC2AC\uB77C\uC774\uB4DC\uC5D0 \uBD99\uC5EC\uC57C \uD569\uB2C8\uB2E4. \uAC00\uB85C \uADF8\uB8F9 \uC790\uCCB4\uC5D0\uB294 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
       ), c.hasAttribute("fs-step") && g && t("fs-step\uC740 fs-horizon\uC758 \uC9C1\uACC4 \uC2AC\uB77C\uC774\uB4DC\uC5D0 \uBD99\uC5EC\uC57C \uD569\uB2C8\uB2E4. \uAC00\uB85C \uADF8\uB8F9 \uC790\uCCB4\uC5D0\uB294 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."), c.hasAttribute("fs-horizon") && !g && t(`\uAC00\uB85C \uADF8\uB8F9 ${l + 1}\uC5D0 \uC2AC\uB77C\uC774\uB4DC\uAC00 2\uAC1C \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4.`), !g) {
         n.push(
-          Rs({
+          Ds({
             routes: n,
             page: c,
             pageIndex: l,
@@ -6055,7 +6116,7 @@
         first: c.hasAttribute("fs-horizon-first")
       };
       r.set(l, d), u.forEach((a, v) => {
-        let S = Rs({
+        let S = Ds({
           routes: n,
           page: c,
           pageIndex: l,
@@ -6073,7 +6134,7 @@
         a.hasAttribute("fs-effect") && t("fs-effect\uB294 [fs-overlay]\uC5D0 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
     }), { pages: s, routes: n, anchorMap: i, horizons: r };
   }
-  function $s(e, t, s) {
+  function ks(e, t, s) {
     let n = e.replace(/^#/, "");
     if (!n) return null;
     let i = n.indexOf("/"), r = i === -1 ? n : n.slice(0, i), c = i === -1 ? "" : n.slice(i + 1);
@@ -6091,12 +6152,12 @@
     let u = c ? Q(Number(c) - 1, 0, h.length - 1) : 0;
     return h[u].index;
   }
-  function ks(e) {
+  function Ns(e) {
     if (!e?.anchor) return null;
     let t = e.slideIndex === null ? "" : `/${e.slideIndex + 1}`;
     return `#${encodeURIComponent(e.anchor)}${t}`;
   }
-  function Ns(e) {
+  function Hs(e) {
     return e ? Object.freeze({
       index: e.index,
       pageIndex: e.pageIndex,
@@ -6117,7 +6178,7 @@
   }
 
   // src/location.js
-  function Hs({
+  function Fs({
     history: e,
     getAnchorMap: t,
     getRoutes: s,
@@ -6129,7 +6190,7 @@
   }) {
     let o = !1, h = null, u = !1;
     function f(p) {
-      return $s(p, t(), s());
+      return ks(p, t(), s());
     }
     function g() {
       return f(window.location.hash);
@@ -6157,7 +6218,7 @@
     }
     function v(p) {
       if (!e || !p?.anchor || !window.history?.pushState) return;
-      let m = ks(p);
+      let m = Ns(p);
       window.location.hash !== m && window.history.pushState(window.history.state, "", m);
     }
     function S() {
@@ -6170,14 +6231,14 @@
   }
 
   // src/media.js
-  var Zi = /* @__PURE__ */ new Set(["player.vimeo.com"]), Fs = /* @__PURE__ */ new Set([
+  var Qi = /* @__PURE__ */ new Set(["player.vimeo.com"]), Vs = /* @__PURE__ */ new Set([
     "youtube.com",
     "www.youtube.com",
     "youtube-nocookie.com",
     "www.youtube-nocookie.com",
     "youtu.be"
   ]), De = /* @__PURE__ */ new WeakMap();
-  function Vs(e) {
+  function Gs(e) {
     let t = e.getAttribute("src") || "";
     if (!t) return null;
     try {
@@ -6186,18 +6247,18 @@
       return null;
     }
   }
-  function Qi() {
+  function Ji() {
     let e = globalThis.location?.origin;
     return e && e !== "null" ? e : null;
   }
   function Ct(e, t) {
-    let s = Vs(e);
+    let s = Gs(e);
     if (s) {
-      if (Zi.has(s.hostname)) {
+      if (Qi.has(s.hostname)) {
         e.contentWindow?.postMessage({ method: t }, s.origin);
         return;
       }
-      if (Fs.has(s.hostname) && s.searchParams.get("enablejsapi") === "1") {
+      if (Vs.has(s.hostname) && s.searchParams.get("enablejsapi") === "1") {
         if (De.has(e)) {
           De.set(e, t);
           return;
@@ -6213,13 +6274,13 @@
       }
     }
   }
-  function Gs(e) {
+  function Bs(e) {
     let t = [];
     for (let s of e.querySelectorAll("[fs-video] iframe")) {
-      let n = Vs(s);
-      if (!n || !Fs.has(n.hostname) || n.searchParams.get("enablejsapi") === "1") continue;
+      let n = Gs(s);
+      if (!n || !Vs.has(n.hostname) || n.searchParams.get("enablejsapi") === "1") continue;
       n.searchParams.set("enablejsapi", "1");
-      let i = Qi();
+      let i = Ji();
       i && !n.searchParams.has("origin") && n.searchParams.set("origin", i), t.push([s, s.getAttribute("src")]), De.set(s, null), s.addEventListener(
         "load",
         () => {
@@ -6234,11 +6295,11 @@
         De.delete(s), s.setAttribute("src", n);
     };
   }
-  function Bs(e, t) {
+  function Ys(e, t) {
     e && (e.querySelectorAll("video").forEach((s) => t(s, "video")), e.querySelectorAll("iframe").forEach((s) => t(s, "iframe")));
   }
-  function Ys(e) {
-    Bs(e, (t, s) => {
+  function Xs(e) {
+    Ys(e, (t, s) => {
       if (s === "iframe") {
         Ct(t, "play");
         return;
@@ -6247,20 +6308,20 @@
       });
     });
   }
-  function Xs(e) {
-    Bs(e, (t, s) => {
+  function Ws(e) {
+    Ys(e, (t, s) => {
       s === "iframe" ? Ct(t, "pause") : t.pause?.();
     });
   }
 
   // src/navigation.js
-  function Ws({ root: e, pages: t, routes: s, horizons: n, labels: i, onNavigate: r }) {
+  function _s({ root: e, pages: t, routes: s, horizons: n, labels: i, onNavigate: r }) {
     let c = [], l = document.createElement("nav");
-    l.className = "fs-nav fs-nav-vertical", l.setAttribute("fs-ignore", ""), l.setAttribute("aria-label", Ge(i.navigation)), t.forEach((o, h) => {
+    l.className = "fs-nav fs-nav-vertical", l.setAttribute("fs-ignore", ""), l.setAttribute("aria-label", Be(i.navigation)), t.forEach((o, h) => {
       let u = document.createElement("button");
       u.type = "button", u.className = "fs-dot", u.setAttribute(
         "aria-label",
-        Ge(i.page, { index: h + 1, total: t.length })
+        Be(i.page, { index: h + 1, total: t.length })
       ), u.addEventListener("click", () => {
         let f = s.find((g) => g.pageIndex === h);
         r(f.index);
@@ -6270,12 +6331,12 @@
       let h = document.createElement("nav");
       h.className = "fs-nav fs-nav-horizon", h.setAttribute("fs-ignore", ""), h.setAttribute(
         "aria-label",
-        Ge(i.horizonNavigation, { index: o.pageIndex + 1 })
+        Be(i.horizonNavigation, { index: o.pageIndex + 1 })
       ), o.slides.forEach((u, f) => {
         let g = document.createElement("button");
         g.type = "button", g.className = "fs-dot", g.setAttribute(
           "aria-label",
-          Ge(i.horizonPage, { index: f + 1, total: o.slides.length })
+          Be(i.horizonPage, { index: f + 1, total: o.slides.length })
         ), g.addEventListener("click", () => {
           let d = s.find(
             (a) => a.pageIndex === o.pageIndex && a.slideIndex === f
@@ -6286,7 +6347,7 @@
     }
     return c;
   }
-  function _s(e, t, s) {
+  function qs(e, t, s) {
     e.querySelectorAll(".fs-nav-vertical .fs-dot").forEach((n, i) => {
       i === s.pageIndex ? n.setAttribute("aria-current", "true") : n.removeAttribute("aria-current");
     });
@@ -6297,17 +6358,17 @@
   }
 
   // src/responsive.js
-  function qs(e, t) {
+  function js(e, t) {
     let s = Q(t, 0, e.length - 1), n = Number.POSITIVE_INFINITY;
     return e.forEach((i, r) => {
       let c = i.slide ?? i.page, l = Math.abs(c.getBoundingClientRect().top);
       l < n && (n = l, s = r);
     }), s;
   }
-  function Be(e, t) {
+  function Ye(e, t) {
     (e?.slide ?? e?.page)?.scrollIntoView?.({ behavior: t ? "smooth" : "auto", block: "start" });
   }
-  function js({
+  function Us({
     breakpoint: e,
     isDestroyed: t,
     isDisabled: s,
@@ -6343,13 +6404,13 @@
   }
 
   // src/flow.js
-  function Us(e, t) {
+  function Ks(e, t) {
     let s = e?.slides?.[t] ?? null, n = e?.swiper;
     if (!s || !n) return null;
     let i = Number(n.slidesGrid?.[t]), r = Number(n.slidesSizesGrid?.[t]), c = Number.isFinite(i) ? i : s.offsetLeft, l = Number.isFinite(r) && r > 0 ? r : s.offsetWidth;
     return { slide: s, start: c, size: l };
   }
-  function Ji(e, t) {
+  function er(e, t) {
     if (t.flow && t.flowEnterSide)
       return { flowRoute: t, relation: t.flowEnterSide };
     let s = e.routes[t.slideIndex - 1] ?? null;
@@ -6360,11 +6421,11 @@
   }
   function $e({ horizon: e, destination: t }) {
     if (!e?.swiper || t.slideIndex === null) return null;
-    let s = Ji(e, t);
+    let s = er(e, t);
     if (!s) return null;
-    let { flowRoute: n, relation: i } = s, r = Us(e, n.slideIndex), c = n.slideIndex + (i === "prev" ? -1 : 1), l = e.slides[c] ?? null, o = e.page.clientWidth || e.swiper.width || 0;
+    let { flowRoute: n, relation: i } = s, r = Ks(e, n.slideIndex), c = n.slideIndex + (i === "prev" ? -1 : 1), l = e.slides[c] ?? null, o = e.page.clientWidth || e.swiper.width || 0;
     if (!r || !o || !r.size || !l) return null;
-    let h = i === "prev" ? r.start + r.size - o : r.start, u = Number(e.swiper.maxTranslate?.()), f = Us(e, e.slides.length - 1), g = Number.isFinite(u) ? Math.max(0, -u) : f ? Math.max(0, f.start + f.size - o) : 0;
+    let h = i === "prev" ? r.start + r.size - o : r.start, u = Number(e.swiper.maxTranslate?.()), f = Ks(e, e.slides.length - 1), g = Number.isFinite(u) ? Math.max(0, -u) : f ? Math.max(0, f.start + f.size - o) : 0;
     return {
       offset: Q(h, 0, g),
       pageIndex: e.pageIndex,
@@ -6374,7 +6435,7 @@
   }
 
   // src/geometry.js
-  function Ks({ elements: e, onResize: t, onWarn: s }) {
+  function Zs({ elements: e, onResize: t, onWarn: s }) {
     if (typeof ResizeObserver > "u" || e.length === 0) return null;
     let n = /* @__PURE__ */ new Map(), i = 0, r = 0, c = !1, l = () => {
       i = 0, r = Date.now();
@@ -6411,7 +6472,7 @@
   }
 
   // src/route-state.js
-  function Zs({ root: e, stepReentry: t, themeTarget: s, getSnapshots: n, warn: i }) {
+  function Qs({ root: e, stepReentry: t, themeTarget: s, getSnapshots: n, warn: i }) {
     let r = /* @__PURE__ */ new WeakMap(), c = /* @__PURE__ */ new Map(), l = [], o = null, h = null;
     function u() {
       if (f(), !!s) {
@@ -6459,7 +6520,7 @@
     }
     function S(w) {
       let x = w?.mediaElement ?? null;
-      x !== h && (Xs(h), h = x, Ys(x));
+      x !== h && (Ws(h), h = x, Xs(x));
     }
     function y(w) {
       let x = w.slide?.getAttribute("fs-theme") ?? w.page.getAttribute("fs-theme");
@@ -6510,7 +6571,7 @@
   }
 
   // src/runtime.js
-  function er(e, t) {
+  function tr(e, t) {
     return {
       rootWrapper: document.createElement("div"),
       rootMarkers: /* @__PURE__ */ new Map(),
@@ -6522,7 +6583,7 @@
       perSlideRoot: !1
     };
   }
-  function tr({ root: e, pages: t, runtime: s }) {
+  function sr({ root: e, pages: t, runtime: s }) {
     s.rootWrapper.className = "swiper-wrapper fs-vertical-wrapper";
     let n = t[0];
     s.footerRoute ? (s.footerStage = document.createElement("div"), s.footerStage.className = "fs-footer-stage", s.rootViewport = document.createElement("div"), s.rootViewport.className = "swiper fs-effect-viewport", s.rootViewport.append(s.rootWrapper), s.footerStage.append(s.rootViewport), e.insertBefore(s.footerStage, n)) : e.insertBefore(s.rootWrapper, n);
@@ -6531,11 +6592,11 @@
       e.insertBefore(r, i), s.rootMarkers.set(i, r), i === s.footerRoute?.page ? s.footerStage.append(i) : (i.classList.add("swiper-slide"), s.rootWrapper.append(i));
     }
   }
-  function sr(e) {
+  function nr(e) {
     for (let t of e)
       t.flow && !t.flowFooter && (t.slide ?? t.page).setAttribute("fs-flow-active", "");
   }
-  function nr({ horizon: e, currentRoute: t, horizontalEffect: s, Swiper: n, options: i, warn: r, ignoreHorizontalDefault: c }) {
+  function ir({ horizon: e, currentRoute: t, horizontalEffect: s, Swiper: n, options: i, warn: r, ignoreHorizontalDefault: c }) {
     let l = document.createElement("div");
     l.className = "swiper-wrapper fs-horizon-wrapper", e.wrapper = l, e.markers = /* @__PURE__ */ new Map(), e.page.insertBefore(l, e.slides[0]);
     for (let a of e.slides) {
@@ -6571,7 +6632,7 @@
       observeParents: !1
     });
   }
-  function ir({ runtime: e, currentRoute: t, rootEffect: s, hasFlowPage: n, perSlideRoot: i, Swiper: r, options: c }) {
+  function rr({ runtime: e, currentRoute: t, rootEffect: s, hasFlowPage: n, perSlideRoot: i, Swiper: r, options: c }) {
     e.perSlideRoot = i && !n, e.rootEffect = n ? "slide" : s;
     let l = e.footerRoute && t.flowFooter ? e.footerRoute.pageIndex - 1 : t.pageIndex, o = e.perSlideRoot ? St(e.rootEffect, "vertical", c.effects?.[e.rootEffect] ?? null) : yt(e.rootEffect, "vertical");
     return new r(e.rootViewport, {
@@ -6590,7 +6651,7 @@
       observeParents: !1
     });
   }
-  function Js({
+  function en({
     root: e,
     pages: t,
     routes: s,
@@ -6602,8 +6663,8 @@
     ignoreHorizontalDefault: o = !1,
     warn: h
   }) {
-    let u = er(e, s), f = null;
-    sr(s), tr({ root: e, pages: t, runtime: u }), e.classList.add("fs-root"), u.footerRoute || e.classList.add("swiper"), e.style.setProperty("--fs-speed", `${c.speed}ms`), e.style.setProperty("--fs-easing", c.easing), e.setAttribute("fs-ready", "");
+    let u = tr(e, s), f = null;
+    nr(s), sr({ root: e, pages: t, runtime: u }), e.classList.add("fs-root"), u.footerRoute || e.classList.add("swiper"), e.style.setProperty("--fs-speed", `${c.speed}ms`), e.style.setProperty("--fs-easing", c.easing), e.setAttribute("fs-ready", "");
     let g = s.some(
       (E) => E.slideIndex === null && E.flow && !E.flowFooter
     ), d = s.some((E) => {
@@ -6621,7 +6682,7 @@
     ), b = null;
     try {
       for (let E of n.values())
-        u.horizons.push(E), nr({
+        u.horizons.push(E), ir({
           horizon: E,
           currentRoute: i,
           horizontalEffect: m,
@@ -6630,7 +6691,7 @@
           warn: h,
           ignoreHorizontalDefault: o
         });
-      if (f = ir({
+      if (f = rr({
         runtime: u,
         currentRoute: i,
         rootEffect: p,
@@ -6647,14 +6708,14 @@
     }
     return { runtime: u, rootSwiper: f, flowView: b };
   }
-  function Qs(e, t, s) {
+  function Js(e, t, s) {
     try {
       e?.destroy?.(!0, !0);
     } catch (n) {
       s(`${t} Swiper \uC81C\uAC70 \uC911 \uC624\uB958\uAC00 \uBC1C\uC0DD\uD588\uC2B5\uB2C8\uB2E4: ${n.message}`);
     }
   }
-  function rr(e) {
+  function ar(e) {
     let t = e.wrapper;
     for (let [s, n] of e.markers ?? [])
       s.parentNode === t && n.parentNode === e.page && e.page.insertBefore(s, n), n.remove();
@@ -6664,7 +6725,7 @@
     }
     e.wrapper = null, e.markers = null, e.swiper = null, e.runtimeEffect = null;
   }
-  function ar(e, t) {
+  function or(e, t) {
     for (let [s, n] of t.rootMarkers)
       (s.parentNode === t.rootWrapper || s.parentNode === t.footerStage) && n.parentNode === e && e.insertBefore(s, n), n.remove();
     if (t.footerStage?.parentNode)
@@ -6676,17 +6737,17 @@
   }
   function Pt({ root: e, runtime: t, rootSwiper: s, warn: n }) {
     if (t) {
-      Qs(s, "\uC138\uB85C", n);
+      Js(s, "\uC138\uB85C", n);
       for (let i of t.horizons)
-        Qs(i.swiper, "\uAC00\uB85C", n);
+        Js(i.swiper, "\uAC00\uB85C", n);
       for (let i of t.horizons)
-        rr(i);
-      ar(e, t);
+        ar(i);
+      or(e, t);
     }
   }
 
   // src/transitions.js
-  function en(e, t, s) {
+  function tn(e, t, s) {
     return new Promise((n, i) => {
       let r = !1, c = (h, u) => {
         r || (r = !0, clearTimeout(o), e.off?.("transitionEnd", l), h(u));
@@ -6698,12 +6759,12 @@
       }
     });
   }
-  function Ye(e, t, s, n = null) {
-    return e ? n !== null && typeof e.translateTo == "function" ? (e.slideTo(t, 0, !1), or(e, n, s)) : s === 0 || e.activeIndex === t ? (e.slideTo(t, 0, !1), Promise.resolve()) : en(e, s, () => e.slideTo(t, s, !0)) : Promise.resolve();
+  function Xe(e, t, s, n = null) {
+    return e ? n !== null && typeof e.translateTo == "function" ? (e.slideTo(t, 0, !1), lr(e, n, s)) : s === 0 || e.activeIndex === t ? (e.slideTo(t, 0, !1), Promise.resolve()) : tn(e, s, () => e.slideTo(t, s, !0)) : Promise.resolve();
   }
-  function or(e, t, s) {
+  function lr(e, t, s) {
     let n = -t;
-    return s === 0 ? (e.translateTo(n, 0, !1, !1), Promise.resolve()) : en(
+    return s === 0 ? (e.translateTo(n, 0, !1, !1), Promise.resolve()) : tn(
       e,
       s,
       () => e.translateTo(n, s, !0, !1)
@@ -6711,23 +6772,23 @@
   }
 
   // src/fullscroll.js
-  var Xe = /* @__PURE__ */ new WeakMap(), ke = class {
+  var We = /* @__PURE__ */ new WeakMap(), ke = class {
     static get(t) {
       let s = Tt(t);
-      return s ? Xe.get(s) ?? null : null;
+      return s ? We.get(s) ?? null : null;
     }
     constructor(t, s = {}) {
       let n = Tt(t);
       if (!n)
         throw new Error("[FullScroll] \uCD08\uAE30\uD654\uD560 \uC694\uC18C\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
-      let i = Xe.get(n);
+      let i = We.get(n);
       if (i)
         return i;
-      if (this.root = n, this.options = xs(s), this.explicitHorizontalDefault = s.horizontalSwiper?.effect !== void 0 && s.effect === void 0, this.Swiper = this.options.Swiper ?? globalThis.Swiper, typeof this.Swiper != "function")
+      if (this.root = n, this.options = Ts(s), this.explicitHorizontalDefault = s.horizontalSwiper?.effect !== void 0 && s.effect === void 0, this.Swiper = this.options.Swiper ?? globalThis.Swiper, typeof this.Swiper != "function")
         throw new Error(
           "[FullScroll] Swiper\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4. Swiper\uB97C \uBA3C\uC800 \uBD88\uB7EC\uC624\uAC70\uB098 Swiper \uC0DD\uC131\uC790\uB97C \uC635\uC158\uC73C\uB85C \uC804\uB2EC\uD558\uC138\uC694."
         );
-      this.pages = [], this.routes = [], this.anchorMap = /* @__PURE__ */ new Map(), this.horizons = /* @__PURE__ */ new Map(), this.currentIndex = 0, this.rootSwiper = null, this.active = !1, this.destroyed = !1, this.responsive = !1, this.manualDisabled = !1, this.moving = !1, this.runtime = null, this.controls = null, this.snapshots = /* @__PURE__ */ new Map(), this.generatedNodes = [], this.readyOnce = !1, this.flowView = null, this.activeEffect = null, this.transitionVersion = 0, this.mediaRestore = null, this.flowObserver = null, this.pendingGeometry = !1, this.onPageShow = this.onPageShow.bind(this), this.input = Os({
+      this.pages = [], this.routes = [], this.anchorMap = /* @__PURE__ */ new Map(), this.horizons = /* @__PURE__ */ new Map(), this.currentIndex = 0, this.rootSwiper = null, this.active = !1, this.destroyed = !1, this.responsive = !1, this.manualDisabled = !1, this.moving = !1, this.runtime = null, this.controls = null, this.snapshots = /* @__PURE__ */ new Map(), this.generatedNodes = [], this.readyOnce = !1, this.flowView = null, this.activeEffect = null, this.transitionVersion = 0, this.mediaRestore = null, this.flowObserver = null, this.pendingGeometry = !1, this.onPageShow = this.onPageShow.bind(this), this.input = Rs({
         root: this.root,
         options: this.options,
         isActive: () => this.active,
@@ -6745,7 +6806,7 @@
         moveToBoundary: (r, c) => this.handleInternalMove(
           this.goToRoute(r === "first" ? 0 : this.routes.length - 1, { trigger: c })
         )
-      }), this.location = Hs({
+      }), this.location = Fs({
         history: this.options.history,
         getAnchorMap: () => this.anchorMap,
         getRoutes: () => this.routes,
@@ -6754,7 +6815,7 @@
         isMoving: () => this.moving,
         isActive: () => this.active,
         moveTo: (r, c) => this.handleInternalMove(this.goToRoute(r, c))
-      }), this.viewport = js({
+      }), this.viewport = Us({
         breakpoint: this.options.breakpoint,
         isDestroyed: () => this.destroyed,
         isDisabled: () => this.manualDisabled,
@@ -6764,7 +6825,7 @@
         onEnter: () => this.disableForResponsive(),
         onExit: () => this.enableFromResponsive(),
         onResize: () => this.resizeRuntime()
-      }), this.routeState = Zs({
+      }), this.routeState = Qs({
         root: this.root,
         stepReentry: this.options.stepReentry,
         themeTarget: this.options.themeTarget,
@@ -6774,9 +6835,9 @@
       try {
         this.scan(), this.setupControls(), this.routeState.setupThemeTargets();
         let r = this.location.read();
-        this.currentIndex = this.normalizeHorizonEntry(r ?? 0), this.installGlobalListeners(), Xe.set(n, this), this.viewport.matches() ? (this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Be(this.routes[this.currentIndex], !1), this.syncControls()) : this.enableRuntime({ rescan: !1 });
+        this.currentIndex = this.normalizeHorizonEntry(r ?? 0), this.installGlobalListeners(), We.set(n, this), this.viewport.matches() ? (this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Ye(this.routes[this.currentIndex], !1), this.syncControls()) : this.enableRuntime({ rescan: !1 });
       } catch (r) {
-        throw this.input.detach(), this.removeGlobalListeners(), this.controls?.destroy(), this.controls = null, this.routeState.destroy(), this.restoreRouteMedia(), this.restoreSnapshots(), this.destroyed = !0, Xe.delete(n), r;
+        throw this.input.detach(), this.removeGlobalListeners(), this.controls?.destroy(), this.controls = null, this.routeState.destroy(), this.restoreRouteMedia(), this.restoreSnapshots(), this.destroyed = !0, We.delete(n), r;
       }
     }
     get state() {
@@ -6805,12 +6866,12 @@
         (t === this.root || this.root.contains(t)) && et(t, s);
     }
     scan() {
-      let t = Ds(this.root, (s) => this.warn(s));
+      let t = $s(this.root, (s) => this.warn(s));
       this.pages = t.pages, this.routes = t.routes, this.anchorMap = t.anchorMap, this.horizons = t.horizons;
     }
     readEffect(t, s) {
       let n = t?.trim().toLowerCase() || s;
-      return n ? xe(n) ? n : (this.warn(`effect\uB294 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`), "slide") : "slide";
+      return n ? Te(n) ? n : (this.warn(`effect\uB294 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`), "slide") : "slide";
     }
     /**
      * 지금 전환에 쓸 축과 효과를 정합니다. 효과를 쓰지 않는 전환이면 null입니다.
@@ -6845,7 +6906,7 @@
       ), typeof t.setTransition == "function" && typeof t.setTranslate == "function" && (t.setTransition(0), t.setTranslate(t.translate), t.el?.getBoundingClientRect?.())), s?.setAttribute("fs-effect-active", n), this.activeEffect !== n && (this.activeEffect = n, this.emit("effectchange", r));
     }
     setupControls() {
-      this.controls?.destroy(), this.controls = Is({
+      this.controls?.destroy(), this.controls = Cs({
         isActive: () => this.active && !this.responsive && !this.manualDisabled,
         resolveRoute: (t) => {
           let s = t.replace(/^#/, "");
@@ -6883,7 +6944,7 @@
       this.responsive = !1, this.root.removeAttribute("fs-responsive"), t && this.scan(), this.currentIndex = this.normalizeHorizonEntry(this.currentIndex);
       let s = this.routes[this.currentIndex];
       try {
-        let n = Js({
+        let n = en({
           root: this.root,
           pages: this.pages,
           routes: this.routes,
@@ -6899,7 +6960,7 @@
       } catch (n) {
         throw this.restoreSnapshots(), n;
       }
-      this.mediaRestore = Gs(this.root), this.active = !0, this.input.attach(), this.settleRuntimeRoute(s), this.startFlowObserver(), this.buildNavigation(), this.syncState(), this.readyOnce || (this.readyOnce = !0, this.emit("ready", { current: this.publicRoute(s) }));
+      this.mediaRestore = Bs(this.root), this.active = !0, this.input.attach(), this.settleRuntimeRoute(s), this.startFlowObserver(), this.buildNavigation(), this.syncState(), this.readyOnce || (this.readyOnce = !0, this.emit("ready", { current: this.publicRoute(s) }));
     }
     restoreRouteMedia() {
       this.mediaRestore?.(), this.mediaRestore = null;
@@ -6919,7 +6980,7 @@
       if (r === this.currentIndex)
         return !1;
       if (!this.active)
-        return this.currentIndex = r, Be(this.routes[r], !0), n && this.location.write(this.routes[r]), this.syncControls(), !0;
+        return this.currentIndex = r, Ye(this.routes[r], !0), n && this.location.write(this.routes[r]), this.syncControls(), !0;
       let c = this.routes[this.currentIndex], l = this.routes[r], o = r > this.currentIndex ? "next" : "prev", h = this.resolveTransitionEffect(c, l), u = {
         origin: this.publicRoute(c),
         destination: this.publicRoute(l),
@@ -6934,7 +6995,7 @@
       try {
         if (c.pageIndex === l.pageIndex && l.slideIndex !== null) {
           let a = this.horizons.get(l.pageIndex), v = $e({ horizon: a, destination: l });
-          await Ye(
+          await Xe(
             a.swiper,
             l.slideIndex,
             g,
@@ -6947,7 +7008,7 @@
           }
           await this.transitionToVerticalRoute(l, g);
         }
-        return this.destroyed || !this.active || f !== this.transitionVersion ? !1 : (this.currentIndex = r, this.routeState.applyStepEntry(l, c), this.syncState(), zs(c), n && this.location.write(l), this.emit("change", u), d = !0, !0);
+        return this.destroyed || !this.active || f !== this.transitionVersion ? !1 : (this.currentIndex = r, this.routeState.applyStepEntry(l, c), this.syncState(), Os(c), n && this.location.write(l), this.emit("change", u), d = !0, !0);
       } catch (a) {
         if (!this.destroyed && this.active && f === this.transitionVersion)
           try {
@@ -6966,17 +7027,17 @@
         if (t.flowFooter) {
           let i = n.pageIndex - 1;
           return Promise.all([
-            Ye(this.rootSwiper, i, s),
+            Xe(this.rootSwiper, i, s),
             this.transitionFooterStage(!0, s)
           ]);
         }
         if (this.routes[this.currentIndex]?.flowFooter)
           return Promise.all([
-            Ye(this.rootSwiper, t.pageIndex, s),
+            Xe(this.rootSwiper, t.pageIndex, s),
             this.transitionFooterStage(!1, s)
           ]);
       }
-      return Ye(this.rootSwiper, t.pageIndex, s);
+      return Xe(this.rootSwiper, t.pageIndex, s);
     }
     settleRuntimeRoute(t) {
       if (!t || !this.runtime) return;
@@ -7070,7 +7131,7 @@
       if (typeof t == "string" ? n = this.anchorMap.get(t) ?? null : Number.isInteger(t) && (n = Q(t, 0, this.pages.length - 1)), n === null)
         return this.warn(`\uD6A8\uACFC\uB97C \uBC14\uAFC0 \uD398\uC774\uC9C0\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4: ${String(t)}`), !1;
       let i = null;
-      if (s != null && (i = String(s).trim().toLowerCase(), !xe(i)))
+      if (s != null && (i = String(s).trim().toLowerCase(), !Te(i)))
         return this.warn(`effect\uB294 ${we.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`), !1;
       let r = this.pages[n];
       return i ? r.setAttribute("fs-effect", i) : r.removeAttribute("fs-effect"), (this.active || this.responsive) && this.refresh(), !0;
@@ -7116,7 +7177,7 @@
       let t = /* @__PURE__ */ new Set();
       for (let s of this.routes)
         (s.flow || s.flowFooter) && t.add(s.slide ?? s.page);
-      this.flowObserver = Ks({
+      this.flowObserver = Zs({
         elements: Array.from(t).filter(Boolean),
         onResize: () => {
           if (this.moving) {
@@ -7132,13 +7193,13 @@
       this.flowObserver?.disconnect(), this.flowObserver = null, this.pendingGeometry = !1;
     }
     disableForResponsive() {
-      this.teardownRuntime(), this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Be(this.routes[this.currentIndex], !1), this.syncControls(), this.emit("responsive", {
+      this.teardownRuntime(), this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Ye(this.routes[this.currentIndex], !1), this.syncControls(), this.emit("responsive", {
         responsive: !0,
         current: this.publicRoute(this.routes[this.currentIndex])
       });
     }
     enableFromResponsive() {
-      this.currentIndex = qs(this.routes, this.currentIndex), this.responsive = !1, this.root.removeAttribute("fs-responsive"), this.enableRuntime(), this.syncControls(), this.emit("responsive", {
+      this.currentIndex = js(this.routes, this.currentIndex), this.responsive = !1, this.root.removeAttribute("fs-responsive"), this.enableRuntime(), this.syncControls(), this.emit("responsive", {
         responsive: !1,
         current: this.publicRoute(this.routes[this.currentIndex])
       });
@@ -7147,7 +7208,7 @@
       this.location.onChange(), this.viewport.refresh();
     }
     buildNavigation() {
-      !this.options.dots || !this.active || (this.generatedNodes = Ws({
+      !this.options.dots || !this.active || (this.generatedNodes = _s({
         root: this.root,
         pages: this.pages,
         routes: this.routes,
@@ -7168,10 +7229,10 @@
       let t = this.routes[this.currentIndex];
       t.page.setAttribute("fs-active", ""), t.slide?.setAttribute("fs-active", "");
       let s = t.anchor ?? String(t.pageIndex + 1), n = t.slideIndex === null ? s : `${s}/${t.slideIndex + 1}`;
-      this.root.setAttribute("fs-view", n), this.routeState.sync(t, this.pages, this.horizons, this.flowView), _s(this.root, this.horizons, t), this.syncControls();
+      this.root.setAttribute("fs-view", n), this.routeState.sync(t, this.pages, this.horizons, this.flowView), qs(this.root, this.horizons, t), this.syncControls();
     }
     publicRoute(t) {
-      return Ns(t);
+      return Hs(t);
     }
     prefersReducedMotion() {
       return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -7198,7 +7259,7 @@
       this.destroyed || this.manualDisabled || (this.manualDisabled = !0, this.teardownRuntime(), this.root.setAttribute("fs-disabled", ""), this.syncControls());
     }
     enable() {
-      this.destroyed || !this.manualDisabled || (this.manualDisabled = !1, this.root.removeAttribute("fs-disabled"), this.viewport.matches() ? (this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Be(this.routes[this.currentIndex], !1), this.syncControls()) : this.enableRuntime());
+      this.destroyed || !this.manualDisabled || (this.manualDisabled = !1, this.root.removeAttribute("fs-disabled"), this.viewport.matches() ? (this.responsive = !0, this.root.setAttribute("fs-responsive", ""), Ye(this.routes[this.currentIndex], !1), this.syncControls()) : this.enableRuntime());
     }
     refresh() {
       if (this.destroyed) return;
@@ -7210,21 +7271,21 @@
       });
     }
     destroy() {
-      this.destroyed || (this.teardownRuntime(), this.removeGlobalListeners(), this.root.removeAttribute("fs-responsive"), this.root.removeAttribute("fs-disabled"), this.controls?.destroy(), this.controls = null, this.routeState.destroy(), this.destroyed = !0, Xe.delete(this.root), this.emit("destroy", {}));
+      this.destroyed || (this.teardownRuntime(), this.removeGlobalListeners(), this.root.removeAttribute("fs-responsive"), this.root.removeAttribute("fs-disabled"), this.controls?.destroy(), this.controls = null, this.routeState.destroy(), this.destroyed = !0, We.delete(this.root), this.emit("destroy", {}));
     }
   };
-  ce(ke, "version", xt);
+  de(ke, "version", xt);
 
   // examples/mobile/entry.js
-  var lr = document.querySelector("[fs]"), cr = new ke(lr, {
-    Swiper: fe,
+  var cr = document.querySelector("[fs]"), dr = new ke(cr, {
+    Swiper: ue,
     breakpoint: 0,
     dots: !0,
     speed: 1200,
     touchThreshold: 36,
     history: !0
   });
-  window.fullscrollMobileDemo = cr;
+  window.fullscrollMobileDemo = dr;
 })();
 </script>
   </body>

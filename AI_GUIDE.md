@@ -19,6 +19,8 @@ FullScroll을 다른 사이트에 적용하거나 코어를 수정하는 AI 작�
 - `[fs-effect]`는 루트·`[fs-horizon]`·개별 페이지·개별 카드에 붙일 수 있습니다. 전환은 목적지 슬라이드의 값(없으면 그룹 값, 그룹 값도 없으면 축 기본값)을 따르고, 그룹으로 들어올 때는 그룹의 값(없으면 축 기본값)을 씁니다. 그룹 효과가 없으면 들어오는 카드의 효과와 가로 기본값(`horizontalSwiper.effect`)은 쓰지 않습니다. 초기 로드는 축 기본값으로 마운트되고 첫 전환 직전부터 슬라이드별 효과가 적용됩니다. 슬라이드별 효과가 있는 축은 Swiper creative 엔진으로 마운트하고 이동 직전에 목적지 파라미터로 교체합니다. 슬라이드별 효과를 위해 축을 다시 만들지 않습니다.
 - 페이지 효과는 나중에 `setEffect(anchor 또는 페이지 인덱스, effect)`로 바꿀 수 있습니다. 전환 중에는 거부하고, 축 설정이 달라지면 현재 위치를 유지한 채 런타임을 다시 만듭니다.
 - `effects` 옵션은 슬라이드별 효과가 있는 축에서 프리셋 값을 덮습니다. 그런 축이 아닌 `fade`·`blur`·`slide` 전환에는 적용되지 않습니다.
+- `cover`·`flip`·`page`·`carousel`·`dolly`·`cartwheel`·`pop`·`cube` 프리셋도 creative 파라미터만 씁니다. `page`·`cube`는 `origin`을 프리셋에 고정하므로 `effects` 옵션으로는 못 덮습니다. `cube`는 이웃 두 면만 흉내 낸 근사입니다.
+- `origin`이 없는 효과는 `center center`로 돌려서, `page`·`cube`를 지나온 슬라이드의 회전축이 다음 전환에 남지 않습니다.
 - 효과가 없는 그룹에 카드 효과나 `horizontalSwiper.effect`만 있으면 그룹으로 들어오는 세로 전환은 축 기본값을 쓰고 둘 다 쓰이지 않습니다. FullScroll은 마운트 때 한 번 경고합니다.
 - `prefers-reduced-motion`에서는 전환 시간이 0이 되고 blur 필터도 적용되지 않습니다.
 - `beforechange`·`transitionstart`·`change`의 `detail.effect`는 그 전환에 쓴 효과이고, 축 효과가 바뀌면 `fullscroll:effectchange`가 발생합니다.

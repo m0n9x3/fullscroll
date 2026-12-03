@@ -6,7 +6,8 @@ const limits = new Map([
   // observeFlow ResizeObserver added ~1.7KB (src/geometry.js), per-slide
   // [fs-effect] added ~2.4KB (src/effects.js, src/fullscroll.js), and the runtime
   // setEffect, effect overrides, ignored-effect warnings, and effectchange added
-  // ~2.7KB (src/fullscroll.js, src/config.js, src/runtime.js, src/routes.js).
+  // ~2.7KB (src/fullscroll.js, src/config.js, src/runtime.js, src/routes.js),
+  // and the eight pure creative presets added ~1.3KB (src/effects.js).
   ['dist/fullscroll.min.js', 56 * 1024],
   ['dist/fullscroll.min.css', 6 * 1024],
   ['dist/fullscroll.d.ts', 12 * 1024],

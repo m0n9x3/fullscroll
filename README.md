@@ -123,7 +123,7 @@ fullscroll.setEffect('lead', 'zoom'); // 다음 전환부터 적용, null이면 
 | ---: | --- | --- |
 | 01 | [기본 구조](examples/basic-demo/index.html) | 세로 화면과 가로 카드의 경계 |
 | 02 | [선언형 컨트롤](examples/controls-demo/index.html) | 이전·다음, 번호, 진행률, 앵커 |
-| 03 | [전환 효과](examples/effects-demo/index.html) | 일곱 가지 `fs-effect` |
+| 03 | [전환 효과](examples/effects-demo/index.html) | 열다섯 가지 `fs-effect` |
 | 04 | [자연 크기](examples/flow-demo/index.html) | `fs-flow`, 동반 카드, footer |
 | 05 | [공용 레이어](examples/overlay-demo/index.html) | 카드만 움직이는 헤더 |
 | 06 | [가로 건너뛰기](examples/horizon-only-demo/index.html) | 세로 입력이 카드를 지나감 |
@@ -137,6 +137,7 @@ fullscroll.setEffect('lead', 'zoom'); // 다음 전환부터 적용, null이면 
 | 14 | [반응형](examples/responsive-demo/index.html) | 720px 이하 일반 문서 |
 | 15 | [모바일 단일 파일](examples/mobile/index.html) | Swiper까지 포함한 터치 데모 |
 | 16 | [슬라이드별 효과](examples/per-slide-effects-demo/index.html) | 페이지·카드마다 다른 `fs-effect` |
+| 17 | [가로·세로 효과](examples/effects-axes-demo/index.html) | 여덟 프리셋을 두 축에서 |
 
 ## 개발
 

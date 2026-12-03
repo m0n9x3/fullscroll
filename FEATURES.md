@@ -34,7 +34,7 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 | `[fs-flow="prev,next"]` | 가로 동반 뷰 | 값은 `들어올 때 붙일 이웃, 나갈 때 붙일 이웃`입니다. `prev`는 앞 카드, `next`는 뒤 카드. 값이 없으면 자연 너비만 적용됩니다. |
 | `[fs-step="n"]` | 같은 영역에서 n단계 진행 | 단계는 URL과 히스토리에 남지 않습니다. |
 | `[fs-step-reentry]` | 단계 재진입 상태 | `preserve`(기본), `first`, `last`. |
-| `[fs-effect]` | 전환 효과 | 루트, `[fs-horizon]`, 개별 세로 페이지, 개별 가로 슬라이드에 지정. `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`. 전환은 목적지 슬라이드의 효과를 따르고, 지정하지 않은 슬라이드는 그룹 효과, 그룹 효과도 없으면 축의 기본값을 씁니다. 그 축에 `[fs-flow]`가 하나라도 있으면 `slide`로 고정됩니다(footer 제외). |
+| `[fs-effect]` | 전환 효과 | 루트, `[fs-horizon]`, 개별 세로 페이지, 개별 가로 슬라이드에 지정. `slide`, `fade`, `blur`, `zoom`, `creative`, `depth`, `layers`, `cover`, `flip`, `page`, `carousel`, `dolly`, `cartwheel`, `pop`, `cube`. 전환은 목적지 슬라이드의 효과를 따르고, 지정하지 않은 슬라이드는 그룹 효과, 그룹 효과도 없으면 축의 기본값을 씁니다. 그 축에 `[fs-flow]`가 하나라도 있으면 `slide`로 고정됩니다(footer 제외). |
 | `[fs-theme]` | 현재 화면의 테마 이름 | 루트와 `themeTarget` 요소에 같은 속성으로 반영됩니다. 테마가 없으면 대상의 초기 값으로 돌아갑니다. |
 | `[fs-video]` | 활성 경로에서만 미디어 재생 | 페이지·슬라이드 요소에 직접 붙입니다. HTML `video`, Vimeo, YouTube iframe. 이탈 시 일시정지. |
 | `[fs-scroll]` | 내부 스크롤 영역 | 스크롤이 끝난 뒤 새 입력에서 페이지가 이동합니다. |
@@ -116,6 +116,16 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 | `depth` | prev scale 0.88·translateZ -520, next `94%`·-80 |
 | `layers` | ±`110%`·-260, rotate ±12° |
 | `creative` | prev `-20%`·-240·scale 0.9, next `100%` |
+| `cover` | 다음 `100%`·-60, prev scale 0.94·opacity 0.55·-80 |
+| `flip` | 양쪽 translateZ -260, X축 ±110° |
+| `page` | 다음 scale 0.97, prev `origin` 모서리 축 80°·-120 |
+| `carousel` | ±`45%`·-600, ±150°, scale 0.55, opacity 0 |
+| `dolly` | prev scale 1.45·-120, next scale 0.55·-600 |
+| `cartwheel` | ±`55%`/`100%`·-300/-200, Z축 ±140° |
+| `pop` | prev scale 1.3, next scale 0.7, opacity 0 |
+| `cube` | `origin` 힌지 ±70°·-140 (이웃 두 면 근사) |
+
+`origin`이 없는 효과는 `transform-origin`을 `center center`로 돌려, `page`·`cube`를 지나온 슬라이드에 이전 회전축이 남지 않습니다.
 
 `effects` 옵션은 슬라이드별 효과가 있는 축(creative로 마운트되는 축)에서만 이 표의 값을 덮습니다. 그런 축이 아닌 `fade`·`blur`·`slide` 전환은 Fade transport나 위치 이동을 그대로 씁니다.
 - `observeFlow`가 `ResizeObserver`로 자연 크기 변화를 감지하고 100ms 스로틀로 그리드를 갱신합니다. 이때 `fullscroll:layout` 이벤트가 발생합니다. 자동 갱신을 끄려면 `observeFlow: false`를 넘기고 직접 `refresh()`를 호출합니다.
@@ -270,7 +280,7 @@ root.addEventListener('fullscroll:change', (event) => {
 
 지원 이벤트: `fullscroll:ready`, `fullscroll:beforechange`, `fullscroll:transitionstart`, `fullscroll:transitioncancel`, `fullscroll:change`, `fullscroll:beforestepchange`, `fullscroll:stepchange`, `fullscroll:effectchange`, `fullscroll:responsive`, `fullscroll:resize`, `fullscroll:layout`, `fullscroll:refresh`, `fullscroll:destroy`.
 
-`beforechange`, `transitionstart`, `change`의 `detail.effect`는 그 전환에 쓴 효과(`slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`)이고, 효과를 쓰지 않는 이동이면 `null`입니다. 축 효과가 바뀌면 `effectchange`가 발생합니다.
+`beforechange`, `transitionstart`, `change`의 `detail.effect`는 그 전환에 쓴 효과(`slide`, `fade`, `blur`, `zoom`, `creative`, `depth`, `layers`, `cover`, `flip`, `page`, `carousel`, `dolly`, `cartwheel`, `pop`, `cube`)이고, 효과를 쓰지 않는 이동이면 `null`입니다. 축 효과가 바뀌면 `effectchange`가 발생합니다.
 
 `ready`, `layout`, `responsive`, `refresh`의 `detail.current`에는 현재 공개 경로가 포함됩니다.
 
@@ -370,7 +380,7 @@ scenes.playCurrent();
 
 ### 연출과 배포
 
-- `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom` 전환. 세로에서도 Y축 구성이 맞습니다.
+- `slide`, `fade`, `blur`, `zoom`, `creative`, `depth`, `layers`, `cover`, `flip`, `page`, `carousel`, `dolly`, `cartwheel`, `pop`, `cube` 전환. 세로에서도 축에 맞는 구성이 됩니다.
 - `[fs-step]` 단계와 `fs-step-current`, `[fs-theme]`·`themeTarget`, `[fs-video]` 재생·정지와 YouTube `src` 복원.
 - GSAP 어댑터의 초기화 방식, 시작 시점, 세 재진입 정책, context 정리, reduced-motion 보정.
 - ESM, IIFE, minified JavaScript·CSS, TypeScript 선언, Swiper를 포함하지 않는 배포물.

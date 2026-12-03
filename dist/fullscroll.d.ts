@@ -8,13 +8,22 @@ export type FullScrollEffect =
   | 'creative'
   | 'depth'
   | 'layers'
-  | 'zoom';
+  | 'zoom'
+  | 'cover'
+  | 'flip'
+  | 'page'
+  | 'carousel'
+  | 'dolly'
+  | 'cartwheel'
+  | 'pop'
+  | 'cube';
 
 export interface FullScrollCreativeEntry {
   translate?: [string | number, string | number, string | number];
   rotate?: [number, number, number];
   scale?: number;
   opacity?: number;
+  // `origin`은 `page`·`cube` 프리셋에 고정되어 여기서는 덮을 수 없습니다.
 }
 
 /** `effects` 옵션으로 프리셋을 덮는 값. 없는 값은 프리셋을 그대로 씁니다. */

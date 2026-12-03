@@ -34,6 +34,14 @@
       <a href="?effect=depth">depth</a>
       <a href="?effect=layers">layers</a>
       <a href="?effect=zoom">zoom</a>
+      <a href="?effect=cover">cover</a>
+      <a href="?effect=flip">flip</a>
+      <a href="?effect=page">page</a>
+      <a href="?effect=carousel">carousel</a>
+      <a href="?effect=dolly">dolly</a>
+      <a href="?effect=cartwheel">cartwheel</a>
+      <a href="?effect=pop">pop</a>
+      <a href="?effect=cube">cube</a>
     </nav>
 
     <main fs>
@@ -70,8 +78,8 @@
         <article class="screen screen--light">
           <p class="slate"><span>SCENE 04</span><span>가로 2 / 3</span></p>
           <div class="copy">
-            <p class="cue">CUE · 일곱 가지 값</p>
-            <h2>slide, fade, blur,<br>creative, depth, layers, zoom</h2>
+            <p class="cue">CUE · 열다섯 가지 값</p>
+            <h2>slide, fade, blur, zoom,<br>creative, depth, layers, cover,<br>flip, page, carousel, dolly,<br>cartwheel, pop, cube</h2>
             <pre><code>&lt;main fs fs-effect="depth"&gt;
   &lt;section fs-horizon fs-effect="fade"&gt;…&lt;/section&gt;
 &lt;/main&gt;</code></pre>
@@ -90,7 +98,10 @@
     <script src="../vendor/swiper/swiper-bundle.min.js"></script>
     <script src="../../dist/fullscroll.js"></script>
     <script>
-      const allowed = ['slide', 'fade', 'blur', 'creative', 'depth', 'layers', 'zoom'];
+      const allowed = [
+        'slide', 'fade', 'blur', 'creative', 'depth', 'layers', 'zoom',
+        'cover', 'flip', 'page', 'carousel', 'dolly', 'cartwheel', 'pop', 'cube',
+      ];
       const requested = new URLSearchParams(location.search).get('effect');
       const effect = allowed.includes(requested) ? requested : 'slide';
       document.querySelector('[fs]').setAttribute('fs-effect', effect);
