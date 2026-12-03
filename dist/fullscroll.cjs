@@ -732,6 +732,49 @@ function directionalEffect(effect, direction) {
     }
   };
 }
+var CREATIVE_ENTRY_DEFAULTS = Object.freeze({
+  translate: [0, 0, 0],
+  rotate: [0, 0, 0],
+  scale: 1,
+  opacity: 1
+});
+function normalizeCreativeEntry(entry = {}) {
+  return {
+    ...entry,
+    translate: [...entry.translate ?? CREATIVE_ENTRY_DEFAULTS.translate],
+    rotate: [...entry.rotate ?? CREATIVE_ENTRY_DEFAULTS.rotate],
+    scale: entry.scale ?? CREATIVE_ENTRY_DEFAULTS.scale,
+    opacity: entry.opacity ?? CREATIVE_ENTRY_DEFAULTS.opacity
+  };
+}
+function creativeParams(effect, direction) {
+  let params;
+  if (effect === "slide") {
+    params = {
+      prev: { translate: translate(direction, "-100%") },
+      next: { translate: translate(direction, "100%") }
+    };
+  } else if (effect === "fade" || effect === "blur") {
+    params = {
+      prev: { opacity: 0 },
+      next: { opacity: 0 }
+    };
+  } else if (effect === "zoom") {
+    params = STATIC_EFFECTS.zoom.creativeEffect;
+  } else {
+    params = directionalEffect(effect, direction).creativeEffect;
+  }
+  return {
+    // Swiper가 extendParams로 채워 주는 값들입니다. 런타임에 통째로 교체할 때도
+    // 이 값들이 없으면 progressMultiplier가 undefined가 되어 변환이 NaN이 됩니다.
+    limitProgress: 1,
+    progressMultiplier: 1,
+    perspective: true,
+    ...params,
+    prev: normalizeCreativeEntry(params.prev),
+    next: normalizeCreativeEntry(params.next)
+  };
+}
 function isEffectName(value) {
   return typeof value === "string" && (Object.hasOwn(STATIC_EFFECTS, value) || DIRECTIONAL_EFFECTS.has(value));
 }
@@ -741,6 +784,12 @@ function resolveEffect(value, fallback = "slide") {
 function effectOptions(name, direction = "horizontal") {
   const effect = resolveEffect(name);
   return DIRECTIONAL_EFFECTS.has(effect) ? directionalEffect(effect, direction) : STATIC_EFFECTS[effect];
+}
+function creativeEffect(name, direction = "horizontal") {
+  return creativeParams(resolveEffect(name), direction);
+}
+function creativeEffectOptions(name, direction = "horizontal") {
+  return { effect: "creative", creativeEffect: creativeEffect(name, direction) };
 }
 var EFFECT_NAMES = Object.freeze([...Object.keys(STATIC_EFFECTS), ...DIRECTIONAL_EFFECTS]);
 
@@ -807,7 +856,18 @@ function readStepSettings(element, warn) {
   }
   return settings;
 }
-function createRoute({ routes, page, pageIndex, pageCount, slide = null, slideIndex = null, anchor, horizon, warn }) {
+function createRoute({
+  routes,
+  page,
+  pageIndex,
+  pageCount,
+  slide = null,
+  slideIndex = null,
+  anchor,
+  horizon,
+  effect = null,
+  warn
+}) {
   const flow = readFlowSettings(slide ?? page, warn, {
     allowRelations: slide !== null,
     allowFooter: slide === null && pageIndex === pageCount - 1
@@ -820,6 +880,7 @@ function createRoute({ routes, page, pageIndex, pageCount, slide = null, slideIn
     slide,
     slideIndex,
     anchor,
+    effect,
     horizonOnly: horizon?.only ?? false,
     horizonFirst: horizon?.first ?? false,
     stepElement: step.stepMax ? slide ?? page : null,
@@ -864,7 +925,17 @@ function scanRoutes(root, warn) {
       warn(`\uAC00\uB85C \uADF8\uB8F9 ${pageIndex + 1}\uC5D0 \uC2AC\uB77C\uC774\uB4DC\uAC00 2\uAC1C \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4.`);
     }
     if (!isHorizon) {
-      routes.push(createRoute({ routes, page, pageIndex, pageCount: pages.length, anchor, warn }));
+      routes.push(
+        createRoute({
+          routes,
+          page,
+          pageIndex,
+          pageCount: pages.length,
+          anchor,
+          effect: readEffect(page, warn),
+          warn
+        })
+      );
       return;
     }
     const horizon = {
@@ -877,15 +948,32 @@ function scanRoutes(root, warn) {
       nav: null,
       routes: [],
       effect: readEffect(page, warn),
+      perSlideEffect: false,
       only: page.hasAttribute("fs-horizon-only"),
       first: page.hasAttribute("fs-horizon-first")
     };
     horizons.set(pageIndex, horizon);
     slides.forEach((slide, slideIndex) => {
-      const route = createRoute({ routes, page, pageIndex, pageCount: pages.length, slide, slideIndex, anchor, horizon, warn });
+      const route = createRoute({
+        routes,
+        page,
+        pageIndex,
+        pageCount: pages.length,
+        slide,
+        slideIndex,
+        anchor,
+        horizon,
+        effect: readEffect(slide, warn),
+        warn
+      });
       routes.push(route);
       horizon.routes.push(route);
     });
+    for (const overlay of overlays) {
+      if (overlay.hasAttribute("fs-effect")) {
+        warn("fs-effect\uB294 [fs-overlay]\uC5D0 \uC801\uC6A9\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
+      }
+    }
   });
   return { pages, routes, anchorMap, horizons };
 }
@@ -1480,7 +1568,8 @@ function createRuntime(root, routes) {
     footerRoute: routes.find((route) => route.flowFooter) ?? null,
     footerStage: null,
     rootViewport: root,
-    rootEffect: "slide"
+    rootEffect: "slide",
+    perSlideRoot: false
   };
 }
 function mountRootStructure({ root, pages, runtime }) {
@@ -1516,7 +1605,7 @@ function markFlowRoutes(routes) {
     }
   }
 }
-function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options }) {
+function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn }) {
   const wrapper = document.createElement("div");
   wrapper.className = "swiper-wrapper fs-horizon-wrapper";
   horizon.wrapper = wrapper;
@@ -1531,13 +1620,21 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
   }
   horizon.page.classList.add("swiper", "fs-horizon-runtime");
   const hasFlowSlide = horizon.routes.some((route) => route.flow);
+  horizon.flowSlide = hasFlowSlide;
+  const hasSlideEffects = horizon.routes.some((route) => route.effect);
+  if (hasFlowSlide && hasSlideEffects) {
+    warn("fs-flow \uC2AC\uB77C\uC774\uB4DC\uAC00 \uC788\uB294 \uAC00\uB85C \uADF8\uB8F9\uC5D0\uC11C\uB294 \uC2AC\uB77C\uC774\uB4DC\uBCC4 fs-effect\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  }
+  const perSlideEffect = !hasFlowSlide && hasSlideEffects;
+  horizon.perSlideEffect = perSlideEffect;
   const effect = hasFlowSlide ? "slide" : horizon.effect ?? horizontalEffect;
   horizon.runtimeEffect = effect;
   horizon.page.setAttribute("fs-effect-active", effect);
+  const effectConfig = perSlideEffect ? creativeEffectOptions(effect, "horizontal") : effectOptions(effect, "horizontal");
   const initialSlide = currentRoute.pageIndex === horizon.pageIndex && currentRoute.slideIndex !== null ? currentRoute.slideIndex : 0;
   horizon.swiper = new Swiper(horizon.page, {
     ...options.horizontalSwiper,
-    ...effectOptions(effect, "horizontal"),
+    ...effectConfig,
     direction: "horizontal",
     slidesPerView: hasFlowSlide ? "auto" : 1,
     ...hasFlowSlide ? { slidesPerGroup: 1, slidesPerGroupAuto: false } : {},
@@ -1552,12 +1649,14 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
     observeParents: false
   });
 }
-function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, Swiper, options }) {
+function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, perSlideRoot, Swiper, options }) {
+  runtime.perSlideRoot = perSlideRoot && !hasFlowPage;
   runtime.rootEffect = hasFlowPage ? "slide" : rootEffect;
   const initialPageIndex = runtime.footerRoute && currentRoute.flowFooter ? runtime.footerRoute.pageIndex - 1 : currentRoute.pageIndex;
+  const effectConfig = runtime.perSlideRoot ? creativeEffectOptions(runtime.rootEffect, "vertical") : effectOptions(runtime.rootEffect, "vertical");
   return new Swiper(runtime.rootViewport, {
     ...options.verticalSwiper,
-    ...effectOptions(runtime.rootEffect, "vertical"),
+    ...effectConfig,
     direction: "vertical",
     slidesPerView: hasFlowPage ? "auto" : 1,
     ...hasFlowPage ? { slidesPerGroup: 1, slidesPerGroupAuto: false } : {},
@@ -1594,6 +1693,17 @@ function mountRuntime({
   const hasFlowPage = routes.some(
     (route) => route.slideIndex === null && route.flow && !route.flowFooter
   );
+  const hasPageEffects = routes.some((route) => {
+    if (route.slideIndex !== null || route.flowFooter) return false;
+    const horizon = horizons.get(route.pageIndex);
+    return Boolean(horizon ? horizon.effect : route.effect);
+  });
+  const hasGroupEffects = [...horizons.values()].some((horizon) => Boolean(horizon.effect));
+  const hasPerSlideEffects = hasPageEffects || hasGroupEffects;
+  if (hasFlowPage && hasPerSlideEffects) {
+    warn("fs-flow \uC138\uB85C \uD654\uBA74\uC774 \uC788\uB294 \uCD95\uC5D0\uC11C\uB294 \uC2AC\uB77C\uC774\uB4DC\uBCC4 fs-effect\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  }
+  const perSlideRoot = !hasFlowPage && hasPerSlideEffects;
   const rootAttributeEffect = root.getAttribute("fs-effect");
   const rootEffect = readEffect2(
     rootAttributeEffect,
@@ -1607,13 +1717,14 @@ function mountRuntime({
   try {
     for (const horizon of horizons.values()) {
       runtime.horizons.push(horizon);
-      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options });
+      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn });
     }
     rootSwiper = mountRootSwiper({
       runtime,
       currentRoute,
       rootEffect,
       hasFlowPage,
+      perSlideRoot,
       Swiper,
       options
     });
@@ -1895,6 +2006,43 @@ var FullScroll = class {
     this.warn(`effect\uB294 ${EFFECT_NAMES.join(", ")} \uC911 \uD558\uB098\uC5EC\uC57C \uD569\uB2C8\uB2E4.`);
     return "slide";
   }
+  /**
+   * 슬라이드별 fs-effect가 있는 축은 creative transporter를 씁니다.
+   * 이동 직전에 목적지 슬라이드의 효과 파라미터로 바꿔, 전환 한 번이
+   * 그 슬라이드의 효과로 시작되게 합니다.
+   */
+  applyTransitionEffect(origin, destination) {
+    if (!this.runtime) return;
+    if (origin.flowFooter || destination.flowFooter) {
+      if (this.runtime.perSlideRoot) {
+        this.applyAxisEffect(this.rootSwiper, this.root, "slide", "vertical");
+      }
+      return;
+    }
+    const horizontal = origin.pageIndex === destination.pageIndex && destination.slideIndex !== null;
+    if (horizontal) {
+      const horizon2 = this.horizons.get(destination.pageIndex);
+      if (!horizon2?.perSlideEffect) return;
+      const effect2 = destination.effect ?? horizon2.runtimeEffect;
+      this.applyAxisEffect(horizon2.swiper, horizon2.page, effect2, "horizontal");
+      return;
+    }
+    if (!this.runtime.perSlideRoot) return;
+    const horizon = this.horizons.get(destination.pageIndex);
+    const effect = (destination.slideIndex === null ? destination.effect : horizon?.flowSlide ? "slide" : horizon?.effect) ?? this.runtime.rootEffect;
+    this.applyAxisEffect(this.rootSwiper, this.root, effect, "vertical");
+  }
+  applyAxisEffect(swiper, element, effect, direction) {
+    if (swiper?.params) {
+      swiper.params.creativeEffect = creativeEffect(effect, direction);
+      if (typeof swiper.setTransition === "function" && typeof swiper.setTranslate === "function") {
+        swiper.setTransition(0);
+        swiper.setTranslate(swiper.translate);
+        swiper.el?.getBoundingClientRect?.();
+      }
+    }
+    element?.setAttribute("fs-effect-active", effect);
+  }
   setupControls() {
     this.controls?.destroy();
     this.controls = createControls({
@@ -2036,6 +2184,7 @@ var FullScroll = class {
     if (this.destroyed || !this.active || transitionVersion !== this.transitionVersion) {
       return false;
     }
+    this.applyTransitionEffect(origin, destination);
     this.moving = true;
     this.root.setAttribute("fs-moving", "");
     this.root.setAttribute("fs-direction", direction);

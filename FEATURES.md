@@ -30,11 +30,11 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 | `[fs-horizon-only]` | 세로 입력이 가로 그룹을 건너뜀 | 좌우 입력으로만 카드를 이동합니다. |
 | `[fs-horizon-first]` | 다른 세로 페이지에서 재진입 시 첫 카드 | 마지막으로 보던 카드 위치를 무시합니다. |
 | `[fs-flow]` | 자연 높이 또는 자연 너비 | 일반 세로 페이지는 자연 높이, 가로 직계 슬라이드는 자연 너비. |
-| `[fs-flow="footer"]` | 마지막 페이지를 전용 footer stage로 | 일반 페이지의 `[fs-effect]`는 유지되고 footer 진입·이탈만 slide입니다. |
+| `[fs-flow="footer"]` | 마지막 페이지를 전용 footer stage로 | 슬라이드별 또는 그룹 효과가 있는 축에서 일반 페이지의 `[fs-effect]`는 유지되고 footer 진입·이탈만 slide입니다. |
 | `[fs-flow="prev,next"]` | 가로 동반 뷰 | 값은 `들어올 때 붙일 이웃, 나갈 때 붙일 이웃`입니다. `prev`는 앞 카드, `next`는 뒤 카드. 값이 없으면 자연 너비만 적용됩니다. |
 | `[fs-step="n"]` | 같은 영역에서 n단계 진행 | 단계는 URL과 히스토리에 남지 않습니다. |
 | `[fs-step-reentry]` | 단계 재진입 상태 | `preserve`(기본), `first`, `last`. |
-| `[fs-effect]` | 전환 효과 | 루트 또는 `[fs-horizon]`에 지정. `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`. 그 축에 `[fs-flow]`가 하나라도 있으면 `slide`로 고정됩니다(footer 제외). |
+| `[fs-effect]` | 전환 효과 | 루트, `[fs-horizon]`, 개별 세로 페이지, 개별 가로 슬라이드에 지정. `slide`, `fade`, `blur`, `creative`, `depth`, `layers`, `zoom`. 전환은 목적지 슬라이드의 효과를 따르고, 지정하지 않은 슬라이드는 그룹 효과, 그룹 효과도 없으면 축의 기본값을 씁니다. 그 축에 `[fs-flow]`가 하나라도 있으면 `slide`로 고정됩니다(footer 제외). |
 | `[fs-theme]` | 현재 화면의 테마 이름 | 루트와 `themeTarget` 요소에 같은 속성으로 반영됩니다. 테마가 없으면 대상의 초기 값으로 돌아갑니다. |
 | `[fs-video]` | 활성 경로에서만 미디어 재생 | 페이지·슬라이드 요소에 직접 붙입니다. HTML `video`, Vimeo, YouTube iframe. 이탈 시 일시정지. |
 | `[fs-scroll]` | 내부 스크롤 영역 | 스크롤이 끝난 뒤 새 입력에서 페이지가 이동합니다. |
@@ -94,6 +94,7 @@ section  ─→  horizon [0] [1] [2]  ─→  section
 - `[fs-horizon]`의 직계 `[fs-flow]` 슬라이드만 자연 너비가 됩니다.
 - `[fs-flow="prev,next"]`는 경로별 동반 뷰를 만듭니다. 값은 `들어올 때 붙일 이웃, 나갈 때 붙일 이웃` 순서입니다. 2번 슬라이드가 `prev,next`면 1번에서 들어올 때 `1 | 2`, 3번으로 나갈 때 `2 | 3`이 됩니다. 해시, 경로 번호, `fs-active`, 접근성 상태는 원래 슬라이드 단위로 유지됩니다.
 - `[fs-flow]`가 있는 축은 슬라이드 크기가 고정되지 않아 전환 효과가 `slide`로 고정됩니다. 세로에 flow 페이지가 있으면 세로 전체, flow 슬라이드가 있으면 그 가로 그룹만 `slide`가 됩니다. `[fs-flow="footer"]`는 전용 stage에서 움직이므로 세로 페이지의 `[fs-effect]`를 유지합니다.
+- 슬라이드별 `[fs-effect]`는 목적지가 정합니다. 세로 전환은 들어가는 페이지의 값을, 가로 그룹으로 들어올 때는 그룹의 값을, 가로 전환은 들어가는 카드의 값을 씁니다. 가로 전환의 우선순위는 슬라이드·페이지 `[fs-effect]` > 그룹 `[fs-effect]` > 루트·`effect` 옵션이고, 그룹으로 들어올 때는 그룹 `[fs-effect]` > 루트·`effect` 옵션입니다(카드 효과는 무시합니다). 슬라이드별 효과가 하나라도 있는 축은 Swiper creative 엔진으로 마운트되고, 전환 직전에 목적지 파라미터로 교체됩니다. 효과를 지정하지 않은 슬라이드는 그룹 효과를, 그룹 효과도 없으면 축의 기본값을 그대로 씁니다. 그룹 효과가 없는 그룹으로 들어올 때는 들어오는 카드의 효과와 가로 기본값(`horizontalSwiper.effect`)을 쓰지 않습니다. 초기 로드는 축 기본값으로 마운트되고, 첫 전환 직전부터 슬라이드별 효과가 적용됩니다. 슬라이드별 또는 그룹 효과가 있는 축에서 footer 진입·이탈은 slide를 유지합니다.
 - `observeFlow`가 `ResizeObserver`로 자연 크기 변화를 감지하고 100ms 스로틀로 그리드를 갱신합니다. 이때 `fullscroll:layout` 이벤트가 발생합니다. 자동 갱신을 끄려면 `observeFlow: false`를 넘기고 직접 `refresh()`를 호출합니다.
 - `[fs-flow="footer"]`는 `[fs]`의 마지막 세로 페이지에서만 유효합니다.
 

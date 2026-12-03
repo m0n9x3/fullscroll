@@ -2,7 +2,7 @@
 
 세로 화면과 가로 카드가 번갈아 나오는 사이트를 위한 바닐라 JavaScript 컨트롤러입니다. Swiper 14를 애니메이션 엔진으로 쓰지만, 작성자는 Swiper 래퍼나 슬라이드 클래스를 만들지 않습니다. 화면 경로, 입력, 컨트롤, 상태를 FullScroll이 하나로 묶습니다.
 
-[데모 15개](https://m0n9x3.github.io/fullscroll/examples/) · [기능 큐시트](https://m0n9x3.github.io/fullscroll/examples/docs/) · [전체 레퍼런스](FEATURES.md)
+[데모 16개](https://m0n9x3.github.io/fullscroll/examples/) · [기능 큐시트](https://m0n9x3.github.io/fullscroll/examples/docs/) · [전체 레퍼런스](FEATURES.md)
 
 ```text
 SECTION 01 ─→ HORIZON 1 · 2 · 3 ─→ SECTION 02 ─→ FOOTER
@@ -90,6 +90,7 @@ new FullScroll('[fs]', {
 - 터치와 펜은 더 큰 이동축을 기준으로 한 칸 이동합니다.
 - 폼 요소, `[fs-ignore]`, 스크롤 가능한 영역 안에서는 입력을 가로채지 않습니다.
 - `breakpoint` 이하에서는 Swiper를 걷어내고 일반 세로 문서로 표시합니다.
+- `[fs-effect]`는 루트나 가로 그룹뿐 아니라 개별 세로 페이지와 가로 카드에도 붙일 수 있습니다. 전환은 목적지 슬라이드의 효과를 따르고, 지정하지 않은 슬라이드는 그룹 효과, 그룹 효과도 없으면 축의 기본값을 씁니다.
 - `[fs-flow]`가 있는 축은 전환 효과가 `slide`로 고정됩니다(footer 제외).
 - `prefers-reduced-motion`에서는 전환 시간이 0이 됩니다.
 - JavaScript가 실행되지 않아도 모든 콘텐츠는 세로로 읽힙니다.
@@ -125,6 +126,7 @@ new FullScroll('[fs]', {
 | 13 | [GSAP 연출](examples/gsap-demo/index.html) | 이동과 콘텐츠 연출의 분리 |
 | 14 | [반응형](examples/responsive-demo/index.html) | 720px 이하 일반 문서 |
 | 15 | [모바일 단일 파일](examples/mobile/index.html) | Swiper까지 포함한 터치 데모 |
+| 16 | [슬라이드별 효과](examples/per-slide-effects-demo/index.html) | 페이지·카드마다 다른 `fs-effect` |
 
 ## 개발
 

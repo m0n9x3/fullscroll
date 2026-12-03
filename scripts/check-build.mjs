@@ -2,9 +2,10 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 
 const limits = new Map([
-  // 48KB: the author-attribute preserving restore added ~2KB (src/dom.js) and the
-  // observeFlow ResizeObserver added ~1.7KB (src/geometry.js).
-  ['dist/fullscroll.min.js', 48 * 1024],
+  // 52KB: the author-attribute preserving restore added ~2KB (src/dom.js), the
+  // observeFlow ResizeObserver added ~1.7KB (src/geometry.js), and per-slide
+  // [fs-effect] added ~2.4KB (src/effects.js, src/fullscroll.js).
+  ['dist/fullscroll.min.js', 52 * 1024],
   ['dist/fullscroll.min.css', 6 * 1024],
   ['dist/fullscroll.d.ts', 12 * 1024],
   ['examples/mobile/index.html', 400 * 1024],

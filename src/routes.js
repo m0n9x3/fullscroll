@@ -77,7 +77,18 @@ function readStepSettings(element, warn) {
   return settings;
 }
 
-function createRoute({ routes, page, pageIndex, pageCount, slide = null, slideIndex = null, anchor, horizon, warn }) {
+function createRoute({
+  routes,
+  page,
+  pageIndex,
+  pageCount,
+  slide = null,
+  slideIndex = null,
+  anchor,
+  horizon,
+  effect = null,
+  warn,
+}) {
   const flow = readFlowSettings(slide ?? page, warn, {
     allowRelations: slide !== null,
     allowFooter: slide === null && pageIndex === pageCount - 1,
@@ -91,6 +102,7 @@ function createRoute({ routes, page, pageIndex, pageCount, slide = null, slideIn
     slide,
     slideIndex,
     anchor,
+    effect,
     horizonOnly: horizon?.only ?? false,
     horizonFirst: horizon?.first ?? false,
     stepElement: step.stepMax ? (slide ?? page) : null,
@@ -146,7 +158,17 @@ export function scanRoutes(root, warn) {
     }
 
     if (!isHorizon) {
-      routes.push(createRoute({ routes, page, pageIndex, pageCount: pages.length, anchor, warn }));
+      routes.push(
+        createRoute({
+          routes,
+          page,
+          pageIndex,
+          pageCount: pages.length,
+          anchor,
+          effect: readEffect(page, warn),
+          warn,
+        }),
+      );
       return;
     }
 
@@ -160,16 +182,35 @@ export function scanRoutes(root, warn) {
       nav: null,
       routes: [],
       effect: readEffect(page, warn),
+      perSlideEffect: false,
       only: page.hasAttribute('fs-horizon-only'),
       first: page.hasAttribute('fs-horizon-first'),
     };
     horizons.set(pageIndex, horizon);
 
     slides.forEach((slide, slideIndex) => {
-      const route = createRoute({ routes, page, pageIndex, pageCount: pages.length, slide, slideIndex, anchor, horizon, warn });
+      const route = createRoute({
+        routes,
+        page,
+        pageIndex,
+        pageCount: pages.length,
+        slide,
+        slideIndex,
+        anchor,
+        horizon,
+        effect: readEffect(slide, warn),
+        warn,
+      });
       routes.push(route);
       horizon.routes.push(route);
     });
+
+    // [fs-overlay]는 슬라이드가 아니므로 전환 효과를 쓸 수 없습니다.
+    for (const overlay of overlays) {
+      if (overlay.hasAttribute('fs-effect')) {
+        warn('fs-effect는 [fs-overlay]에 적용되지 않습니다.');
+      }
+    }
   });
 
   return { pages, routes, anchorMap, horizons };

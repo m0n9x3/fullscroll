@@ -10,12 +10,13 @@ FullScroll을 다른 사이트에 적용하거나 코어를 수정하는 AI 작�
 - Swiper의 `mousewheel`, `keyboard`, `allowTouchMove`를 직접 켜지 않습니다.
 - `[fs-horizon]`만 가로 그룹 선언입니다. `fs-horizontal` 같은 별칭을 만들지 않습니다.
 - 일반 세로 페이지는 루트 직계 `section`입니다. 다른 태그일 때만 `[fs-page]`를 씁니다.
-- 가로 슬라이드는 `[fs-horizon]`의 직계 요소 자식 중 `[fs-overlay]`가 아닌 요소입니다. 슬라이드마다 클래스나 속성을 추가하지 않습니다.
+- 가로 슬라이드는 `[fs-horizon]`의 직계 요소 자식 중 `[fs-overlay]`가 아닌 요소입니다. 슬라이드마다 클래스나 속성을 추가하지 않습니다. 전환만 다르게 할 때의 `[fs-effect]`는 예외입니다.
 - 반복하지 않을 가로 공용 UI에만 직계 `[fs-overlay]`를 씁니다. 별칭이나 중첩 horizon 대체 규칙을 만들지 않습니다.
 - `[fs-anchor]`는 세로 페이지에만 붙입니다. 가로 슬라이드는 `anchor/2`처럼 페이지 앵커와 번호로 가리킵니다.
 - 예외가 필요한 곳에만 `[fs-scroll]`, `[fs-scroll-reset]`, `[fs-ignore]`, `[fs-anchor]`를 붙입니다. 마지막 자연 높이 footer에는 `[fs-flow="footer"]`를 씁니다.
-- `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. footer와 맞닿는 이동만 slide입니다.
+- `[fs-flow="footer"]`는 전용 flow stage에서 움직이므로 일반 세로 페이지의 `[fs-effect]`를 유지합니다. 슬라이드별·그룹 효과가 있는 축에서 footer와 맞닿는 이동만 slide입니다.
 - 그 밖의 `[fs-flow]`가 있는 축은 크기 계산이 달라져 `[fs-effect]`가 `slide`로 고정됩니다. 세로에 flow 페이지가 있으면 세로 전체, flow 슬라이드가 있으면 그 가로 그룹만 해당합니다.
+- `[fs-effect]`는 루트·`[fs-horizon]`·개별 페이지·개별 카드에 붙일 수 있습니다. 전환은 목적지 슬라이드의 값(없으면 그룹 값, 그룹 값도 없으면 축 기본값)을 따르고, 그룹으로 들어올 때는 그룹의 값(없으면 축 기본값)을 씁니다. 그룹 효과가 없으면 들어오는 카드의 효과와 가로 기본값(`horizontalSwiper.effect`)은 쓰지 않습니다. 초기 로드는 축 기본값으로 마운트되고 첫 전환 직전부터 슬라이드별 효과가 적용됩니다. 슬라이드별 효과가 있는 축은 Swiper creative 엔진으로 마운트하고 이동 직전에 목적지 파라미터로 교체합니다. 슬라이드별 효과를 위해 축을 다시 만들지 않습니다.
 - `[fs-flow]`의 자연 크기 변화는 `observeFlow`가 자동으로 갱신합니다. 기본값이므로 직접 `refresh()`를 호출하지 않습니다. 갱신 시 `fullscroll:layout`이 발생합니다.
 - 컨트롤은 `[fs-prev]`, `[fs-next]`, `[fs-move]`, `[fs-current]`, `[fs-total]`, `[fs-progress]`를 사용하고 별도 JavaScript 연결을 만들지 않습니다.
 - 1.4.0은 페이지당 루트 하나, 가로 중첩 한 단계만 지원합니다.
@@ -101,7 +102,7 @@ const pageFlow = new FullScroll('[fs]', {
 
 - `fullscroll.js`: 전체 생명주기와 Swiper 이동 순서 조정
 - `runtime.js`: Swiper DOM·인스턴스 생성과 원상복구
-- `effects.js`: `[fs-effect]` 이름 검증과 축별 Swiper 효과 옵션
+- `effects.js`: `[fs-effect]` 이름 검증, 축별 Swiper 효과 옵션, 슬라이드별 creative 파라미터
 - `input.js`: 휠·키보드·포인터·터치 입력 상태와 리스너
 - `location.js`: 해시 읽기·기록과 브라우저 위치 이벤트 직렬화
 - `responsive.js`: breakpoint와 뷰포트 기준 경로 선택

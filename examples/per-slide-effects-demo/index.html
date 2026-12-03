@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>슬라이드별 효과 · FullScroll</title>
+    <link rel="stylesheet" href="../vendor/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" href="../../dist/fullscroll.css">
+    <link rel="stylesheet" href="../demo-kit.css">
+  </head>
+  <body>
+    <header class="rail" fs-ignore>
+      <a href="../docs/">전체 데모</a>
+      <span class="rail__title">슬라이드별 효과</span>
+      <span class="rail__hint">목적지 슬라이드의 fs-effect가 그 전환을 지배합니다</span>
+    </header>
+
+    <main fs fs-effect="slide">
+      <section class="screen" fs-effect="fade">
+        <p class="slate"><span>SCENE 01</span><span>fade · 돌아올 때</span></p>
+        <div class="copy">
+          <h1>한 축에서<br>일곱 효과를 섞습니다</h1>
+          <p class="lead">루트에 하나를 고정하지 않고, 각 페이지와 가로 카드가 자기 <code>fs-effect</code>를 가집니다.</p>
+          <dl class="keys">
+            <div><dt>↓</dt><dd>다음 화면. 목적지의 효과로 전환</dd></div>
+            <div><dt>→</dt><dd>가로 그룹 안에서 다음 카드의 효과로 전환</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="screen screen--raise" fs-effect="zoom">
+        <p class="slate"><span>SCENE 02</span><span>zoom</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="zoom"</p>
+          <h2>들어오는 화면이<br>전환을 정합니다</h2>
+          <p class="lead">이 화면으로 들어오는 동안에는 zoom 파라미터가 쓰입니다. 나갈 때는 다음 화면의 효과로 바뀝니다.</p>
+          <pre><code>&lt;section fs-effect="zoom"&gt;…&lt;/section&gt;</code></pre>
+        </div>
+      </section>
+
+      <section class="screen screen--amber" fs-effect="blur">
+        <p class="slate"><span>SCENE 03</span><span>blur</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="blur"</p>
+          <h2>번짐은<br>CSS가 맡습니다</h2>
+          <p class="lead">전환 직전에 <code>fs-effect-active="blur"</code>가 갱신되어, 나가는 화면과 들어오는 화면에 같은 필터가 걸립니다.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--light" fs-effect="depth">
+        <p class="slate"><span>SCENE 04</span><span>depth</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect="depth"</p>
+          <h2>깊이도<br>슬라이드마다 다르게</h2>
+          <p class="lead">같은 세로 축 안에서 fade, zoom, blur, depth가 순서대로 이어집니다.</p>
+        </div>
+      </section>
+
+      <section fs-horizon fs-effect="slide" aria-label="카드별 효과 그룹">
+        <article class="screen screen--amber" fs-effect="fade">
+          <p class="slate"><span>SCENE 05</span><span>가로 1 / 3 · fade</span></p>
+          <div class="copy">
+            <p class="cue">CUE · 카드의 fs-effect</p>
+            <h2>가로 그룹도<br>카드마다 다릅니다</h2>
+            <p class="lead">그룹 기본값은 slide지만, 이 카드로 들어오는 전환은 fade입니다.</p>
+          </div>
+        </article>
+        <article class="screen screen--raise" fs-effect="layers">
+          <p class="slate"><span>SCENE 06</span><span>가로 2 / 3 · layers</span></p>
+          <div class="copy">
+            <p class="cue">CUE · fs-effect="layers"</p>
+            <h2>카드 두 장이<br>겹쳐 지나갑니다</h2>
+            <p class="lead">슬라이드별 효과가 없는 카드는 그룹 기본값을 그대로 씁니다.</p>
+          </div>
+        </article>
+        <article class="screen screen--light" fs-effect="creative">
+          <p class="slate"><span>SCENE 07</span><span>가로 3 / 3 · creative</span></p>
+          <div class="copy">
+            <p class="cue">CUE · fs-effect="creative"</p>
+            <h2>마지막 카드는<br>creative로</h2>
+            <p class="lead">같은 가로 축에서 fade → layers → creative가 섞입니다.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="screen">
+        <p class="slate"><span>SCENE 08</span><span>기본값</span></p>
+        <div class="copy">
+          <p class="cue">CUE · fs-effect 없음</p>
+          <h2>효과가 없으면<br>축의 기본값</h2>
+          <p class="lead">루트의 <code>fs-effect="slide"</code>를 그대로 씁니다. 슬라이드별 효과는 지정한 곳에만 추가됩니다.</p>
+          <pre><code>&lt;main fs fs-effect="slide"&gt;
+  &lt;section fs-effect="fade"&gt;…&lt;/section&gt;
+  &lt;section fs-horizon fs-effect="depth"&gt;
+    &lt;article fs-effect="layers"&gt;…&lt;/article&gt;
+  &lt;/section&gt;
+&lt;/main&gt;</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="../vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="../../dist/fullscroll.js"></script>
+    <script>
+      window.fullscrollPerSlideEffectsDemo = new FullScroll('[fs]', {
+        Swiper,
+        speed: 900,
+        dots: true,
+        history: true,
+      });
+    </script>
+  </body>
+</html>

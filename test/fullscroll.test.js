@@ -10,6 +10,7 @@ class FakeSwiper {
   constructor(element, options = {}) {
     this.element = element;
     this.options = options;
+    this.params = options;
     this.activeIndex = options.initialSlide ?? 0;
     this.listeners = new Map();
     this.destroyed = false;
@@ -420,8 +421,9 @@ describe('FullScroll 1.4.0', () => {
     expect(FakeSwiper.instances[0].options.creativeEffect.prev.translate).toEqual([0, 0, -520]);
     expect(FakeSwiper.instances[0].options.creativeEffect.prev.scale).toBe(0.88);
     expect(FakeSwiper.instances[0].options.creativeEffect.next.translate).toEqual(['94%', 0, -80]);
-    expect(FakeSwiper.instances[1].options.effect).toBe('fade');
-    expect(FakeSwiper.instances[1].options.fadeEffect.crossFade).toBe(true);
+    expect(FakeSwiper.instances[1].options.effect).toBe('creative');
+    expect(FakeSwiper.instances[1].options.creativeEffect.prev.opacity).toBe(0);
+    expect(FakeSwiper.instances[1].options.creativeEffect.next.opacity).toBe(0);
   });
 
   it('uses the vertical axis for creative presets on the root Swiper', () => {
@@ -435,6 +437,188 @@ describe('FullScroll 1.4.0', () => {
     expect(FakeSwiper.instances[0].options.effect).toBe('creative');
     expect(FakeSwiper.instances[0].options.creativeEffect.next.translate).toEqual([0, '110%', -260]);
     expect(FakeSwiper.instances[0].options.creativeEffect.prev.translate).toEqual([0, '-110%', -260]);
+  });
+
+  it('mounts the creative engine when pages declare their own effect', () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-anchor="one" fs-effect="fade">One</section>
+        <section fs-anchor="two" fs-effect="zoom">Two</section>
+        <section fs-anchor="three">Three</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    expect(instance.routes.map((route) => route.effect)).toEqual(['fade', 'zoom', null]);
+    expect(instance.runtime.perSlideRoot).toBe(true);
+    expect(FakeSwiper.instances[0].options.effect).toBe('creative');
+    expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, '100%', 0]);
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+  });
+
+  it('switches the creative params to the destination page effect', async () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-anchor="one" fs-effect="fade">One</section>
+        <section fs-anchor="two" fs-effect="zoom">Two</section>
+        <section fs-anchor="three">Three</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    await instance.moveTo('two');
+    expect(root.getAttribute('fs-effect-active')).toBe('zoom');
+    expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, 0, -500]);
+    expect(instance.rootSwiper.params.creativeEffect.next.scale).toBe(1.25);
+
+    await instance.moveTo('one');
+    expect(root.getAttribute('fs-effect-active')).toBe('fade');
+    expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, 0, 0]);
+    expect(instance.rootSwiper.params.creativeEffect.next.opacity).toBe(0);
+
+    await instance.moveTo('three');
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+    expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, '100%', 0]);
+  });
+
+  it('applies per-slide effects inside a horizontal group', async () => {
+    const root = mount(`
+      <main fs>
+        <section fs-horizon fs-anchor="h">
+          <article id="h1" fs-effect="fade">One</article>
+          <article id="h2" fs-effect="depth">Two</article>
+        </section>
+      </main>
+    `);
+    const instance = create(root);
+    const horizon = root.querySelector('[fs-horizon]');
+
+    expect(instance.routes.map((route) => route.effect)).toEqual(['fade', 'depth']);
+    expect(instance.horizons.get(0).perSlideEffect).toBe(true);
+    expect(FakeSwiper.instances[0].options.effect).toBe('creative');
+    expect(horizon.getAttribute('fs-effect-active')).toBe('slide');
+
+    await instance.moveTo('h');
+    await instance.nextWithinHorizon('spec');
+
+    expect(horizon.getAttribute('fs-effect-active')).toBe('depth');
+    expect(instance.horizons.get(0).swiper.params.creativeEffect.prev.scale).toBe(0.88);
+    expect(instance.horizons.get(0).swiper.params.creativeEffect.next.translate).toEqual([
+      '94%',
+      0,
+      -80,
+    ]);
+  });
+
+  it('falls back to the group effect for a card without its own effect', async () => {
+    const root = mount(`
+      <main fs fs-effect="slide">
+        <section fs-horizon fs-anchor="h" fs-effect="layers">
+          <article fs-effect="fade">One</article>
+          <article>Two</article>
+        </section>
+        <section>Three</section>
+      </main>
+    `);
+    const instance = create(root);
+    const horizon = root.querySelector('[fs-horizon]');
+
+    await instance.moveTo('h');
+
+    expect(horizon.getAttribute('fs-effect-active')).toBe('layers');
+
+    await instance.nextWithinHorizon('spec');
+
+    expect(horizon.getAttribute('fs-effect-active')).toBe('layers');
+    expect(instance.horizons.get(0).swiper.params.creativeEffect.next.rotate).toEqual([0, 0, 12]);
+  });
+
+  it('applies a group-only effect when entering the group', async () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="a">A</section>
+        <section fs-horizon fs-anchor="h" fs-effect="layers">
+          <article>One</article><article>Two</article>
+        </section>
+        <section>Three</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    await instance.moveTo('h');
+
+    expect(instance.runtime.perSlideRoot).toBe(true);
+    expect(root.getAttribute('fs-effect-active')).toBe('layers');
+    expect(instance.rootSwiper.params.creativeEffect.next.rotate).toEqual([0, 0, 12]);
+  });
+
+  it('keeps flow groups on slide when entering them', async () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="a" fs-effect="fade">A</section>
+        <section fs-horizon fs-anchor="h" fs-effect="zoom">
+          <article fs-flow>One</article><article fs-flow>Two</article>
+        </section>
+      </main>
+    `);
+    const instance = create(root);
+
+    await instance.moveTo('h');
+
+    expect(instance.horizons.get(1).runtimeEffect).toBe('slide');
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+  });
+
+  it('ignores the horizontal default when entering a group', async () => {
+    const root = mount(`
+      <main fs>
+        <section fs-anchor="a" fs-effect="zoom">A</section>
+        <section fs-horizon fs-anchor="h">
+          <article fs-effect="fade">One</article>
+          <article fs-effect="depth">Two</article>
+        </section>
+        <section>Three</section>
+      </main>
+    `);
+    const instance = create(root, { horizontalSwiper: { effect: 'fade' } });
+
+    await instance.moveTo('h');
+
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+    expect(instance.rootSwiper.params.creativeEffect.next.translate).toEqual([0, '100%', 0]);
+  });
+
+  it('warns when fs-effect is set on an overlay', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs>
+        <section fs-horizon>
+          <div fs-overlay fs-effect="fade">Overlay</div>
+          <article>One</article><article>Two</article>
+        </section>
+      </main>
+    `);
+    create(root);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('fs-overlay'));
+  });
+
+  it('ignores per-page effects on an fs-flow axis', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const root = mount(`
+      <main fs fs-effect="fade">
+        <section fs-flow fs-effect="zoom">Compact</section>
+        <section>Two</section>
+      </main>
+    `);
+    const instance = create(root);
+
+    expect(instance.runtime.perSlideRoot).toBe(false);
+    expect(FakeSwiper.instances[0].options.effect).toBe('slide');
+    expect(root.getAttribute('fs-effect-active')).toBe('slide');
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('슬라이드별 fs-effect를 사용할 수 없습니다'),
+    );
   });
 
   it('uses Fade transport and runtime markers for blur', () => {

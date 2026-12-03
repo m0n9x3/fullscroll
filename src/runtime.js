@@ -1,4 +1,4 @@
-import { effectOptions } from './effects.js';
+import { creativeEffectOptions, effectOptions } from './effects.js';
 import { resolveFlowView } from './flow.js';
 
 function createRuntime(root, routes) {
@@ -10,6 +10,7 @@ function createRuntime(root, routes) {
     footerStage: null,
     rootViewport: root,
     rootEffect: 'slide',
+    perSlideRoot: false,
   };
 }
 
@@ -51,7 +52,7 @@ function markFlowRoutes(routes) {
   }
 }
 
-function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options }) {
+function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn }) {
   const wrapper = document.createElement('div');
   wrapper.className = 'swiper-wrapper fs-horizon-wrapper';
   horizon.wrapper = wrapper;
@@ -68,9 +69,19 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
 
   horizon.page.classList.add('swiper', 'fs-horizon-runtime');
   const hasFlowSlide = horizon.routes.some((route) => route.flow);
+  horizon.flowSlide = hasFlowSlide;
+  const hasSlideEffects = horizon.routes.some((route) => route.effect);
+  if (hasFlowSlide && hasSlideEffects) {
+    warn('fs-flow 슬라이드가 있는 가로 그룹에서는 슬라이드별 fs-effect를 사용할 수 없습니다.');
+  }
+  const perSlideEffect = !hasFlowSlide && hasSlideEffects;
+  horizon.perSlideEffect = perSlideEffect;
   const effect = hasFlowSlide ? 'slide' : (horizon.effect ?? horizontalEffect);
   horizon.runtimeEffect = effect;
   horizon.page.setAttribute('fs-effect-active', effect);
+  const effectConfig = perSlideEffect
+    ? creativeEffectOptions(effect, 'horizontal')
+    : effectOptions(effect, 'horizontal');
 
   const initialSlide =
     currentRoute.pageIndex === horizon.pageIndex && currentRoute.slideIndex !== null
@@ -79,7 +90,7 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
 
   horizon.swiper = new Swiper(horizon.page, {
     ...options.horizontalSwiper,
-    ...effectOptions(effect, 'horizontal'),
+    ...effectConfig,
     direction: 'horizontal',
     slidesPerView: hasFlowSlide ? 'auto' : 1,
     ...(hasFlowSlide ? { slidesPerGroup: 1, slidesPerGroupAuto: false } : {}),
@@ -95,15 +106,19 @@ function mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options
   });
 }
 
-function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, Swiper, options }) {
+function mountRootSwiper({ runtime, currentRoute, rootEffect, hasFlowPage, perSlideRoot, Swiper, options }) {
+  runtime.perSlideRoot = perSlideRoot && !hasFlowPage;
   runtime.rootEffect = hasFlowPage ? 'slide' : rootEffect;
   const initialPageIndex = runtime.footerRoute && currentRoute.flowFooter
     ? runtime.footerRoute.pageIndex - 1
     : currentRoute.pageIndex;
+  const effectConfig = runtime.perSlideRoot
+    ? creativeEffectOptions(runtime.rootEffect, 'vertical')
+    : effectOptions(runtime.rootEffect, 'vertical');
 
   return new Swiper(runtime.rootViewport, {
     ...options.verticalSwiper,
-    ...effectOptions(runtime.rootEffect, 'vertical'),
+    ...effectConfig,
     direction: 'vertical',
     slidesPerView: hasFlowPage ? 'auto' : 1,
     ...(hasFlowPage ? { slidesPerGroup: 1, slidesPerGroupAuto: false } : {}),
@@ -143,6 +158,20 @@ export function mountRuntime({
   const hasFlowPage = routes.some(
     (route) => route.slideIndex === null && route.flow && !route.flowFooter,
   );
+  // 가로 그룹으로 들어오는 세로 전환은 그룹의 fs-effect를 씁니다. 카드의
+  // fs-effect만으로는 세로 축을 creative로 바꾸지 않습니다.
+  const hasPageEffects = routes.some((route) => {
+    if (route.slideIndex !== null || route.flowFooter) return false;
+    const horizon = horizons.get(route.pageIndex);
+    return Boolean(horizon ? horizon.effect : route.effect);
+  });
+  // 그룹에만 효과가 있어도 그룹으로 들어오는 전환에 그 효과를 씁니다.
+  const hasGroupEffects = [...horizons.values()].some((horizon) => Boolean(horizon.effect));
+  const hasPerSlideEffects = hasPageEffects || hasGroupEffects;
+  if (hasFlowPage && hasPerSlideEffects) {
+    warn('fs-flow 세로 화면이 있는 축에서는 슬라이드별 fs-effect를 사용할 수 없습니다.');
+  }
+  const perSlideRoot = !hasFlowPage && hasPerSlideEffects;
   const rootAttributeEffect = root.getAttribute('fs-effect');
   const rootEffect = readEffect(
     rootAttributeEffect,
@@ -157,7 +186,7 @@ export function mountRuntime({
   try {
     for (const horizon of horizons.values()) {
       runtime.horizons.push(horizon);
-      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options });
+      mountHorizon({ horizon, currentRoute, horizontalEffect, Swiper, options, warn });
     }
 
     rootSwiper = mountRootSwiper({
@@ -165,6 +194,7 @@ export function mountRuntime({
       currentRoute,
       rootEffect,
       hasFlowPage,
+      perSlideRoot,
       Swiper,
       options,
     });
